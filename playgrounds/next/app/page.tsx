@@ -7,11 +7,22 @@ import { domain, otherZone } from '../bunny-loader';
 
 function Case({ id, title, code, children }: { id: string; title: string; code: string; children: ReactNode }) {
   return (
-    <figure data-case={id} style={{ margin: 0, border: '1px solid #e4e4e7', borderRadius: 12, overflow: 'hidden' }}>
+    <figure
+      data-case={id}
+      style={{ margin: 0, background: '#fff', border: '1px solid #b0e4ff', borderRadius: 12, overflow: 'hidden' }}
+    >
       <div style={{ position: 'relative' }}>{children}</div>
       <figcaption style={{ padding: '1rem', fontSize: '0.85rem' }}>
         <strong>{title}</strong>
-        <pre style={{ whiteSpace: 'pre-wrap', background: '#f4f4f5', padding: '0.5rem' }}>
+        <pre
+          style={{
+            whiteSpace: 'pre-wrap',
+            background: '#eaf6ff',
+            padding: '0.5rem',
+            borderRadius: 6,
+            overflowWrap: 'anywhere',
+          }}
+        >
           <code>{code}</code>
         </pre>
       </figcaption>

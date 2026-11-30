@@ -28,14 +28,18 @@ const { title } = Astro.props;
       }
     </script>
     <style is:global>
-      body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1200px; padding: 2rem; color: #18181b; }
+      body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1200px; padding: 0 2rem 4rem; background: #e1f2ff; color: #183d6d; }
+      header { text-align: center; padding: 4rem 0 3rem; }
+      h1 { margin: 0 0 0.75rem; font-size: 2.25rem; }
+      a { color: #183d6d; font-weight: 600; }
+      a:hover { color: #fd8d32; }
       main { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
-      figure { margin: 0; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden; }
-      .frame { background: repeating-conic-gradient(#f4f4f5 0% 25%, #fff 0% 50%) 50% / 20px 20px; }
+      figure { margin: 0; background: #fff; border: 1px solid #b0e4ff; border-radius: 12px; overflow: hidden; }
+      .frame { background: repeating-conic-gradient(#eaf6ff 0% 25%, #fff 0% 50%) 50% / 20px 20px; }
       .frame img { display: block; max-width: 100%; height: auto; }
       figcaption { padding: 1rem; font-size: 0.85rem; }
-      pre { white-space: pre-wrap; background: #f4f4f5; padding: 0.5rem; border-radius: 6px; }
-      .current code { word-break: break-all; color: #71717a; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #eaf6ff; padding: 0.5rem; border-radius: 6px; }
+      .current code { word-break: break-all; color: #386e9f; }
     </style>
   </body>
 </html>
