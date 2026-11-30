@@ -2,6 +2,8 @@
 
 Serve your Astro images through [Bunny Optimizer](https://bunny.net/optimizer/). Every `<Image />`, `<Picture />`, `getImage()` and Markdown image is resized, cropped and converted at the edge. Nothing is resized at build time.
 
+**[Live demo](https://sites-bunny-optimizer-astro-cz7464.b-cdn.net/)**
+
 > [!WARNING]
 > Experimental and a work in progress. Pin an exact version.
 

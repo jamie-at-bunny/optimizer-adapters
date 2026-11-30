@@ -2,6 +2,8 @@
 
 Serve `next/image` through [Bunny Optimizer](https://bunny.net/optimizer/). Images are resized and converted at the edge, and it works with static exports.
 
+**[Live demo](https://sites-bunny-optimizer-next-22ybic.b-cdn.net/)**
+
 > [!WARNING]
 > Experimental and a work in progress. Pin an exact version.
 
