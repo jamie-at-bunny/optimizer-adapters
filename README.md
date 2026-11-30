@@ -5,14 +5,14 @@ Serve your framework's images through [Bunny Optimizer](https://bunny.net/optimi
 > [!WARNING]
 > Experimental and a work in progress. Expect breaking changes.
 
-| Package                                                            | For                        | Demo                                                                 |
-| ------------------------------------------------------------------ | -------------------------- | -------------------------------------------------------------------- |
-| [`@bunny.net/astro-optimizer`](./packages/astro-optimizer)         | Astro's `astro:assets`     | [Live demo](https://sites-bunny-optimizer-astro-cz7464.b-cdn.net/)   |
-| [`@bunny.net/next-optimizer`](./packages/next-optimizer)           | Next.js `next/image`       | [Live demo](https://sites-bunny-optimizer-next-22ybic.b-cdn.net/)    |
-| [`@bunny.net/angular-optimizer`](./packages/angular-optimizer)     | Angular `NgOptimizedImage` | [Live demo](https://sites-bunny-optimizer-angular-2hml44.b-cdn.net/) |
-| [`@bunny.net/nuxt-optimizer`](./packages/nuxt-optimizer)           | Nuxt Image                 |                                                                      |
-| [`@bunny.net/sveltekit-optimizer`](./packages/sveltekit-optimizer) | SvelteKit `<Image>`        |                                                                      |
-| [`@bunny.net/rehype-optimizer`](./packages/rehype-optimizer)       | Markdown, MDX and HTML     |                                                                      |
-| [`@bunny.net/optimizer-core`](./packages/optimizer-core)           | Building your own          |                                                                      |
+| Package                                                            | For                        | Demo                                                                   |
+| ------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------- |
+| [`@bunny.net/astro-optimizer`](./packages/astro-optimizer)         | Astro's `astro:assets`     | [Live demo](https://sites-bunny-optimizer-astro-cz7464.b-cdn.net/)     |
+| [`@bunny.net/next-optimizer`](./packages/next-optimizer)           | Next.js `next/image`       | [Live demo](https://sites-bunny-optimizer-next-22ybic.b-cdn.net/)      |
+| [`@bunny.net/angular-optimizer`](./packages/angular-optimizer)     | Angular `NgOptimizedImage` | [Live demo](https://sites-bunny-optimizer-angular-2hml44.b-cdn.net/)   |
+| [`@bunny.net/nuxt-optimizer`](./packages/nuxt-optimizer)           | Nuxt Image                 | [Live demo](https://sites-bunny-optimizer-nuxt-efodan.b-cdn.net/)      |
+| [`@bunny.net/sveltekit-optimizer`](./packages/sveltekit-optimizer) | SvelteKit `<Image>`        | [Live demo](https://sites-bunny-optimizer-sveltekit-tw9vtx.b-cdn.net/) |
+| [`@bunny.net/rehype-optimizer`](./packages/rehype-optimizer)       | Markdown, MDX and HTML     | [Live demo](https://sites-bunny-optimizer-rehype-c5a5v0.b-cdn.net/)    |
+| [`@bunny.net/optimizer-core`](./packages/optimizer-core)           | Building your own          |                                                                        |
 
 Each package README starts with a quickstart. Want to help? See [CONTRIBUTING.md](./CONTRIBUTING.md).

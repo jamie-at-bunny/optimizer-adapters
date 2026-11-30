@@ -2,6 +2,8 @@
 
 Serve Markdown and HTML images through [Bunny Optimizer](https://bunny.net/optimizer/). A [rehype](https://github.com/rehypejs/rehype) plugin that gives every `<img>` a `srcset` resized at the edge. It works with unified pipelines, MDX, and anything else that takes rehype plugins.
 
+**[Live demo](https://sites-bunny-optimizer-rehype-c5a5v0.b-cdn.net/)**
+
 > [!WARNING]
 > Experimental and a work in progress. Pin an exact version.
 

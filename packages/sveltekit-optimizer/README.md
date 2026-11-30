@@ -2,6 +2,8 @@
 
 Serve SvelteKit images through [Bunny Optimizer](https://bunny.net/optimizer/). An `<Image>` component that resizes, crops and converts images at the edge, with exact crops for images imported from your project. Works with prerendered, server-rendered and client-rendered pages.
 
+**[Live demo](https://sites-bunny-optimizer-sveltekit-tw9vtx.b-cdn.net/)**
+
 > [!WARNING]
 > Experimental and a work in progress. Pin an exact version.
 

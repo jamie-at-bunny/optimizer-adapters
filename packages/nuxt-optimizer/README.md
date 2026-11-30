@@ -2,6 +2,8 @@
 
 Serve [Nuxt Image](https://image.nuxt.com) through [Bunny Optimizer](https://bunny.net/optimizer/). Every `<NuxtImg>`, `<NuxtPicture>` and `$img()` is resized, cropped and converted at the edge, with static generation, server rendering and client-only apps.
 
+**[Live demo](https://sites-bunny-optimizer-nuxt-efodan.b-cdn.net/)**
+
 > [!WARNING]
 > Experimental and a work in progress. Pin an exact version.
 

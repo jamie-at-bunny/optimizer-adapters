@@ -90,9 +90,9 @@ gh secret set BUNNYNET_API_KEY
 gh variable set ASTRO_PLAYGROUND_HOST --body sites-bunny-optimizer-astro-cz7464.b-cdn.net
 gh variable set NEXT_PLAYGROUND_HOST --body sites-bunny-optimizer-next-22ybic.b-cdn.net
 gh variable set ANGULAR_PLAYGROUND_HOST --body sites-bunny-optimizer-angular-2hml44.b-cdn.net
-gh variable set NUXT_PLAYGROUND_HOST --body <hostname>
-gh variable set SVELTEKIT_PLAYGROUND_HOST --body <hostname>
-gh variable set REHYPE_PLAYGROUND_HOST --body <hostname>
+gh variable set NUXT_PLAYGROUND_HOST --body sites-bunny-optimizer-nuxt-efodan.b-cdn.net
+gh variable set SVELTEKIT_PLAYGROUND_HOST --body sites-bunny-optimizer-sveltekit-tw9vtx.b-cdn.net
+gh variable set REHYPE_PLAYGROUND_HOST --body sites-bunny-optimizer-rehype-c5a5v0.b-cdn.net
 ```
 
 The deploy job skips itself until the Astro and Next.js variables are set, and the Angular, Nuxt, SvelteKit and rehype steps until their own variable is.
