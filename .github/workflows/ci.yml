@@ -83,8 +83,41 @@ jobs:
           pnpm --filter next-playground add next@${{ matrix.next }}
       - run: pnpm --filter @bunny.net/next-optimizer test
 
+  angular:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - angular: "20"
+            typescript: "5.9"
+          - angular: "21"
+            typescript: "5.9"
+          - angular: "22"
+    name: Angular ${{ matrix.angular }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build against the locked Angular version
+        run: pnpm build
+      - name: Use Angular ${{ matrix.angular }}
+        if: matrix.angular != '22'
+        env:
+          V: ${{ matrix.angular }}
+        run: |
+          pnpm --filter @bunny.net/angular-optimizer add -D @angular/common@$V @angular/compiler@$V @angular/core@$V
+          pnpm --filter angular-playground add @angular/common@$V @angular/compiler@$V @angular/core@$V \
+            @angular/platform-browser@$V @angular/platform-server@$V @angular/router@$V @angular/ssr@$V \
+            @angular/build@$V @angular/cli@$V @angular/compiler-cli@$V typescript@~${{ matrix.typescript }}
+      - run: pnpm --filter @bunny.net/angular-optimizer test
+
   playgrounds:
-    needs: [check, astro, next]
+    needs: [check, astro, next, angular]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ASTRO_PLAYGROUND_HOST != '' && vars.NEXT_PLAYGROUND_HOST != ''
     runs-on: ubuntu-latest
     concurrency:
@@ -114,6 +147,12 @@ jobs:
         env:
           NEXT_PUBLIC_BUNNY_DOMAIN: ${{ vars.NEXT_PLAYGROUND_HOST }}
           NEXT_PUBLIC_BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
+      - name: Build the Angular playground
+        if: vars.ANGULAR_PLAYGROUND_HOST != ''
+        run: pnpm --filter angular-playground build
+        env:
+          BUNNY_DOMAIN: ${{ vars.ANGULAR_PLAYGROUND_HOST }}
+          BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
       - name: Deploy the Astro playground
         uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
         with:
@@ -130,13 +169,27 @@ jobs:
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: next-playground
           cli_version: "0.22"
+      - name: Deploy the Angular playground
+        if: vars.ANGULAR_PLAYGROUND_HOST != ''
+        uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
+        with:
+          site: bunny-optimizer-angular
+          directory: playgrounds/angular/dist/browser
+          api_key: ${{ secrets.BUNNYNET_API_KEY }}
+          environment: angular-playground
+          cli_version: "0.22"
       - name: Prune old deploys
+        env:
+          ANGULAR_PLAYGROUND_HOST: ${{ vars.ANGULAR_PLAYGROUND_HOST }}
         run: |
           npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-astro --keep 5 --force
           npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-next --keep 5 --force
+          if [ -n "$ANGULAR_PLAYGROUND_HOST" ]; then
+            npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-angular --keep 5 --force
+          fi
 
   release:
-    needs: [check, astro, next]
+    needs: [check, astro, next, angular]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: release

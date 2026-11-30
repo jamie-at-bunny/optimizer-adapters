@@ -1,0 +1,58 @@
+{
+  "name": "@bunny.net/angular-optimizer",
+  "version": "0.0.0",
+  "description": "Angular image loader that serves NgOptimizedImage through Bunny Optimizer",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "angular",
+    "ngoptimizedimage",
+    "image-loader",
+    "bunny",
+    "bunny.net",
+    "optimizer",
+    "cdn"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamie-at-bunny/optimizer-adapters.git",
+    "directory": "packages/angular-optimizer"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bunny.net/optimizer-core": "workspace:^"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=20.0.0",
+    "@angular/core": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@types/node": "^24.19.4",
+    "rxjs": "^7.8.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

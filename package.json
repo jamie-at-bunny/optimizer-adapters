@@ -14,6 +14,8 @@
     "astro:preview": "pnpm --filter astro-playground preview",
     "next:dev": "pnpm --filter next-playground dev",
     "next:build": "pnpm build && pnpm --filter next-playground build",
+    "angular:dev": "pnpm --filter angular-playground dev",
+    "angular:build": "pnpm build && pnpm --filter angular-playground build",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish"
   },

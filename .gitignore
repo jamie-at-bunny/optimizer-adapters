@@ -2,6 +2,7 @@ node_modules
 dist
 .astro
 .next
+.angular
 out
 next-env.d.ts
 .bunny
