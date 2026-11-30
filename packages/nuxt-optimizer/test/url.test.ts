@@ -19,6 +19,10 @@ describe('getBunnyUrl', () => {
     );
   });
 
+  test('density widths are rounded', () => {
+    expect(getBunnyUrl('/a.jpg', { width: 333 * 1.5 }, config())).toBe('https://demo.b-cdn.net/a.jpg?width=500');
+  });
+
   test('width and height crop to cover with aspect_ratio by default', () => {
     expect(getBunnyUrl('/a.jpg', { width: 1200, height: 675 }, config())).toBe(
       'https://demo.b-cdn.net/a.jpg?aspect_ratio=16:9&width=1200',

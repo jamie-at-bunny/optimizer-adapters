@@ -25,6 +25,12 @@ describe('getResizeParams', () => {
     expect(getResizeParams({ height: 300 })).toEqual({ height: 300 });
   });
 
+  test('fractional sizes are rounded, since Bunny ignores them', () => {
+    expect(getResizeParams({ width: 499.5 })).toEqual({ width: 500 });
+    expect(getResizeParams({ width: 499.5, height: 333 })).toEqual({ aspect_ratio: '500:333', width: 500 });
+    expect(getResizeParams({ width: 499.5, height: 333 }, { width: 1000, height: 666 })).toEqual({ width: 500 });
+  });
+
   test('matching aspect ratio only sends width', () => {
     expect(getResizeParams({ width: 800, height: 500 }, landscape)).toEqual({ width: 800 });
   });

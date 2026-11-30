@@ -63,8 +63,13 @@ export function toBunnyFormat(format: string): BunnyFormat | undefined {
 /**
  * Resize parameters for a target box. With both `width` and `height`, `cover` crops: precisely when the
  * `original` size is known, with `aspect_ratio` when it isn't. Without the original, only keyword positions apply.
+ * Sizes are rounded, since Bunny ignores a fractional `width` and serves the original.
  */
-export function getResizeParams({ width, height, fit, position }: ResizeOptions, original?: Dimensions): BunnyParams {
+export function getResizeParams(options: ResizeOptions, original?: Dimensions): BunnyParams {
+  const { fit, position } = options;
+  const width = roundSize(options.width);
+  const height = roundSize(options.height);
+
   if (!width || !height) {
     if (width) {
       return { width };
@@ -133,6 +138,10 @@ function getGravityParams(position: string | undefined): BunnyParams {
   const gravity = anchor && GRAVITY_BY_ANCHOR[`${anchor.x},${anchor.y}`];
 
   return gravity && gravity !== 'center' ? { crop_gravity: gravity } : {};
+}
+
+function roundSize(size: number | undefined): number | undefined {
+  return size ? Math.round(size) : undefined;
 }
 
 function toRatio(width: number, height: number): `${number}:${number}` {
