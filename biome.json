@@ -9,7 +9,8 @@
       "!**/out",
       "!**/next-env.d.ts",
       "!**/node_modules",
-      "!.changeset"
+      "!.changeset",
+      "!**/CHANGELOG.md"
     ]
   },
   "formatter": {
