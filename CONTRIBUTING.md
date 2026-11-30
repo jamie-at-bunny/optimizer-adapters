@@ -11,14 +11,15 @@ pnpm test
 
 ## Layout
 
-| Path                                           | What's there                                           |
-| ---------------------------------------------- | ------------------------------------------------------ |
-| `packages/optimizer-core`                      | URL building shared by every integration               |
-| `packages/astro-optimizer`                     | The Astro image service                                |
-| `packages/next-optimizer`                      | The Next.js image loader                               |
-| `packages/angular-optimizer`                   | The Angular image loader                               |
-| `packages/nuxt-optimizer`                      | The Nuxt Image module                                  |
-| `playgrounds/astro`, `next`, `angular`, `nuxt` | One example per feature. The build tests use them too. |
+| Path                                                     | What's there                                           |
+| -------------------------------------------------------- | ------------------------------------------------------ |
+| `packages/optimizer-core`                                | URL building shared by every integration               |
+| `packages/astro-optimizer`                               | The Astro image service                                |
+| `packages/next-optimizer`                                | The Next.js image loader                               |
+| `packages/angular-optimizer`                             | The Angular image loader                               |
+| `packages/nuxt-optimizer`                                | The Nuxt Image module                                  |
+| `packages/rehype-optimizer`                              | The rehype plugin for Markdown, MDX and HTML           |
+| `playgrounds/astro`, `next`, `angular`, `nuxt`, `rehype` | One example per feature. The build tests use them too. |
 
 ## Commands
 
@@ -36,6 +37,7 @@ pnpm astro:build         # build a playground with Bunny URLs
 pnpm next:build
 pnpm angular:build
 pnpm nuxt:build
+pnpm rehype:build
 ```
 
 The tests build real Astro, Next.js, Angular and Nuxt projects, so they take a minute. CI also runs them against Astro 5.16.6, 6 and 7, Next.js 15 and 16, Angular 20, 21 and 22, and Nuxt 4.4 with Nuxt Image 2.0.
@@ -51,6 +53,7 @@ BUNNY_DOMAIN=my-zone.b-cdn.net pnpm astro:build
 NEXT_PUBLIC_BUNNY_DOMAIN=my-zone.b-cdn.net pnpm next:build
 BUNNY_DOMAIN=my-zone.b-cdn.net pnpm angular:build
 BUNNY_DOMAIN=my-zone.b-cdn.net pnpm nuxt:build
+BUNNY_DOMAIN=my-zone.b-cdn.net pnpm rehype:build
 ```
 
 The test images have labelled corners, so you can check crops by eye.
@@ -72,6 +75,7 @@ bunny sites create bunny-optimizer-astro --no-link
 bunny sites create bunny-optimizer-next --no-link
 bunny sites create bunny-optimizer-angular --no-link
 bunny sites create bunny-optimizer-nuxt --no-link
+bunny sites create bunny-optimizer-rehype --no-link
 ```
 
 Turn on Optimizer and the Dynamic Image API in each site's Pull Zone. Then give CI the API key and each site's hostname, from `bunny sites show <site>`:
@@ -82,9 +86,10 @@ gh variable set ASTRO_PLAYGROUND_HOST --body sites-bunny-optimizer-astro-cz7464.
 gh variable set NEXT_PLAYGROUND_HOST --body sites-bunny-optimizer-next-22ybic.b-cdn.net
 gh variable set ANGULAR_PLAYGROUND_HOST --body sites-bunny-optimizer-angular-2hml44.b-cdn.net
 gh variable set NUXT_PLAYGROUND_HOST --body <hostname>
+gh variable set REHYPE_PLAYGROUND_HOST --body <hostname>
 ```
 
-The deploy job skips itself until the Astro and Next.js variables are set, and the Angular and Nuxt steps until their own variable is.
+The deploy job skips itself until the Astro and Next.js variables are set, and the Angular, Nuxt and rehype steps until their own variable is.
 
 ## Releasing
 

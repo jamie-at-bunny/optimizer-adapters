@@ -18,6 +18,7 @@
     "angular:build": "pnpm build && pnpm --filter angular-playground build",
     "nuxt:dev": "pnpm --filter nuxt-playground dev",
     "nuxt:build": "pnpm build && pnpm --filter nuxt-playground build",
+    "rehype:build": "pnpm build && pnpm --filter rehype-playground build",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish"
   },

@@ -11,6 +11,7 @@ Serve your framework's images through [Bunny Optimizer](https://bunny.net/optimi
 | [`@bunny.net/next-optimizer`](./packages/next-optimizer)       | Next.js `next/image`       | [Live demo](https://sites-bunny-optimizer-next-22ybic.b-cdn.net/)    |
 | [`@bunny.net/angular-optimizer`](./packages/angular-optimizer) | Angular `NgOptimizedImage` | [Live demo](https://sites-bunny-optimizer-angular-2hml44.b-cdn.net/) |
 | [`@bunny.net/nuxt-optimizer`](./packages/nuxt-optimizer)       | Nuxt Image                 |                                                                      |
+| [`@bunny.net/rehype-optimizer`](./packages/rehype-optimizer)   | Markdown, MDX and HTML     |                                                                      |
 | [`@bunny.net/optimizer-core`](./packages/optimizer-core)       | Building your own          |                                                                      |
 
 Each package README starts with a quickstart. Want to help? See [CONTRIBUTING.md](./CONTRIBUTING.md).

@@ -144,8 +144,22 @@ jobs:
           pnpm --filter nuxt-playground add nuxt@~${{ matrix.nuxt }}.0 @nuxt/image@~${{ matrix.image }}.0
       - run: pnpm --filter @bunny.net/nuxt-optimizer test
 
+  rehype:
+    runs-on: ubuntu-latest
+    name: rehype
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter @bunny.net/rehype-optimizer test
+
   playgrounds:
-    needs: [check, astro, next, angular, nuxt]
+    needs: [check, astro, next, angular, nuxt, rehype]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ASTRO_PLAYGROUND_HOST != '' && vars.NEXT_PLAYGROUND_HOST != ''
     runs-on: ubuntu-latest
     concurrency:
@@ -187,6 +201,12 @@ jobs:
         env:
           BUNNY_DOMAIN: ${{ vars.NUXT_PLAYGROUND_HOST }}
           BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
+      - name: Build the rehype playground
+        if: vars.REHYPE_PLAYGROUND_HOST != ''
+        run: pnpm --filter rehype-playground build
+        env:
+          BUNNY_DOMAIN: ${{ vars.REHYPE_PLAYGROUND_HOST }}
+          BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
       - name: Deploy the Astro playground
         uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
         with:
@@ -221,10 +241,20 @@ jobs:
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: nuxt-playground
           cli_version: "0.22"
+      - name: Deploy the rehype playground
+        if: vars.REHYPE_PLAYGROUND_HOST != ''
+        uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
+        with:
+          site: bunny-optimizer-rehype
+          directory: playgrounds/rehype/dist
+          api_key: ${{ secrets.BUNNYNET_API_KEY }}
+          environment: rehype-playground
+          cli_version: "0.22"
       - name: Prune old deploys
         env:
           ANGULAR_PLAYGROUND_HOST: ${{ vars.ANGULAR_PLAYGROUND_HOST }}
           NUXT_PLAYGROUND_HOST: ${{ vars.NUXT_PLAYGROUND_HOST }}
+          REHYPE_PLAYGROUND_HOST: ${{ vars.REHYPE_PLAYGROUND_HOST }}
         run: |
           npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-astro --keep 5 --force
           npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-next --keep 5 --force
@@ -234,9 +264,12 @@ jobs:
           if [ -n "$NUXT_PLAYGROUND_HOST" ]; then
             npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-nuxt --keep 5 --force
           fi
+          if [ -n "$REHYPE_PLAYGROUND_HOST" ]; then
+            npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-rehype --keep 5 --force
+          fi
 
   release:
-    needs: [check, astro, next, angular, nuxt]
+    needs: [check, astro, next, angular, nuxt, rehype]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: release
