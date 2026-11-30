@@ -23,6 +23,8 @@
     "rehype:build": "pnpm build && pnpm --filter rehype-playground build",
     "markdown-it:dev": "pnpm --filter vitepress-playground dev",
     "markdown-it:build": "pnpm build && pnpm --filter vitepress-playground build",
+    "eleventy:dev": "pnpm --filter eleventy-playground dev",
+    "eleventy:build": "pnpm build && pnpm --filter eleventy-playground build",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish"
   },

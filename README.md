@@ -14,6 +14,7 @@ Serve your framework's images through [Bunny Optimizer](https://bunny.net/optimi
 | [`@bunny.net/sveltekit-optimizer`](./packages/sveltekit-optimizer)     | SvelteKit `<Image>`        | [Live demo](https://sites-bunny-optimizer-sveltekit-tw9vtx.b-cdn.net/)   |
 | [`@bunny.net/rehype-optimizer`](./packages/rehype-optimizer)           | Markdown, MDX and HTML     | [Live demo](https://sites-bunny-optimizer-rehype-c5a5v0.b-cdn.net/)      |
 | [`@bunny.net/markdown-it-optimizer`](./packages/markdown-it-optimizer) | markdown-it and VitePress  | [Live demo](https://sites-bunny-optimizer-markdown-it-6qqk2y.b-cdn.net/) |
+| [`@bunny.net/eleventy-optimizer`](./packages/eleventy-optimizer)       | Eleventy                   | [Live demo](https://sites-bunny-optimizer-eleventy-498wtu.b-cdn.net/)    |
 | [`@bunny.net/optimizer-core`](./packages/optimizer-core)               | Building your own          |                                                                          |
 
 Each package README starts with a quickstart. Want to help? See [CONTRIBUTING.md](./CONTRIBUTING.md).

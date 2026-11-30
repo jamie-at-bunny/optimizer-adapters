@@ -20,6 +20,7 @@ pnpm test
 | `packages/nuxt-optimizer`                                                          | The Nuxt Image module                                  |
 | `packages/sveltekit-optimizer`                                                     | The SvelteKit image component and Vite plugin          |
 | `packages/markdown-it-optimizer`                                                   | The markdown-it plugin, for VitePress                  |
+| `packages/eleventy-optimizer`                                                      | The Eleventy plugin                                    |
 | `packages/rehype-optimizer`                                                        | The rehype plugin for Markdown, MDX and HTML           |
 | `playgrounds/astro`, `next`, `angular`, `nuxt`, `sveltekit`, `rehype`, `vitepress` | One example per feature. The build tests use them too. |
 
@@ -60,6 +61,7 @@ BUNNY_DOMAIN=my-zone.b-cdn.net pnpm angular:build
 BUNNY_DOMAIN=my-zone.b-cdn.net pnpm nuxt:build
 BUNNY_DOMAIN=my-zone.b-cdn.net pnpm sveltekit:build
 BUNNY_DOMAIN=my-zone.b-cdn.net pnpm rehype:build
+BUNNY_DOMAIN=my-zone.b-cdn.net pnpm eleventy:build
 BUNNY_DOMAIN=my-zone.b-cdn.net pnpm markdown-it:build
 ```
 
@@ -84,6 +86,7 @@ bunny sites create bunny-optimizer-angular --no-link
 bunny sites create bunny-optimizer-nuxt --no-link
 bunny sites create bunny-optimizer-sveltekit --no-link
 bunny sites create bunny-optimizer-rehype --no-link
+bunny sites create bunny-optimizer-eleventy --no-link
 bunny sites create bunny-optimizer-markdown-it --no-link
 ```
 
@@ -97,6 +100,7 @@ gh variable set ANGULAR_PLAYGROUND_HOST --body sites-bunny-optimizer-angular-2hm
 gh variable set NUXT_PLAYGROUND_HOST --body sites-bunny-optimizer-nuxt-efodan.b-cdn.net
 gh variable set SVELTEKIT_PLAYGROUND_HOST --body sites-bunny-optimizer-sveltekit-tw9vtx.b-cdn.net
 gh variable set REHYPE_PLAYGROUND_HOST --body sites-bunny-optimizer-rehype-c5a5v0.b-cdn.net
+gh variable set ELEVENTY_PLAYGROUND_HOST --body sites-bunny-optimizer-eleventy-498wtu.b-cdn.net
 gh variable set MARKDOWN_IT_PLAYGROUND_HOST --body sites-bunny-optimizer-markdown-it-6qqk2y.b-cdn.net
 ```
 

@@ -1,0 +1,121 @@
+# @bunny.net/eleventy-optimizer
+
+Serve Eleventy images through [Bunny Optimizer](https://bunny.net/optimizer/). Every `<img>` in your built HTML gets a `srcset` resized at the edge, whether it was written in Markdown, Nunjucks, Liquid or plain HTML.
+
+**[Live demo](https://sites-bunny-optimizer-eleventy-498wtu.b-cdn.net/)**
+
+> [!WARNING]
+> Experimental and a work in progress. Pin an exact version.
+
+## Quickstart
+
+1. In the [bunny.net dashboard](https://dash.bunny.net), create a Pull Zone with your deployed site as its origin.
+2. Open the Pull Zone's **Optimizer** tab, enable it, and turn on **Dynamic Image API**.
+3. Add the plugin with your Pull Zone's hostname:
+
+```sh
+npm install @bunny.net/eleventy-optimizer
+```
+
+```js
+// eleventy.config.js
+import eleventyBunnyOptimizer from '@bunny.net/eleventy-optimizer';
+
+export default function (eleventyConfig) {
+  eleventyConfig.addPlugin(eleventyBunnyOptimizer, { domain: 'my-zone.b-cdn.net' });
+}
+```
+
+Build and deploy. Your images now load from the Pull Zone:
+
+```md
+![Team](/photos/team.jpg)
+```
+
+```html
+<img
+  src="https://my-zone.b-cdn.net/photos/team.jpg?width=1920"
+  alt="Team"
+  srcset="https://my-zone.b-cdn.net/photos/team.jpg?width=640 640w, ..., https://my-zone.b-cdn.net/photos/team.jpg?width=1920 1920w"
+  sizes="100vw"
+/>
+```
+
+If the site itself is served through the Pull Zone, leave out `domain`.
+
+## Usage
+
+Images without a `width` get a `srcset` across `widths`, and `sizes` unless they set their own. Set `sizes` to your content column so browsers don't fetch more than they need:
+
+```js
+eleventyConfig.addPlugin(eleventyBunnyOptimizer, {
+  domain: 'my-zone.b-cdn.net',
+  sizes: '(min-width: 48rem) 48rem, 100vw',
+});
+```
+
+Images with a `width` get a 1x and 2x `srcset`. With a `height` too, they're cropped to cover the box:
+
+```html
+<img src="/hero.jpg" width="400" height="300" alt="" />
+```
+
+Paths relative to the page, like `photo.jpg` on `/blog/post/`, are resolved to `/blog/post/photo.jpg`. Make sure the file is copied to your output, for example with `addPassthroughCopy`.
+
+Images that already have a `srcset` are left as they are, and so are images inside `<picture>`. Add `bunny:ignore` to leave any other image alone. The attribute is removed from the output.
+
+```html
+<img src="/hero.jpg" bunny:ignore alt="" />
+```
+
+### The `bunnyUrl` filter
+
+For URLs outside an `<img>`, like CSS backgrounds or Open Graph images, use the `bunnyUrl` filter with an optional width and height:
+
+```njk
+<meta property="og:image" content="{{ ('https://my-zone.b-cdn.net/hero.jpg') | bunnyUrl(1200, 630) }}" />
+<div style="background-image: url({{ '/hero.jpg' | bunnyUrl(1600) }})"></div>
+```
+
+In Liquid, that's `{{ '/hero.jpg' | bunnyUrl: 1600 }}`.
+
+### Bunny parameters
+
+Add any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) to an image's `src` query:
+
+```md
+![Greyscale](/team.jpg?saturation=-100)
+```
+
+Set defaults for every image with `params`. Parameters in the `src` query win over them. Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params` for `<img>` elements.
+
+```js
+eleventyConfig.addPlugin(eleventyBunnyOptimizer, { domain: 'my-zone.b-cdn.net', params: { quality: 75 } });
+```
+
+### Remote images
+
+Remote images are optimized when they're on `domain` or a Pull Zone listed in `remoteZones`. Any other URL is left as it is.
+
+```js
+eleventyConfig.addPlugin(eleventyBunnyOptimizer, { domain: 'my-zone.b-cdn.net', remoteZones: ['uploads.b-cdn.net'] });
+```
+
+## Options
+
+| Option        | Description                                                                         |
+| ------------- | ----------------------------------------------------------------------------------- |
+| `domain`      | Your Pull Zone's hostname. Leave it out when the site is served through the zone.   |
+| `remoteZones` | Other Pull Zones whose remote images should be optimized.                           |
+| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.                 |
+| `widths`      | `srcset` widths for images without a `width`. Defaults to `[640, 960, 1280, 1920]`. |
+| `sizes`       | `sizes` for images without a `width` or `sizes`. Defaults to `100vw`.               |
+
+## Good to know
+
+- The plugin runs as a transform after Eleventy's own HTML transforms, so it sees the final URLs, including the `pathPrefix` added by the HTML `<base>` plugin. Only `.html` output is changed.
+- `eleventy --serve` and `--watch` serve your original local images, since Bunny can't reach your machine. Remote images on your Pull Zones still go through Bunny.
+- The plugin can't see the original image size, so crops are centred and widths larger than the original are served at the original size.
+- SVGs are moved to the Pull Zone without parameters.
+- If you also use Eleventy Image's HTML transform, it outputs `<picture>` elements, which this plugin leaves alone.
+- Requires Eleventy 3.

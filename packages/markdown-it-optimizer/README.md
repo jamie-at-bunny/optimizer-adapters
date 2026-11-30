@@ -111,7 +111,7 @@ md.use(markdownItBunnyOptimizer, { domain: 'my-zone.b-cdn.net', remoteZones: ['u
 
 - Only root-relative paths (`/team.jpg`) and URLs on your Pull Zones are rewritten. Relative paths are left alone.
 - If your site has a base path, include it in image paths, like `/docs/team.jpg`. The plugin doesn't know your site's base path.
-- Raw HTML `<img>` tags in Markdown are left alone, because markdown-it doesn't parse them.
+- Raw HTML `<img>` tags in Markdown are left alone, because markdown-it doesn't parse them. On Eleventy, use [`@bunny.net/eleventy-optimizer`](https://www.npmjs.com/package/@bunny.net/eleventy-optimizer) instead, which rewrites every image in the built HTML.
 - The plugin can't see the original image size, so crops are centred and widths larger than the original are served at the original size.
 - SVGs are moved to the Pull Zone without parameters.
 - Works with markdown-it 14 and 15, and runs alongside image rules from other plugins, such as VitePress's.

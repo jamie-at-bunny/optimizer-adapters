@@ -12,6 +12,7 @@
       "!**/.data",
       "!**/.svelte-kit",
       "!**/.vitepress/cache",
+      "!**/_site",
       "!**/build",
       "!**/out",
       "!**/next-env.d.ts",
