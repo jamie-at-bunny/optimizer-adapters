@@ -1,6 +1,6 @@
 # @bunny.net/optimizer-core
 
-Framework-agnostic helpers for building [Bunny Optimizer](https://bunny.net/optimizer/) image URLs. It powers [`@bunny.net/astro-optimizer`](https://www.npmjs.com/package/@bunny.net/astro-optimizer), [`@bunny.net/next-optimizer`](https://www.npmjs.com/package/@bunny.net/next-optimizer) and [`@bunny.net/angular-optimizer`](https://www.npmjs.com/package/@bunny.net/angular-optimizer).
+Framework-agnostic helpers for building [Bunny Optimizer](https://bunny.net/optimizer/) image URLs. It powers [`@bunny.net/astro-optimizer`](https://www.npmjs.com/package/@bunny.net/astro-optimizer), [`@bunny.net/next-optimizer`](https://www.npmjs.com/package/@bunny.net/next-optimizer), [`@bunny.net/angular-optimizer`](https://www.npmjs.com/package/@bunny.net/angular-optimizer) and [`@bunny.net/nuxt-optimizer`](https://www.npmjs.com/package/@bunny.net/nuxt-optimizer).
 
 > [!WARNING]
 > Experimental, and its API may change in any release. Use one of the integrations unless you're building your own.

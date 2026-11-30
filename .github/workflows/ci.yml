@@ -116,8 +116,36 @@ jobs:
             @angular/build@$V @angular/cli@$V @angular/compiler-cli@$V typescript@~${{ matrix.typescript }}
       - run: pnpm --filter @bunny.net/angular-optimizer test
 
+  nuxt:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nuxt: "4.4"
+            image: "2.0"
+          - nuxt: "4"
+            image: "2"
+    name: Nuxt ${{ matrix.nuxt }}, Nuxt Image ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build against the locked Nuxt version
+        run: pnpm build
+      - name: Use Nuxt ${{ matrix.nuxt }} and Nuxt Image ${{ matrix.image }}
+        if: matrix.nuxt != '4'
+        run: |
+          pnpm --filter @bunny.net/nuxt-optimizer add -D nuxt@~${{ matrix.nuxt }}.0 @nuxt/image@~${{ matrix.image }}.0
+          pnpm --filter nuxt-playground add nuxt@~${{ matrix.nuxt }}.0 @nuxt/image@~${{ matrix.image }}.0
+      - run: pnpm --filter @bunny.net/nuxt-optimizer test
+
   playgrounds:
-    needs: [check, astro, next, angular]
+    needs: [check, astro, next, angular, nuxt]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ASTRO_PLAYGROUND_HOST != '' && vars.NEXT_PLAYGROUND_HOST != ''
     runs-on: ubuntu-latest
     concurrency:
@@ -153,6 +181,12 @@ jobs:
         env:
           BUNNY_DOMAIN: ${{ vars.ANGULAR_PLAYGROUND_HOST }}
           BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
+      - name: Build the Nuxt playground
+        if: vars.NUXT_PLAYGROUND_HOST != ''
+        run: pnpm --filter nuxt-playground build
+        env:
+          BUNNY_DOMAIN: ${{ vars.NUXT_PLAYGROUND_HOST }}
+          BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
       - name: Deploy the Astro playground
         uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
         with:
@@ -178,18 +212,31 @@ jobs:
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: angular-playground
           cli_version: "0.22"
+      - name: Deploy the Nuxt playground
+        if: vars.NUXT_PLAYGROUND_HOST != ''
+        uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
+        with:
+          site: bunny-optimizer-nuxt
+          directory: playgrounds/nuxt/.output/public
+          api_key: ${{ secrets.BUNNYNET_API_KEY }}
+          environment: nuxt-playground
+          cli_version: "0.22"
       - name: Prune old deploys
         env:
           ANGULAR_PLAYGROUND_HOST: ${{ vars.ANGULAR_PLAYGROUND_HOST }}
+          NUXT_PLAYGROUND_HOST: ${{ vars.NUXT_PLAYGROUND_HOST }}
         run: |
           npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-astro --keep 5 --force
           npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-next --keep 5 --force
           if [ -n "$ANGULAR_PLAYGROUND_HOST" ]; then
             npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-angular --keep 5 --force
           fi
+          if [ -n "$NUXT_PLAYGROUND_HOST" ]; then
+            npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-nuxt --keep 5 --force
+          fi
 
   release:
-    needs: [check, astro, next, angular]
+    needs: [check, astro, next, angular, nuxt]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: release

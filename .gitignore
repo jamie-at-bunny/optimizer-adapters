@@ -3,6 +3,9 @@ dist
 .astro
 .next
 .angular
+.nuxt
+.output
+.data
 out
 next-env.d.ts
 .bunny

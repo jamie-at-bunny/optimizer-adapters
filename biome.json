@@ -7,6 +7,9 @@
       "!**/.astro",
       "!**/.next",
       "!**/.angular",
+      "!**/.nuxt",
+      "!**/.output",
+      "!**/.data",
       "!**/out",
       "!**/next-env.d.ts",
       "!**/node_modules",
@@ -36,7 +39,7 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.astro"],
+      "includes": ["**/*.astro", "**/*.vue"],
       "linter": {
         "rules": {
           "correctness": {

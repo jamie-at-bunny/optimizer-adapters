@@ -1,0 +1,71 @@
+{
+  "name": "@bunny.net/nuxt-optimizer",
+  "version": "0.0.0",
+  "description": "Nuxt module that serves Nuxt Image through Bunny Optimizer",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "nuxt-image",
+    "image",
+    "bunny",
+    "bunny.net",
+    "optimizer",
+    "cdn"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamie-at-bunny/optimizer-adapters.git",
+    "directory": "packages/nuxt-optimizer"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bunny.net/optimizer-core": "workspace:^",
+    "@nuxt/kit": "^4.7.1",
+    "@nuxt/schema": "^4.7.1"
+  },
+  "peerDependencies": {
+    "@bunny.net/api-client-zod-core": "^1.5.0",
+    "@nuxt/image": ">=2.0.0",
+    "nuxt": ">=4.1.0",
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@bunny.net/api-client-zod-core": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@bunny.net/api-client-zod-core": "~1.5.202611301050",
+    "@bunny.net/api-client-zod-runtime": "^1.2.0",
+    "@nuxt/image": "^2.2.1",
+    "@types/node": "^24.19.4",
+    "nuxt": "^4.7.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}
