@@ -1,0 +1,29 @@
+{
+  "name": "bunny-optimizer-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r --filter './packages/*' build",
+    "test": "pnpm build && pnpm -r --filter './packages/*' test",
+    "typecheck": "pnpm build && pnpm -r --filter './packages/*' typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "check:playgrounds": "pnpm build && pnpm -r --filter './playgrounds/*' check",
+    "astro:dev": "pnpm --filter astro-playground dev",
+    "astro:build": "pnpm build && pnpm --filter astro-playground build",
+    "astro:preview": "pnpm --filter astro-playground preview",
+    "next:dev": "pnpm --filter next-playground dev",
+    "next:build": "pnpm build && pnpm --filter next-playground build",
+    "changeset": "changeset",
+    "release": "pnpm build && changeset publish"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@changesets/changelog-github": "^2.0.0",
+    "@changesets/cli": "^3.1.0"
+  },
+  "packageManager": "pnpm@10.23.0",
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

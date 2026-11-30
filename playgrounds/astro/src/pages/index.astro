@@ -1,0 +1,101 @@
+---
+import { getImage, Image, Picture } from 'astro:assets';
+import { domain, otherZone } from '../../zones.mjs';
+import landscape from '../assets/landscape.jpg';
+import logo from '../assets/logo.svg';
+import portrait from '../assets/portrait.png';
+import Case from '../components/Case.astro';
+import Layout from '../layouts/Layout.astro';
+
+const background = await getImage({ src: landscape, width: 1200, height: 300, position: 'bottom', format: 'avif' });
+---
+
+<Layout title="Bunny Optimizer for Astro">
+  <Case id="default" title="Imported image, no options" code={`<Image src={landscape} alt="" />`}>
+    <Image src={landscape} alt="Landscape" />
+  </Case>
+
+  <Case id="width" title="Width only" code={`<Image src={landscape} width={800} alt="" />`}>
+    <Image src={landscape} width={800} alt="Landscape" />
+  </Case>
+
+  <Case id="crop-center" title="Square crop (cover is the default)" code={`<Image src={landscape} width={400} height={400} alt="" />`}>
+    <Image src={landscape} width={400} height={400} alt="Landscape" />
+  </Case>
+
+  <Case id="crop-top" title="Crop anchored to the top" code={`<Image ... width={600} height={200} position="top" />`}>
+    <Image src={landscape} width={600} height={200} position="top" alt="Landscape" />
+  </Case>
+
+  <Case id="crop-bottom-right" title="Crop anchored right bottom" code={`<Image ... width={400} height={400} position="right bottom" />`}>
+    <Image src={landscape} width={400} height={400} position="right bottom" alt="Landscape" />
+  </Case>
+
+  <Case id="crop-percent" title="Crop at a percentage position" code={`<Image ... width={400} height={400} position="75% 50%" />`}>
+    <Image src={landscape} width={400} height={400} position="75% 50%" alt="Landscape" />
+  </Case>
+
+  <Case id="contain" title="Fit inside a box" code={`<Image ... width={400} height={400} fit="contain" />`}>
+    <Image src={landscape} width={400} height={400} fit="contain" alt="Landscape" />
+  </Case>
+
+  <Case id="quality-format" title="Quality preset and AVIF" code={`<Image ... width={800} quality="low" format="avif" />`}>
+    <Image src={landscape} width={800} quality="low" format="avif" alt="Landscape" />
+  </Case>
+
+  <Case id="png" title="PNG source" code={`<Image src={portrait} width={450} alt="" />`}>
+    <Image src={portrait} width={450} alt="Portrait" />
+  </Case>
+
+  <Case id="constrained" title="Responsive: constrained" code={`<Image ... width={800} layout="constrained" />`}>
+    <Image src={landscape} width={800} layout="constrained" alt="Landscape" />
+  </Case>
+
+  <Case id="full-width" title="Responsive: full-width" code={`<Image src={landscape} layout="full-width" />`}>
+    <Image src={landscape} layout="full-width" alt="Landscape" />
+  </Case>
+
+  <Case id="fixed" title="Responsive: fixed, cropped portrait" code={`<Image src={portrait} width={300} height={200} layout="fixed" />`}>
+    <Image src={portrait} width={300} height={200} layout="fixed" alt="Portrait" />
+  </Case>
+
+  <Case id="densities" title="Pixel densities" code={`<Image ... width={400} densities={[1.5, 2]} />`}>
+    <Image src={landscape} width={400} densities={[1.5, 2]} alt="Landscape" />
+  </Case>
+
+  <Case id="picture" title="Picture with AVIF and WebP" code={`<Picture ... width={800} formats={['avif', 'webp']} />`}>
+    <Picture src={landscape} width={800} formats={['avif', 'webp']} alt="Landscape" />
+  </Case>
+
+  <Case id="bunny-prop" title="Per-image Bunny parameters" code={`<Image ... width={600} bunny={{ blur: 20, sharpen: true }} />`}>
+    <Image src={landscape} width={600} bunny={{ blur: 20, sharpen: true }} alt="Landscape" />
+  </Case>
+
+  <Case id="svg" title="SVG (served as is)" code={`<Image src={logo} alt="" />`}>
+    <Image src={logo} alt="bunny.net" />
+  </Case>
+
+  <Case id="public" title="public/ folder image" code={`<Image src="/public.jpg" width={600} height={400} alt="" />`}>
+    <Image src="/public.jpg" width={600} height={400} alt="Public" />
+  </Case>
+
+  <Case id="remote-zone" title="Remote URL on the Pull Zone" code={`<Image src="https://${domain}/public.jpg" width={600} height={200} />`}>
+    <Image src={`https://${domain}/public.jpg`} width={600} height={200} alt="Remote" />
+  </Case>
+
+  <Case id="remote-other-zone" title="Remote URL on another Pull Zone in remoteZones" code={`<Image src="https://${otherZone}/public.jpg" width={600} height={400} />`}>
+    <Image src={`https://${otherZone}/public.jpg`} width={600} height={400} alt="Other zone" />
+  </Case>
+
+  <Case id="remote-allowed" title="Remote URL in image.domains (left untouched, not a Pull Zone)" code={`<Image src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4" width={600} height={400} />`}>
+    <Image src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4" width={600} height={400} alt="Unsplash" />
+  </Case>
+
+  <Case id="remote-passthrough" title="Remote URL elsewhere (left untouched)" code={`<Image src="https://picsum.photos/id/1015/600/400" width={600} height={400} />`}>
+    <Image src="https://picsum.photos/id/1015/600/400" width={600} height={400} alt="Picsum" />
+  </Case>
+
+  <Case id="get-image" title="getImage() for a CSS background" code={`getImage({ src: landscape, width: 1200, height: 300, position: 'bottom', format: 'avif' })`}>
+    <div data-background={background.src} style={`background-image: url('${background.src}'); background-size: cover; aspect-ratio: 4 / 1;`}></div>
+  </Case>
+</Layout>

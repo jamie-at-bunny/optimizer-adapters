@@ -1,0 +1,44 @@
+{
+  "name": "@bunny.net/optimizer-core",
+  "version": "0.0.0",
+  "description": "Framework-agnostic URL building for Bunny Optimizer, shared by the bunny.net image integrations",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "bunny",
+    "bunny.net",
+    "optimizer",
+    "image",
+    "cdn"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/astro-bunny-optimizer.git",
+    "directory": "packages/optimizer-core"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

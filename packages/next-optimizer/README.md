@@ -1,0 +1,78 @@
+# @bunny.net/next-optimizer
+
+Serve `next/image` through [Bunny Optimizer](https://bunny.net/optimizer/). Images are resized and converted at the edge, and it works with static exports.
+
+> [!WARNING]
+> Experimental and a work in progress. Pin an exact version.
+
+## Quickstart
+
+1. In the [bunny.net dashboard](https://dash.bunny.net), create a Pull Zone with your deployed site as its origin.
+2. Open the Pull Zone's **Optimizer** tab, enable it, and turn on **Dynamic Image API**.
+3. Install the loader and point Next.js at it:
+
+```sh
+npm install @bunny.net/next-optimizer
+```
+
+```ts
+// bunny-loader.ts
+import { createBunnyLoader } from '@bunny.net/next-optimizer';
+
+export default createBunnyLoader({ domain: 'my-zone.b-cdn.net' });
+```
+
+```ts
+// next.config.ts
+import type { NextConfig } from 'next';
+
+const config: NextConfig = {
+  images: {
+    loader: 'custom',
+    loaderFile: './bunny-loader.ts',
+    unoptimized: process.env.NODE_ENV === 'development',
+  },
+};
+
+export default config;
+```
+
+Build and deploy. Your images now load from the Pull Zone:
+
+```html
+<img src="https://my-zone.b-cdn.net/_next/static/media/hero.a1b2c3.jpg?width=1920" ... />
+```
+
+If the site itself is served through the Pull Zone, leave out `domain`.
+
+## Usage
+
+Use `next/image` as normal. `width` and `quality` are sent to Bunny for every `srcset` candidate.
+
+```tsx
+<Image src={hero} sizes="100vw" alt="" />
+```
+
+Add other [Bunny parameters](https://bunny.net/docs/optimizer/dynamic-images) to the `src` query:
+
+```tsx
+<Image src="/team.jpg?blur=20&sharpen=true" width={600} height={400} alt="" />
+```
+
+Remote images are optimized when they're on `domain` or a Pull Zone listed in `remoteZones`. Mark any other remote image `unoptimized`.
+
+## Options
+
+| Option        | Description                                                                       |
+| ------------- | --------------------------------------------------------------------------------- |
+| `domain`      | Your Pull Zone's hostname. Leave it out when the site is served through the zone. |
+| `remoteZones` | Other Pull Zones whose remote images should be optimized.                         |
+| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.               |
+
+## Good to know
+
+- The loader runs in the browser too, so read options from `NEXT_PUBLIC_` environment variables.
+- `unoptimized` in development serves your original images, since Bunny can't reach your machine.
+- Bunny picks the output format from your Pull Zone settings. Force one with `params: { format: 'webp' }`.
+- A loader only knows the width, so crops happen in CSS. Add `aspect_ratio` to the `src` query to crop at the edge.
+- Mark SVGs `unoptimized`.

@@ -1,0 +1,41 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header>
+      <h1>{title}</h1>
+      <nav><a href="/">Components</a> · <a href="/markdown/">Markdown</a></nav>
+    </header>
+    <main><slot /></main>
+    <script>
+      for (const img of document.querySelectorAll<HTMLImageElement>('figure img')) {
+        const show = () => {
+          const target = img.closest('figure')?.querySelector('[data-current-src]');
+          if (target) target.textContent = img.currentSrc;
+        };
+        img.complete ? show() : img.addEventListener('load', show);
+      }
+    </script>
+    <style is:global>
+      body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1200px; padding: 2rem; color: #18181b; }
+      main { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+      figure { margin: 0; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden; }
+      .frame { background: repeating-conic-gradient(#f4f4f5 0% 25%, #fff 0% 50%) 50% / 20px 20px; }
+      .frame img { display: block; max-width: 100%; height: auto; }
+      figcaption { padding: 1rem; font-size: 0.85rem; }
+      pre { white-space: pre-wrap; background: #f4f4f5; padding: 0.5rem; border-radius: 6px; }
+      .current code { word-break: break-all; color: #71717a; }
+    </style>
+  </body>
+</html>

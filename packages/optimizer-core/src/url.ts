@@ -1,0 +1,51 @@
+import { SAME_ORIGIN_HOST } from './source.js';
+import type { BunnyParams } from './types.js';
+
+export function buildBunnyUrl(source: URL, params: BunnyParams): string {
+  const definedParams = Object.entries(params).filter(([, value]) => value !== undefined);
+  const names = new Set(definedParams.map(([name]) => name));
+  const sourcePairs = source.search
+    .slice(1)
+    .split('&')
+    .filter((pair) => pair && !names.has(getParamName(pair)));
+  const paramPairs = definedParams.map(([name, value]) => `${encodeReadably(name)}=${encodeReadably(String(value))}`);
+  const query = [...sourcePairs, ...paramPairs].join('&');
+
+  const origin = source.host === SAME_ORIGIN_HOST ? '' : source.origin;
+
+  return `${origin}${source.pathname}${query && `?${query}`}${source.hash}`;
+}
+
+export function mergeParams(...layers: (BunnyParams | undefined)[]): BunnyParams {
+  const merged: BunnyParams = {};
+
+  for (const layer of layers) {
+    for (const [name, value] of Object.entries(layer ?? {})) {
+      if (value !== undefined) {
+        merged[name] = value;
+      }
+    }
+  }
+
+  return merged;
+}
+
+export function withoutParams(params: BunnyParams, names: Iterable<string>): BunnyParams {
+  const excluded = new Set(names);
+
+  return Object.fromEntries(Object.entries(params).filter(([name]) => !excluded.has(name)));
+}
+
+function getParamName(pair: string): string {
+  const name = pair.split('=', 1)[0].replaceAll('+', ' ');
+
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
+
+function encodeReadably(value: string): string {
+  return encodeURIComponent(value).replace(/%2C/gi, ',').replace(/%3A/gi, ':');
+}

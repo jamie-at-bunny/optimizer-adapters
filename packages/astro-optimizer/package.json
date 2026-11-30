@@ -1,0 +1,74 @@
+{
+  "name": "@bunny.net/astro-optimizer",
+  "version": "0.0.0",
+  "description": "Astro integration that serves astro:assets images through Bunny Optimizer",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "astro",
+    "astro-integration",
+    "image",
+    "withastro",
+    "bunny",
+    "bunny.net",
+    "optimizer",
+    "cdn"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/astro-bunny-optimizer.git",
+    "directory": "packages/astro-optimizer"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./service": {
+      "types": "./dist/service.d.ts",
+      "default": "./dist/service.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bunny.net/optimizer-core": "workspace:^"
+  },
+  "peerDependencies": {
+    "@bunny.net/api-client-zod-core": "^1.5.0",
+    "astro": ">=5.16.6",
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@bunny.net/api-client-zod-core": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@astrojs/node": "^11.1.14",
+    "@biomejs/biome": "^2.6.9",
+    "@bunny.net/api-client-zod-core": "~1.5.202611301050",
+    "@bunny.net/api-client-zod-runtime": "^1.2.0",
+    "@bunny.net/astro-adapter": "^0.1.0",
+    "@types/node": "^24.19.4",
+    "astro": "^7.4.13",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

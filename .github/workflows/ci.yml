@@ -1,0 +1,185 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    name: Lint, typecheck and core tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - name: Type-check playgrounds
+        run: pnpm check:playgrounds
+      - run: pnpm --filter @bunny.net/optimizer-core test
+
+  astro:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - astro: "5.16.6"
+            adapter: "9"
+          - astro: "6"
+            adapter: "10"
+          - astro: "7"
+            adapter: "11"
+    name: Astro ${{ matrix.astro }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Set up Deno for the Edge Script tests
+        uses: denoland/setup-deno@v2
+        if: matrix.astro == '7'
+      - run: pnpm install --frozen-lockfile
+      - name: Build against the locked Astro version
+        run: pnpm build
+      - name: Use Astro ${{ matrix.astro }}
+        if: matrix.astro != '7'
+        run: |
+          pnpm --filter @bunny.net/astro-optimizer add -D astro@${{ matrix.astro }} @astrojs/node@${{ matrix.adapter }}
+          pnpm --filter astro-playground add astro@${{ matrix.astro }}
+      - run: pnpm --filter @bunny.net/astro-optimizer test
+
+  next:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        next: ["15", "16"]
+    name: Next.js ${{ matrix.next }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build against the locked Next.js version
+        run: pnpm build
+      - name: Use Next.js ${{ matrix.next }}
+        if: matrix.next != '16'
+        run: |
+          pnpm --filter @bunny.net/next-optimizer add -D next@${{ matrix.next }}
+          pnpm --filter next-playground add next@${{ matrix.next }}
+      - run: pnpm --filter @bunny.net/next-optimizer test
+
+  playgrounds:
+    needs: [check, astro, next]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ASTRO_PLAYGROUND_HOST != '' && vars.NEXT_PLAYGROUND_HOST != ''
+    runs-on: ubuntu-latest
+    concurrency:
+      group: bunny-sites
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      deployments: write
+    env:
+      BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Build the Astro playground
+        run: pnpm --filter astro-playground build
+        env:
+          BUNNY_DOMAIN: ${{ vars.ASTRO_PLAYGROUND_HOST }}
+          BUNNY_OTHER_ZONE: ${{ vars.NEXT_PLAYGROUND_HOST }}
+      - name: Build the Next.js playground
+        run: pnpm --filter next-playground build
+        env:
+          NEXT_PUBLIC_BUNNY_DOMAIN: ${{ vars.NEXT_PLAYGROUND_HOST }}
+          NEXT_PUBLIC_BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
+      - name: Deploy the Astro playground
+        uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
+        with:
+          site: bunny-optimizer-astro
+          directory: playgrounds/astro/dist
+          api_key: ${{ secrets.BUNNYNET_API_KEY }}
+          environment: astro-playground
+          cli_version: "0.22"
+      - name: Deploy the Next.js playground
+        uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
+        with:
+          site: bunny-optimizer-next
+          directory: playgrounds/next/out
+          api_key: ${{ secrets.BUNNYNET_API_KEY }}
+          environment: next-playground
+          cli_version: "0.22"
+      - name: Prune old deploys
+        run: |
+          npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-astro --keep 5 --force
+          npx -y @bunny.net/cli@0.22 sites deployments prune bunny-optimizer-next --keep 5 --force
+
+  release:
+    needs: [check, astro, next]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: release
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Open the version PR or publish
+        uses: changesets/action@v2
+        id: changesets
+        with:
+          version-script: pnpm changeset version
+          publish-script: pnpm release
+          pr-title: Version packages
+          commit-message: Version packages
+        env:
+          # For @changesets/changelog-github, which the action doesn't pass its token to.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: true
+      - name: Verify npm provenance
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          PUBLISHED: ${{ steps.changesets.outputs.published-packages }}
+        run: |
+          for spec in $(echo "$PUBLISHED" | jq -r '.[] | "\(.name)@\(.version)"'); do
+            for attempt in 1 2 3 4 5 6; do
+              provenance=$(npm view "$spec" dist.attestations.provenance.predicateType 2>/dev/null || true)
+              [ -n "$provenance" ] && break
+              sleep 10
+            done
+            if [ -z "$provenance" ]; then
+              echo "::error::$spec was published without npm provenance"
+              exit 1
+            fi
+            echo "$spec has provenance: $provenance"
+          done

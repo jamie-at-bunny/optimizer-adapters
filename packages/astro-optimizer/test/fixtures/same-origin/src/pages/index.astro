@@ -1,0 +1,9 @@
+---
+import { Image } from 'astro:assets';
+
+import landscape from '../assets/landscape.jpg';
+---
+
+<Image src={landscape} width={400} height={400} position="25% 0%" alt="Imported" />
+<Image src="/public.jpg" width={600} height={400} alt="Public" />
+<Image src="https://demo.b-cdn.net/remote.jpg" width={600} height={400} alt="Remote" />

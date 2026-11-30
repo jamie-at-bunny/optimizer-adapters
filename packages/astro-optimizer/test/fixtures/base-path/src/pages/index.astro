@@ -1,0 +1,8 @@
+---
+import { Image } from 'astro:assets';
+
+import landscape from '../assets/landscape.jpg';
+---
+
+<Image src={landscape} width={800} alt="Landscape" />
+<Image src={landscape} width={400} height={400} position="left" alt="Cropped" />

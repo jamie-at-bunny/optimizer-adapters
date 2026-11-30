@@ -1,0 +1,18 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  code: string;
+}
+
+const { id, title, code } = Astro.props;
+---
+
+<figure data-case={id}>
+  <div class="frame"><slot /></div>
+  <figcaption>
+    <strong>{title}</strong>
+    <pre><code>{code}</code></pre>
+    <p class="current">Loaded: <code data-current-src>...</code></p>
+  </figcaption>
+</figure>

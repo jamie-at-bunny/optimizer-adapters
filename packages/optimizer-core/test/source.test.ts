@@ -1,0 +1,146 @@
+import { describe, expect, test } from 'vitest';
+
+import { normalizeDomain, normalizeZones, resolveAssetUrl, resolveSourceUrl } from '../src/source.js';
+import { buildBunnyUrl } from '../src/url.js';
+
+const DOMAIN = 'demo.b-cdn.net';
+
+const zones = (remoteZones: string[] = []) => ({ domain: DOMAIN, remoteZones });
+
+describe('normalizeDomain', () => {
+  test.each([
+    ['demo.b-cdn.net', 'demo.b-cdn.net'],
+    ['https://demo.b-cdn.net', 'demo.b-cdn.net'],
+    ['http://demo.b-cdn.net/', 'demo.b-cdn.net'],
+    ['  cdn.example.com  ', 'cdn.example.com'],
+    ['cdn.example.com:8443', 'cdn.example.com:8443'],
+    ['My-Zone.B-CDN.net', 'my-zone.b-cdn.net'],
+  ])('%p -> %p', (input, expected) => {
+    expect(normalizeDomain(input)).toBe(expected);
+  });
+
+  test.each(['', '   ', 'https://', 'demo.b-cdn.net/images', 'demo.b-cdn.net?x=1', '*.b-cdn.net'])(
+    'rejects %p',
+    (input) => {
+      expect(() => normalizeDomain(input)).toThrow('`domain` must be a Pull Zone hostname');
+    },
+  );
+
+  test('names the option in the error', () => {
+    expect(() => normalizeDomain('zone.b-cdn.net/x', 'remoteZones')).toThrow('`remoteZones` must be');
+  });
+
+  test('no domain means same-origin', () => {
+    expect(normalizeDomain(undefined)).toBeUndefined();
+  });
+});
+
+describe('normalizeZones', () => {
+  test('normalises the domain and every remote zone', () => {
+    expect(normalizeZones({ domain: 'https://Demo.b-cdn.net/', remoteZones: ['Other.b-cdn.net'] })).toEqual({
+      domain: 'demo.b-cdn.net',
+      remoteZones: ['other.b-cdn.net'],
+    });
+  });
+
+  test('defaults to same-origin with no remote zones', () => {
+    expect(normalizeZones()).toEqual({ domain: undefined, remoteZones: [] });
+  });
+
+  test('rejects a remote zone that is not a hostname', () => {
+    expect(() => normalizeZones({ remoteZones: ['zone.b-cdn.net/images'] })).toThrow('`remoteZones` must be');
+  });
+});
+
+describe('resolveAssetUrl', () => {
+  test('resolves a build asset against the Pull Zone', () => {
+    expect(resolveAssetUrl('/_astro/hero.Bx1.jpg', zones()).href).toBe('https://demo.b-cdn.net/_astro/hero.Bx1.jpg');
+  });
+
+  test('keeps the site base path', () => {
+    expect(resolveAssetUrl('/docs/_astro/hero.Bx1.jpg', zones()).href).toBe(
+      'https://demo.b-cdn.net/docs/_astro/hero.Bx1.jpg',
+    );
+  });
+
+  test('an absolute asset prefix keeps only the path', () => {
+    expect(resolveAssetUrl('https://assets.example.com/_astro/hero.Bx1.jpg', zones()).href).toBe(
+      'https://demo.b-cdn.net/_astro/hero.Bx1.jpg',
+    );
+  });
+
+  test('drops dev query strings', () => {
+    expect(resolveAssetUrl('/_astro/hero.jpg?origWidth=1600', zones()).href).toBe(
+      'https://demo.b-cdn.net/_astro/hero.jpg',
+    );
+  });
+});
+
+describe('resolveSourceUrl', () => {
+  test('public folder path resolves against the Pull Zone', () => {
+    expect(resolveSourceUrl('/images/team.png', zones())?.href).toBe('https://demo.b-cdn.net/images/team.png');
+  });
+
+  test('remote URL on the Pull Zone is used as is', () => {
+    expect(resolveSourceUrl('https://demo.b-cdn.net/uploads/a.jpg?v=2', zones())?.href).toBe(
+      'https://demo.b-cdn.net/uploads/a.jpg?v=2',
+    );
+  });
+
+  test('protocol-relative URL on the Pull Zone is upgraded to https', () => {
+    expect(resolveSourceUrl('//demo.b-cdn.net/uploads/a.jpg', zones())?.href).toBe(
+      'https://demo.b-cdn.net/uploads/a.jpg',
+    );
+  });
+
+  test('remote URL on another host is passed through', () => {
+    expect(resolveSourceUrl('https://images.example.com/a.jpg', zones())).toBeUndefined();
+  });
+
+  test('remote URL on one of remoteZones is transformed on its own host', () => {
+    expect(resolveSourceUrl('https://other-zone.b-cdn.net/a.jpg', zones(['other-zone.b-cdn.net']))?.href).toBe(
+      'https://other-zone.b-cdn.net/a.jpg',
+    );
+  });
+
+  test('remoteZones match whole hostnames only', () => {
+    const remote = ['zone.b-cdn.net'];
+
+    expect(resolveSourceUrl('https://sub.zone.b-cdn.net/a.jpg', zones(remote))).toBeUndefined();
+    expect(resolveSourceUrl('https://zone.b-cdn.net.evil.com/a.jpg', zones(remote))).toBeUndefined();
+  });
+
+  test('does not match a host that only contains the domain', () => {
+    expect(resolveSourceUrl('https://demo.b-cdn.net.evil.com/a.jpg', zones())).toBeUndefined();
+  });
+
+  test.each(['data:image/png;base64,AAAA', 'blob:https://x/1', 'ftp://demo.b-cdn.net/a.jpg'])(
+    'passes through %p',
+    (src) => {
+      expect(resolveSourceUrl(src, zones([DOMAIN]))).toBeUndefined();
+    },
+  );
+});
+
+describe('same-origin (no domain)', () => {
+  const sameOrigin = (src: string, remoteZones: string[] = []) => {
+    const url = resolveSourceUrl(src, { domain: undefined, remoteZones });
+
+    return url && buildBunnyUrl(url, { width: 400 });
+  };
+
+  test('a build asset becomes a root-relative URL', () => {
+    expect(buildBunnyUrl(resolveAssetUrl('/docs/_astro/hero.Bx1.jpg', { domain: undefined }), { width: 400 })).toBe(
+      '/docs/_astro/hero.Bx1.jpg?width=400',
+    );
+  });
+
+  test('public folder path stays root-relative', () => {
+    expect(sameOrigin('/images/team.png')).toBe('/images/team.png?width=400');
+  });
+
+  test('remote URLs are only transformed on remoteZones', () => {
+    expect(sameOrigin('https://demo.b-cdn.net/a.jpg')).toBeUndefined();
+    expect(sameOrigin('https://demo.b-cdn.net/a.jpg', [DOMAIN])).toBe('https://demo.b-cdn.net/a.jpg?width=400');
+  });
+});

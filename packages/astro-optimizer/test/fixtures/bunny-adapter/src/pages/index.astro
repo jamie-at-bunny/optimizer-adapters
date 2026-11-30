@@ -1,0 +1,11 @@
+---
+import { Image } from 'astro:assets';
+
+import landscape from '../assets/landscape.jpg';
+
+export const prerender = false;
+
+const width = Number(Astro.url.searchParams.get('width') ?? 640);
+---
+
+<Image src={landscape} width={width} height={width} position="left" alt="On demand" />

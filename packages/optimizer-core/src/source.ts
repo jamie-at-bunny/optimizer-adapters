@@ -1,0 +1,72 @@
+export const SAME_ORIGIN_HOST = 'same-origin.invalid';
+
+export interface BunnyZoneOptions {
+  /** Your Pull Zone's hostname, e.g. `my-zone.b-cdn.net`. Leave it out when the site is served through the zone. */
+  domain?: string;
+  /** Other Pull Zones whose remote images should be optimized. */
+  remoteZones?: string[];
+}
+
+export interface BunnyZones {
+  domain: string | undefined;
+  remoteZones: string[];
+}
+
+export function normalizeZones({ domain, remoteZones = [] }: BunnyZoneOptions = {}): BunnyZones {
+  return {
+    domain: normalizeDomain(domain),
+    remoteZones: remoteZones.map((zone) => normalizeDomain(zone, 'remoteZones') as string),
+  };
+}
+
+export function normalizeDomain(domain?: string, option = 'domain'): string | undefined {
+  if (domain === undefined) {
+    return undefined;
+  }
+
+  const host = String(domain)
+    .trim()
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+
+  if (!host || /[/?#*\s]/.test(host)) {
+    throw new Error(
+      `Bunny Optimizer: \`${option}\` must be a Pull Zone hostname like "my-zone.b-cdn.net", received "${domain}".`,
+    );
+  }
+
+  return host;
+}
+
+export function resolveSourceUrl(src: string, zones: BunnyZones): URL | undefined {
+  if (src.startsWith('//')) {
+    return resolveSourceUrl(`https:${src}`, zones);
+  }
+
+  if (src.startsWith('/')) {
+    return new URL(src, siteOrigin(zones));
+  }
+
+  if (!/^https?:\/\//.test(src)) {
+    return undefined;
+  }
+
+  const url = new URL(src);
+
+  return isPullZone(url.host, zones) ? url : undefined;
+}
+
+export function resolveAssetUrl(src: string, zones: Pick<BunnyZones, 'domain'>): URL {
+  const path = new URL(src, siteOrigin(zones)).pathname;
+
+  return new URL(path, siteOrigin(zones));
+}
+
+function isPullZone(host: string, { domain, remoteZones }: BunnyZones): boolean {
+  return host === domain || remoteZones.includes(host);
+}
+
+function siteOrigin({ domain }: Pick<BunnyZones, 'domain'>): string {
+  return `https://${domain ?? SAME_ORIGIN_HOST}`;
+}
