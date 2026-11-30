@@ -85,10 +85,6 @@ npm install -D @bunny.net/api-client-zod-core zod
 
 `bunny={{ class: '...' }}` is then typed with your Pull Zone's Image Classes, and the integration warns you if Optimizer or the Dynamic Image API is turned off.
 
-### With @bunny.net/astro-adapter
-
-It works alongside the [bunny.net adapter](https://www.npmjs.com/package/@bunny.net/astro-adapter). Point `domain` at a Pull Zone whose origin serves your built `/_astro` files, as Optimizer can't read from an Edge Script yet.
-
 ## Options
 
 | Option        | Description                                                                       |
