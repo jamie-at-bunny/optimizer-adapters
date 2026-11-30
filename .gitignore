@@ -6,6 +6,8 @@ dist
 .nuxt
 .output
 .data
+.svelte-kit
+build
 out
 next-env.d.ts
 .bunny

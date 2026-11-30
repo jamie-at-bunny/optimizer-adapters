@@ -1,0 +1,197 @@
+import {
+  type BunnyParams,
+  type BunnyZones,
+  buildBunnyUrl,
+  clampQuality,
+  type Dimensions,
+  getResizeParams,
+  mergeParams,
+  resolveSourceUrl,
+  toBunnyFormat,
+  withoutParams,
+} from '@bunny.net/optimizer-core';
+
+/** A local image imported with `?bunny`, with its original size. */
+export interface BunnyImageSource extends Dimensions {
+  src: string;
+}
+
+export interface BunnyImageOptions {
+  /** A path, a URL, or an image imported with `?bunny`. */
+  src: string | BunnyImageSource;
+  width?: number | string;
+  /** With `width`, the image is cropped to cover both unless `fit` is `contain` or `inside`. */
+  height?: number | string;
+  /** Makes the image responsive: the `srcset` covers `widths` instead of 1x and 2x. */
+  sizes?: string;
+  /** `srcset` widths for responsive images. */
+  widths?: number[];
+  /** `cover` (the default), `contain`, `inside` or `scale-down`. */
+  fit?: string;
+  /** Anchors the crop. Keywords or percentages, like CSS `object-position`. */
+  position?: string;
+  quality?: number | string;
+  format?: string;
+  /** Bunny parameters for this image. They win over everything else. */
+  params?: BunnyParams;
+}
+
+export interface BunnyImageAttributes {
+  src: string;
+  srcset?: string;
+  sizes?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface BunnyImageConfig extends BunnyZones {
+  /** Default Bunny parameters for every image. */
+  params: BunnyParams;
+  /** Serve local images as they are, since Bunny can't reach the dev server. */
+  dev: boolean;
+}
+
+export const DEFAULT_WIDTHS = [640, 750, 828, 1080, 1200, 1920, 2048, 3840];
+const DEFAULT_SIZES = '100vw';
+const DENSITIES = [1, 2];
+/** Each image sets its own size, so these are never taken from global `params`. */
+const SIZE_PARAMS = ['width', 'height', 'aspect_ratio', 'crop', 'crop_gravity'];
+
+/** The `<img>` attributes for an image served through Bunny Optimizer. */
+export function getImageAttributes(options: BunnyImageOptions, config: BunnyImageConfig): BunnyImageAttributes {
+  const original = typeof options.src === 'string' ? undefined : options.src;
+  const src = fromPageOrigin(original ? original.src : (options.src as string));
+  const { width, height } = getSize(options, original);
+  const size = { ...(width && { width }), ...(height && { height }) };
+
+  if (config.dev && isLocal(src)) {
+    return { src, ...size };
+  }
+
+  const source = resolveSourceUrl(src, config);
+
+  if (!source) {
+    return { src, ...size };
+  }
+
+  if (source.pathname.toLowerCase().endsWith('.svg')) {
+    return { src: buildBunnyUrl(source, {}), ...size };
+  }
+
+  const defaults = withoutParams(config.params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
+  const encode = getEncodeParams(options.format, options.quality);
+  const url = (resize: BunnyParams) => buildBunnyUrl(source, mergeParams(defaults, resize, encode, options.params));
+  const atWidth = (candidate: number) =>
+    url(
+      getResizeParams(
+        {
+          width: candidate,
+          height: height && width && (candidate * height) / width,
+          fit: options.fit,
+          position: options.position,
+        },
+        original,
+      ),
+    );
+
+  if (!width) {
+    if (height) {
+      return { src: url(getResizeParams({ height })), ...size };
+    }
+
+    const widths = options.widths ?? DEFAULT_WIDTHS;
+
+    return {
+      src: atWidth(Math.max(...widths)),
+      srcset: widths.map((candidate) => `${atWidth(candidate)} ${candidate}w`).join(', '),
+      sizes: options.sizes ?? DEFAULT_SIZES,
+    };
+  }
+
+  if (options.sizes) {
+    const widths = getResponsiveWidths(options.widths ?? DEFAULT_WIDTHS, original);
+
+    return {
+      src: atWidth(widths[widths.length - 1]),
+      srcset: widths.map((candidate) => `${atWidth(candidate)} ${candidate}w`).join(', '),
+      sizes: options.sizes,
+      ...size,
+    };
+  }
+
+  const densities = DENSITIES.filter((density) => density === 1 || !original || width * density <= original.width);
+
+  return {
+    src: atWidth(width),
+    srcset: densities.map((density) => `${atWidth(width * density)} ${density}x`).join(', '),
+    ...size,
+  };
+}
+
+function getSize(
+  { width, height }: BunnyImageOptions,
+  original: Dimensions | undefined,
+): { width?: number; height?: number } {
+  const w = toSize(width);
+  const h = toSize(height);
+
+  if (!original) {
+    return { width: w, height: h };
+  }
+
+  const ratio = original.width / original.height;
+
+  if (w && h) {
+    return { width: w, height: h };
+  }
+
+  if (w) {
+    return { width: w, height: Math.round(w / ratio) };
+  }
+
+  if (h) {
+    return { width: Math.round(h * ratio), height: h };
+  }
+
+  return { width: original.width, height: original.height };
+}
+
+/** Widths no larger than the original, plus the original's own width. */
+function getResponsiveWidths(widths: number[], original: Dimensions | undefined): number[] {
+  const sorted = [...new Set(widths.map(Math.round))].filter((width) => width > 0).sort((a, b) => a - b);
+
+  if (!original) {
+    return sorted;
+  }
+
+  const fitting = sorted.filter((width) => width < original.width);
+
+  return [...fitting, original.width];
+}
+
+function getEncodeParams(format: string | undefined, quality: number | string | undefined): BunnyParams {
+  const bunnyFormat = format ? toBunnyFormat(format) : undefined;
+  const bunnyQuality = quality ? clampQuality(Number(quality)) : undefined;
+
+  return {
+    ...(bunnyQuality && { quality: bunnyQuality }),
+    ...(bunnyFormat && { format: bunnyFormat }),
+  };
+}
+
+function toSize(value: number | string | undefined): number | undefined {
+  const size = typeof value === 'string' && /^\d+(\.\d+)?$/.test(value.trim()) ? Number(value) : value;
+
+  return typeof size === 'number' && size > 0 ? size : undefined;
+}
+
+function isLocal(src: string): boolean {
+  return src.startsWith('/') && !src.startsWith('//');
+}
+
+/** With `paths.relative`, SvelteKit's client turns asset URLs into full URLs on the page's origin. */
+function fromPageOrigin(src: string): string {
+  const origin = globalThis.location?.origin;
+
+  return origin && src.startsWith(`${origin}/`) ? src.slice(origin.length) : src;
+}

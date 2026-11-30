@@ -5,6 +5,7 @@
 '@bunny.net/nuxt-optimizer': minor
 '@bunny.net/optimizer-core': minor
 '@bunny.net/rehype-optimizer': minor
+'@bunny.net/sveltekit-optimizer': minor
 ---
 
 First experimental release.
@@ -13,5 +14,6 @@ First experimental release.
 - `@bunny.net/next-optimizer` is a `next/image` loader for the same Pull Zones, including static exports.
 - `@bunny.net/angular-optimizer` is an `NgOptimizedImage` loader for the same Pull Zones, with per-image `loaderParams` and low quality placeholders.
 - `@bunny.net/nuxt-optimizer` is a Nuxt module that makes Bunny the default Nuxt Image provider: resizing, cover crops with keyword positions, formats, quality, typed Bunny modifiers, and the same Pull Zone check and typed Image Classes as Astro.
+- `@bunny.net/sveltekit-optimizer` is an `<Image>` component and Vite plugin for SvelteKit on the same Pull Zones: 1x and 2x or responsive `srcset`s, cover crops with keyword positions, formats, quality, priority preloads, and `?bunny` imports that carry the original size for exact crops. `bunnyImage()` returns the same attributes without the component.
 - `@bunny.net/rehype-optimizer` is a rehype plugin for Markdown, MDX and HTML images on the same Pull Zones: a responsive `srcset` for Markdown images, 1x and 2x for HTML images with a `width`, cover crops with a `height`, and Bunny parameters from the `src` query or global `params`.
 - `@bunny.net/optimizer-core` holds what the integrations share: URL building, the mapping from width, height, fit and position to Bunny's resize and crop parameters, and the Pull Zone check.

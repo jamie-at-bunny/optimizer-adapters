@@ -1,0 +1,25 @@
+{
+  "name": "sveltekit-playground",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#lib": "./src/lib",
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --fail-on-warnings"
+  },
+  "devDependencies": {
+    "@bunny.net/sveltekit-optimizer": "workspace:*",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.4.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.8",
+    "typescript": "~6.0.2",
+    "vite": "^8.4.0"
+  }
+}

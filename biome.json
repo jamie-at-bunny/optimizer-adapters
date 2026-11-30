@@ -10,6 +10,8 @@
       "!**/.nuxt",
       "!**/.output",
       "!**/.data",
+      "!**/.svelte-kit",
+      "!**/build",
       "!**/out",
       "!**/next-env.d.ts",
       "!**/node_modules",
@@ -39,7 +41,7 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.astro", "**/*.vue"],
+      "includes": ["**/*.astro", "**/*.vue", "**/*.svelte"],
       "linter": {
         "rules": {
           "correctness": {
