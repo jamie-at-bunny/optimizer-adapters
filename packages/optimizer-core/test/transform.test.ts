@@ -100,8 +100,28 @@ describe('getResizeParams', () => {
     expect(getResizeParams({ width: 1200, height: 675 })).toEqual({ aspect_ratio: '16:9', width: 1200 });
   });
 
-  test('cover without the source size ignores position', () => {
-    expect(getResizeParams({ width: 400, height: 400, position: 'top' })).toEqual({ aspect_ratio: '1:1', width: 400 });
+  test('cover without the source size uses crop_gravity for keyword positions', () => {
+    expect(getResizeParams({ width: 400, height: 400, position: 'top' })).toEqual({
+      aspect_ratio: '1:1',
+      crop_gravity: 'north',
+      width: 400,
+    });
+    expect(getResizeParams({ width: 400, height: 400, position: 'right bottom' })).toEqual({
+      aspect_ratio: '1:1',
+      crop_gravity: 'southeast',
+      width: 400,
+    });
+  });
+
+  test('cover without the source size ignores centre and percentage positions', () => {
+    expect(getResizeParams({ width: 400, height: 400, position: 'center' })).toEqual({
+      aspect_ratio: '1:1',
+      width: 400,
+    });
+    expect(getResizeParams({ width: 400, height: 400, position: '25% 50%' })).toEqual({
+      aspect_ratio: '1:1',
+      width: 400,
+    });
   });
 
   test.each(['contain', 'inside', 'scale-down'])('%s fits inside the box', (fit) => {

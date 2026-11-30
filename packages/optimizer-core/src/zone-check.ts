@@ -139,11 +139,12 @@ export function checkZones(pullZones: readonly PullZone[], hosts: readonly strin
 export function bunnyPropType(packageName: string, classes: readonly string[] | undefined): string {
   const params = `import('${packageName}').BunnyParams`;
 
-  if (!classes) {
-    return params;
-  }
+  return classes ? `${params}<${bunnyClassType(classes)}>` : params;
+}
 
-  return `${params}<${classes.map((name) => JSON.stringify(name)).join(' | ') || 'never'}>`;
+/** A union type of the Image Classes, or `never` when a zone has none. */
+export function bunnyClassType(classes: readonly string[]): string {
+  return classes.map((name) => JSON.stringify(name)).join(' | ') || 'never';
 }
 
 function isPullZoneList(value: readonly PullZone[] | object): value is readonly PullZone[] {

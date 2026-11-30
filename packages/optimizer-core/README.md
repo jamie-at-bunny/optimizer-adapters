@@ -27,7 +27,7 @@ if (source) {
 
 ## Resizing and cropping
 
-`getResizeParams` turns a target box into Bunny parameters. `fit` and `position` work like CSS `object-fit` and `object-position`. Pass the original size for exact crops, or leave it out to crop with `aspect_ratio`.
+`getResizeParams` turns a target box into Bunny parameters. `fit` and `position` work like CSS `object-fit` and `object-position`. Pass the original size for exact crops, or leave it out to crop with `aspect_ratio`, where only keyword positions apply.
 
 ```ts
 import { getResizeParams } from '@bunny.net/optimizer-core';

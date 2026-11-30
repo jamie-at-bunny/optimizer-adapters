@@ -1,7 +1,14 @@
 import { createBunnyCore } from '@bunny.net/api-client-zod-core';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { bunnyPropType, checkZones, inspectPullZones, listPullZones, type PullZone } from '../src/zone-check.js';
+import {
+  bunnyClassType,
+  bunnyPropType,
+  checkZones,
+  inspectPullZones,
+  listPullZones,
+  type PullZone,
+} from '../src/zone-check.js';
 
 function zone(overrides: Record<string, unknown> = {}) {
   return {
@@ -114,6 +121,16 @@ describe('bunnyPropType', () => {
 
   test('unknown classes keep the plain type', () => {
     expect(bunnyPropType('pkg', undefined)).toBe(`import('pkg').BunnyParams`);
+  });
+});
+
+describe('bunnyClassType', () => {
+  test('a union of the classes', () => {
+    expect(bunnyClassType(['hero', 'thumbnail'])).toBe('"hero" | "thumbnail"');
+  });
+
+  test('no classes is never', () => {
+    expect(bunnyClassType([])).toBe('never');
   });
 });
 
