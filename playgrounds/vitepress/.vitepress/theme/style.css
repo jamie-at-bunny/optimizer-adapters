@@ -1,0 +1,32 @@
+:root {
+  --vp-c-brand-1: #183d6d;
+  --vp-c-brand-2: #2a5a96;
+  --vp-c-bg: #e1f2ff;
+  --vp-c-bg-alt: #eaf6ff;
+  --vp-c-text-1: #183d6d;
+}
+
+.cases {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+}
+
+.cases figure {
+  margin: 0;
+  background: #fff;
+  border: 1px solid #b0e4ff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.cases figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.cases figcaption {
+  padding: 0 1rem;
+  font-size: 0.85rem;
+}

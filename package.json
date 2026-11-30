@@ -21,6 +21,8 @@
     "sveltekit:dev": "pnpm --filter sveltekit-playground dev",
     "sveltekit:build": "pnpm build && pnpm --filter sveltekit-playground build",
     "rehype:build": "pnpm build && pnpm --filter rehype-playground build",
+    "markdown-it:dev": "pnpm --filter vitepress-playground dev",
+    "markdown-it:build": "pnpm build && pnpm --filter vitepress-playground build",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish"
   },

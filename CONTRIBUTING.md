@@ -11,16 +11,17 @@ pnpm test
 
 ## Layout
 
-| Path                                                                  | What's there                                           |
-| --------------------------------------------------------------------- | ------------------------------------------------------ |
-| `packages/optimizer-core`                                             | URL building shared by every integration               |
-| `packages/astro-optimizer`                                            | The Astro image service                                |
-| `packages/next-optimizer`                                             | The Next.js image loader                               |
-| `packages/angular-optimizer`                                          | The Angular image loader                               |
-| `packages/nuxt-optimizer`                                             | The Nuxt Image module                                  |
-| `packages/sveltekit-optimizer`                                        | The SvelteKit image component and Vite plugin          |
-| `packages/rehype-optimizer`                                           | The rehype plugin for Markdown, MDX and HTML           |
-| `playgrounds/astro`, `next`, `angular`, `nuxt`, `sveltekit`, `rehype` | One example per feature. The build tests use them too. |
+| Path                                                                               | What's there                                           |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `packages/optimizer-core`                                                          | URL building shared by every integration               |
+| `packages/astro-optimizer`                                                         | The Astro image service                                |
+| `packages/next-optimizer`                                                          | The Next.js image loader                               |
+| `packages/angular-optimizer`                                                       | The Angular image loader                               |
+| `packages/nuxt-optimizer`                                                          | The Nuxt Image module                                  |
+| `packages/sveltekit-optimizer`                                                     | The SvelteKit image component and Vite plugin          |
+| `packages/markdown-it-optimizer`                                                   | The markdown-it plugin, for VitePress                  |
+| `packages/rehype-optimizer`                                                        | The rehype plugin for Markdown, MDX and HTML           |
+| `playgrounds/astro`, `next`, `angular`, `nuxt`, `sveltekit`, `rehype`, `vitepress` | One example per feature. The build tests use them too. |
 
 ## Commands
 
@@ -41,6 +42,7 @@ pnpm angular:build
 pnpm nuxt:build
 pnpm sveltekit:build
 pnpm rehype:build
+pnpm markdown-it:build
 ```
 
 The tests build real Astro, Next.js, Angular, Nuxt and SvelteKit projects, so they take a minute. CI also runs them against Astro 5.16.6, 6 and 7, Next.js 15 and 16, Angular 20, 21 and 22, and Nuxt 4.4 with Nuxt Image 2.0.
@@ -58,6 +60,7 @@ BUNNY_DOMAIN=my-zone.b-cdn.net pnpm angular:build
 BUNNY_DOMAIN=my-zone.b-cdn.net pnpm nuxt:build
 BUNNY_DOMAIN=my-zone.b-cdn.net pnpm sveltekit:build
 BUNNY_DOMAIN=my-zone.b-cdn.net pnpm rehype:build
+BUNNY_DOMAIN=my-zone.b-cdn.net pnpm markdown-it:build
 ```
 
 The test images have labelled corners, so you can check crops by eye.
@@ -81,6 +84,7 @@ bunny sites create bunny-optimizer-angular --no-link
 bunny sites create bunny-optimizer-nuxt --no-link
 bunny sites create bunny-optimizer-sveltekit --no-link
 bunny sites create bunny-optimizer-rehype --no-link
+bunny sites create bunny-optimizer-markdown-it --no-link
 ```
 
 Turn on Optimizer and the Dynamic Image API in each site's Pull Zone. Then give CI the API key and each site's hostname, from `bunny sites show <site>`:
@@ -93,9 +97,10 @@ gh variable set ANGULAR_PLAYGROUND_HOST --body sites-bunny-optimizer-angular-2hm
 gh variable set NUXT_PLAYGROUND_HOST --body sites-bunny-optimizer-nuxt-efodan.b-cdn.net
 gh variable set SVELTEKIT_PLAYGROUND_HOST --body sites-bunny-optimizer-sveltekit-tw9vtx.b-cdn.net
 gh variable set REHYPE_PLAYGROUND_HOST --body sites-bunny-optimizer-rehype-c5a5v0.b-cdn.net
+gh variable set MARKDOWN_IT_PLAYGROUND_HOST --body sites-bunny-optimizer-markdown-it-6qqk2y.b-cdn.net
 ```
 
-The deploy job skips itself until the Astro and Next.js variables are set, and the Angular, Nuxt, SvelteKit and rehype steps until their own variable is.
+The deploy job skips itself until the Astro and Next.js variables are set, and the Angular, Nuxt, SvelteKit, rehype and markdown-it steps until their own variable is.
 
 ## Releasing
 

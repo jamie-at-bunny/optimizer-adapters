@@ -1,0 +1,55 @@
+{
+  "name": "@bunny.net/markdown-it-optimizer",
+  "version": "0.0.0",
+  "description": "markdown-it plugin that serves Markdown images through Bunny Optimizer",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "markdown-it",
+    "markdown-it-plugin",
+    "vitepress",
+    "markdown",
+    "image",
+    "bunny",
+    "bunny.net",
+    "optimizer",
+    "cdn"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamie-at-bunny/optimizer-adapters.git",
+    "directory": "packages/markdown-it-optimizer"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bunny.net/optimizer-core": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "markdown-it": "^15.0.3",
+    "markdown-it-14": "npm:markdown-it@^14.3.3",
+    "markdown-it-attrs": "^5.0.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
