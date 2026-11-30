@@ -1,33 +1,69 @@
-import type { createBunnyCore, PullZonePublicIndexAllSuccess } from '@bunny.net/api-client-zod-core';
-import type { BunnyParams } from '@bunny.net/optimizer-core';
-import type { AstroIntegrationLogger } from 'astro';
+import type { BunnyParams } from './types.js';
 
-type BunnyCore = ReturnType<typeof createBunnyCore>;
+/** The Pull Zone fields the check reads, as returned by `@bunny.net/api-client-zod-core`. */
+export interface PullZone {
+  Name?: string | null;
+  Hostnames?: readonly { Value?: string | null }[] | null;
+  OptimizerEnabled?: boolean | null;
+  OptimizerEnableManipulationEngine?: boolean | null;
+  OptimizerForceClasses?: boolean | null;
+  OptimizerClasses?: readonly { Name?: string | null }[] | null;
+}
 
-export type PullZone = Extract<PullZonePublicIndexAllSuccess['value'], readonly unknown[]>[number];
+export interface PullZoneClient {
+  pullZonePublicIndexAll(input: Record<string, never>): Promise<{
+    value: readonly PullZone[] | { Items?: readonly PullZone[] | null };
+  }>;
+}
+
+export interface ApiClientModule {
+  createBunnyCore(options: { accessKey: string }): PullZoneClient;
+}
+
+export interface ZoneCheckLogger {
+  info(message: string): void;
+  warn(message: string): void;
+}
+
+export interface InspectPullZonesOptions {
+  /** Usually `process.env.BUNNYNET_API_KEY`. The check is skipped without one. */
+  apiKey: string | undefined;
+  hosts: readonly string[];
+  params: BunnyParams;
+  logger: ZoneCheckLogger;
+  /**
+   * Imports `@bunny.net/api-client-zod-core`. Pass it from the integration, which declares the client as an
+   * optional peer dependency, so it resolves from the user's project.
+   */
+  loadClient: () => Promise<ApiClientModule>;
+}
 
 export interface ZoneReport {
   classes: string[] | undefined;
   warnings: string[];
 }
 
-const API_CLIENT = '@bunny.net/api-client-zod-core';
+export const API_CLIENT = '@bunny.net/api-client-zod-core';
 
-export async function inspectPullZones(
-  hosts: readonly string[],
-  params: BunnyParams,
-  logger: AstroIntegrationLogger,
-): Promise<string[] | undefined> {
-  const apiKey = process.env.BUNNYNET_API_KEY;
-
+/**
+ * Checks the Pull Zones behind `hosts` and logs any setting that stops images being optimized. Resolves to the
+ * zones' Image Classes, or `undefined` when they're unknown. It never throws.
+ */
+export async function inspectPullZones({
+  apiKey,
+  hosts,
+  params,
+  logger,
+  loadClient,
+}: InspectPullZonesOptions): Promise<string[] | undefined> {
   if (!apiKey || hosts.length === 0) {
     return undefined;
   }
 
-  let client: typeof import('@bunny.net/api-client-zod-core');
+  let client: ApiClientModule;
 
   try {
-    client = await import(API_CLIENT);
+    client = await loadClient();
   } catch {
     logger.info(
       `BUNNYNET_API_KEY is set. Install ${API_CLIENT} and zod to check your Pull Zones and type their Image Classes.`,
@@ -51,10 +87,10 @@ export async function inspectPullZones(
   }
 }
 
-export async function listPullZones(core: BunnyCore): Promise<PullZone[]> {
-  const { value } = await core.pullZonePublicIndexAll({});
+export async function listPullZones(client: PullZoneClient): Promise<readonly PullZone[]> {
+  const { value } = await client.pullZonePublicIndexAll({});
 
-  return Array.isArray(value) ? value : (value.Items ?? []);
+  return isPullZoneList(value) ? value : (value.Items ?? []);
 }
 
 export function checkZones(pullZones: readonly PullZone[], hosts: readonly string[], params: BunnyParams): ZoneReport {
@@ -99,6 +135,7 @@ export function checkZones(pullZones: readonly PullZone[], hosts: readonly strin
   return { classes: foundEveryZone ? [...classes].sort() : undefined, warnings };
 }
 
+/** The type of a `BunnyParams` prop, with `class` narrowed to the known Image Classes. */
 export function bunnyPropType(packageName: string, classes: readonly string[] | undefined): string {
   const params = `import('${packageName}').BunnyParams`;
 
@@ -107,4 +144,8 @@ export function bunnyPropType(packageName: string, classes: readonly string[] | 
   }
 
   return `${params}<${classes.map((name) => JSON.stringify(name)).join(' | ') || 'never'}>`;
+}
+
+function isPullZoneList(value: readonly PullZone[] | object): value is readonly PullZone[] {
+  return Array.isArray(value);
 }

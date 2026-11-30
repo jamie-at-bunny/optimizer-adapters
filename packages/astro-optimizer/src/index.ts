@@ -1,9 +1,14 @@
 import { normalizeZones } from '@bunny.net/optimizer-core';
+import {
+  API_CLIENT,
+  type ApiClientModule,
+  bunnyPropType,
+  inspectPullZones,
+} from '@bunny.net/optimizer-core/zone-check';
 import type { AstroIntegration } from 'astro';
 
 import { devServicePlugin, toDevService } from './dev.js';
 import type { BunnyOptimizerOptions, BunnyServiceConfig } from './types.js';
-import { bunnyPropType, inspectPullZones } from './zone-check.js';
 
 export type { BunnyFormat, BunnyGravity, BunnyParams, BunnyParamValue } from '@bunny.net/optimizer-core';
 export type { BunnyOptimizerOptions } from './types.js';
@@ -19,7 +24,13 @@ export default function bunnyOptimizer({ params = {}, ...zones }: BunnyOptimizer
     hooks: {
       'astro:config:setup': async ({ command, config, updateConfig, logger }) => {
         if (command !== 'preview') {
-          zoneClasses = await inspectPullZones(getZoneHosts(serviceConfig, config.site), params, logger);
+          zoneClasses = await inspectPullZones({
+            apiKey: process.env.BUNNYNET_API_KEY,
+            hosts: getZoneHosts(serviceConfig, config.site),
+            params,
+            logger,
+            loadClient: () => import(API_CLIENT) as Promise<ApiClientModule>,
+          });
         }
 
         if (command === 'dev') {

@@ -1,5 +1,4 @@
 import { createBunnyCore } from '@bunny.net/api-client-zod-core';
-import type { AstroIntegrationLogger } from 'astro';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { bunnyPropType, checkZones, inspectPullZones, listPullZones, type PullZone } from '../src/zone-check.js';
@@ -32,14 +31,20 @@ function fakeApi(zones: unknown[]) {
 }
 
 function logger() {
-  return { info: vi.fn(), warn: vi.fn() } as unknown as AstroIntegrationLogger & {
-    info: ReturnType<typeof vi.fn>;
-    warn: ReturnType<typeof vi.fn>;
-  };
+  return { info: vi.fn(), warn: vi.fn() };
+}
+
+function inspect(apiKey: string | undefined, log = logger()) {
+  return inspectPullZones({
+    apiKey,
+    hosts: ['demo.b-cdn.net'],
+    params: {},
+    logger: log,
+    loadClient: () => import('@bunny.net/api-client-zod-core'),
+  });
 }
 
 afterEach(() => {
-  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
@@ -113,35 +118,48 @@ describe('bunnyPropType', () => {
 });
 
 describe('inspectPullZones', () => {
-  test('does nothing without BUNNYNET_API_KEY', async () => {
-    vi.stubEnv('BUNNYNET_API_KEY', '');
+  test('does nothing without an API key', async () => {
     const api = fakeApi([zone()]);
     vi.stubGlobal('fetch', api.fetch);
 
-    expect(await inspectPullZones(['demo.b-cdn.net'], {}, logger())).toBeUndefined();
+    expect(await inspect(undefined)).toBeUndefined();
+    expect(await inspect('')).toBeUndefined();
     expect(api.fetch).not.toHaveBeenCalled();
   });
 
   test('reads the zones with the key and logs their warnings', async () => {
-    vi.stubEnv('BUNNYNET_API_KEY', 'secret');
     const api = fakeApi([zone({ OptimizerForceClasses: true })]);
     vi.stubGlobal('fetch', api.fetch);
     const log = logger();
 
-    expect(await inspectPullZones(['demo.b-cdn.net'], {}, log)).toEqual(['hero', 'thumbnail']);
+    expect(await inspect('secret', log)).toEqual(['hero', 'thumbnail']);
     expect(api.requests[0].headers.get('AccessKey')).toBe('secret');
     expect(log.warn).toHaveBeenCalledWith(expect.stringContaining('forces Image Classes'));
   });
 
   test('an API failure is a warning, never a broken build', async () => {
-    vi.stubEnv('BUNNYNET_API_KEY', 'wrong');
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('Unauthorized', { status: 401 })),
     );
     const log = logger();
 
-    expect(await inspectPullZones(['demo.b-cdn.net'], {}, log)).toBeUndefined();
+    expect(await inspect('wrong', log)).toBeUndefined();
     expect(log.warn).toHaveBeenCalledWith(expect.stringContaining('Could not check your Pull Zones'));
+  });
+
+  test('a missing API client is a hint, not a warning', async () => {
+    const log = logger();
+    const result = await inspectPullZones({
+      apiKey: 'secret',
+      hosts: ['demo.b-cdn.net'],
+      params: {},
+      logger: log,
+      loadClient: () => Promise.reject(new Error('Cannot find package')),
+    });
+
+    expect(result).toBeUndefined();
+    expect(log.info).toHaveBeenCalledWith(expect.stringContaining('Install @bunny.net/api-client-zod-core'));
+    expect(log.warn).not.toHaveBeenCalled();
   });
 });

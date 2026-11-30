@@ -1,3 +1,4 @@
+export { type Anchor, CENTER, parsePosition } from './position.js';
 export { clampQuality } from './quality.js';
 export {
   type BunnyZoneOptions,
@@ -7,5 +8,15 @@ export {
   resolveAssetUrl,
   resolveSourceUrl,
 } from './source.js';
+export {
+  type Dimensions,
+  getCoverCrop,
+  getCropParams,
+  getResizeParams,
+  isSupportedFit,
+  isSupportedFormat,
+  type ResizeOptions,
+  toBunnyFormat,
+} from './transform.js';
 export type { BunnyFormat, BunnyGravity, BunnyParams, BunnyParamValue } from './types.js';
 export { buildBunnyUrl, mergeParams, withoutParams } from './url.js';

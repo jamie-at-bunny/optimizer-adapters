@@ -76,12 +76,21 @@ importers:
 
   packages/optimizer-core:
     devDependencies:
+      '@bunny.net/api-client-zod-core':
+        specifier: ~1.5.202611301050
+        version: 1.5.202611301050(@bunny.net/api-client-zod-runtime@1.2.0(zod@4.6.7))(zod@4.6.7)
+      '@bunny.net/api-client-zod-runtime':
+        specifier: ^1.2.0
+        version: 1.2.0(zod@4.6.7)
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.0(@types/node@24.19.4)(yaml@2.9.1))
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   playgrounds/astro:
     dependencies:

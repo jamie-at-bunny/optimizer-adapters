@@ -25,4 +25,34 @@ if (source) {
 
 `resolveSourceUrl` returns `undefined` for images Bunny can't optimize, such as remote URLs outside your Pull Zones. `BunnyParams` types every documented parameter.
 
+## Resizing and cropping
+
+`getResizeParams` turns a target box into Bunny parameters. `fit` and `position` work like CSS `object-fit` and `object-position`. Pass the original size for exact crops, or leave it out to crop with `aspect_ratio`.
+
+```ts
+import { getResizeParams } from '@bunny.net/optimizer-core';
+
+getResizeParams({ width: 400, height: 400, position: 'top right' }, { width: 1600, height: 1000 });
+// { crop: '1000,1000', crop_gravity: 'east', width: 400 }
+
+getResizeParams({ width: 1200, height: 675 });
+// { aspect_ratio: '16:9', width: 1200 }
+```
+
+## Checking Pull Zones
+
+`@bunny.net/optimizer-core/zone-check` reads your Pull Zones with [`@bunny.net/api-client-zod-core`](https://www.npmjs.com/package/@bunny.net/api-client-zod-core), warns about settings that stop images being optimized, and returns their Image Classes. Pass `loadClient` from your integration so the client resolves from the user's project.
+
+```ts
+import { inspectPullZones } from '@bunny.net/optimizer-core/zone-check';
+
+const classes = await inspectPullZones({
+  apiKey: process.env.BUNNYNET_API_KEY,
+  hosts: ['my-zone.b-cdn.net'],
+  params: {},
+  logger: console,
+  loadClient: () => import('@bunny.net/api-client-zod-core'),
+});
+```
+
 It has no dependencies and runs in Node, Deno, Bun, edge runtimes and browsers.

@@ -1,6 +1,9 @@
 import {
   type BunnyParams,
   buildBunnyUrl,
+  getResizeParams,
+  isSupportedFit,
+  isSupportedFormat,
   mergeParams,
   resolveAssetUrl,
   resolveSourceUrl,
@@ -10,7 +13,7 @@ import type { ExternalImageService, ImageTransform } from 'astro';
 import { baseService } from 'astro/assets';
 import { isESMImportedImage } from 'astro/assets/utils';
 
-import { getEncodeParams, getResizeParams, isSupportedFit, isSupportedFormat } from './transform.js';
+import { getEncodeParams } from './transform.js';
 import type { BunnyServiceConfig } from './types.js';
 
 type BunnyImageTransform = ImageTransform & { bunny?: BunnyParams };

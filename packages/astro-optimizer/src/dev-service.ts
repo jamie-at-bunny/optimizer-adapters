@@ -1,6 +1,7 @@
+import { parsePosition } from '@bunny.net/optimizer-core';
 import type { ImageService, ImageTransform } from 'astro';
 
-import { parsePosition, toSharpPosition } from './position.js';
+import { toSharpPosition } from './position.js';
 
 type Service = Partial<Pick<ImageService, 'validateOptions' | 'getHTMLAttributes'>>;
 
