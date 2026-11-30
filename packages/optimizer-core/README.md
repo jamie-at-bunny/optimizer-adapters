@@ -1,6 +1,6 @@
 # @bunny.net/optimizer-core
 
-Framework-agnostic helpers for building [Bunny Optimizer](https://bunny.net/optimizer/) image URLs. It powers [`@bunny.net/astro-optimizer`](https://www.npmjs.com/package/@bunny.net/astro-optimizer), [`@bunny.net/next-optimizer`](https://www.npmjs.com/package/@bunny.net/next-optimizer), [`@bunny.net/angular-optimizer`](https://www.npmjs.com/package/@bunny.net/angular-optimizer) and [`@bunny.net/nuxt-optimizer`](https://www.npmjs.com/package/@bunny.net/nuxt-optimizer).
+Framework-agnostic helpers for building [Bunny Optimizer](https://bunny.net/optimizer/) image URLs. It powers [`@bunny.net/astro-optimizer`](https://www.npmjs.com/package/@bunny.net/astro-optimizer), [`@bunny.net/next-optimizer`](https://www.npmjs.com/package/@bunny.net/next-optimizer), [`@bunny.net/angular-optimizer`](https://www.npmjs.com/package/@bunny.net/angular-optimizer), [`@bunny.net/nuxt-optimizer`](https://www.npmjs.com/package/@bunny.net/nuxt-optimizer), [`@bunny.net/sveltekit-optimizer`](https://www.npmjs.com/package/@bunny.net/sveltekit-optimizer) and [`@bunny.net/rehype-optimizer`](https://www.npmjs.com/package/@bunny.net/rehype-optimizer).
 
 > [!WARNING]
 > Experimental, and its API may change in any release. Use one of the integrations unless you're building your own.
@@ -37,6 +37,19 @@ getResizeParams({ width: 400, height: 400, position: 'top right' }, { width: 160
 
 getResizeParams({ width: 1200, height: 675 });
 // { aspect_ratio: '16:9', width: 1200 }
+```
+
+## Rewriting `<img>` elements
+
+`createHtmlImageOptimizer` is for plugins that work on HTML or Markdown. Give it an image's attributes as written, and it returns the `src`, `srcset` and `sizes` to set. Images without a `width` get a `srcset` across `widths`, images with one get 1x and 2x, and a `height` crops them. It returns `undefined` for images to leave alone.
+
+```ts
+import { createHtmlImageOptimizer } from '@bunny.net/optimizer-core';
+
+const optimize = createHtmlImageOptimizer({ domain: 'my-zone.b-cdn.net', widths: [640, 1280] });
+
+optimize({ src: '/team.jpg', width: '400' });
+// { src: 'https://my-zone.b-cdn.net/team.jpg?width=400', srcset: '... 1x, ... 2x' }
 ```
 
 ## Checking Pull Zones

@@ -1,3 +1,10 @@
+export {
+  createHtmlImageOptimizer,
+  DEFAULT_HTML_WIDTHS,
+  type HtmlImage,
+  type HtmlImageAttributes,
+  type HtmlImageOptions,
+} from './html.js';
 export { type Anchor, CENTER, parsePosition } from './position.js';
 export { clampQuality } from './quality.js';
 export {
