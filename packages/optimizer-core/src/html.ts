@@ -12,6 +12,21 @@ export interface HtmlImageOptions extends BunnyZoneOptions {
   sizes?: string;
 }
 
+/** The size to serve a relative image at, for {@link HtmlImageOptimizerHooks.relativeUrl}. */
+export interface HtmlImageSize {
+  width: number;
+  /** With `width`, the image is cropped to cover both. */
+  height?: number;
+}
+
+export interface HtmlImageOptimizerHooks {
+  /**
+   * Builds the URL for a relative path like `./team.jpg` at one size. Without it, relative paths are left alone,
+   * since only the bundler knows where they end up. VitePress uses it to hand them to a Vite plugin.
+   */
+  relativeUrl?: (src: string, size: HtmlImageSize) => string;
+}
+
 /** An `<img>` element's attributes, as written. */
 export interface HtmlImage {
   src?: unknown;
@@ -39,6 +54,7 @@ const DENSITIES = [1, 2];
  */
 export function createHtmlImageOptimizer(
   options: HtmlImageOptions = {},
+  { relativeUrl }: HtmlImageOptimizerHooks = {},
 ): (image: HtmlImage) => HtmlImageAttributes | undefined {
   const { params = {}, widths = DEFAULT_HTML_WIDTHS, sizes = DEFAULT_SIZES, ...zoneOptions } = options;
   const zones = normalizeZones(zoneOptions);
@@ -49,29 +65,37 @@ export function createHtmlImageOptimizer(
   }
 
   return (image) => {
-    if (typeof image.src !== 'string' || image.srcset !== undefined) {
+    const { src } = image;
+
+    if (typeof src !== 'string' || image.srcset !== undefined) {
       return undefined;
     }
 
-    const source = resolveSourceUrl(image.src, zones);
+    if (relativeUrl && isRelative(src)) {
+      return isSvg(src) ? undefined : getAttributes(image, (size) => relativeUrl(src, size));
+    }
+
+    const source = resolveSourceUrl(src, zones);
 
     if (!source) {
       return undefined;
     }
 
-    if (source.pathname.toLowerCase().endsWith('.svg')) {
+    if (isSvg(source.pathname)) {
       return { src: buildBunnyUrl(source, {}) };
     }
 
     const defaults = withoutParams(params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
-    const url = (resize: BunnyParams) => buildBunnyUrl(source, mergeParams(defaults, resize));
+
+    return getAttributes(image, (size) => buildBunnyUrl(source, mergeParams(defaults, getResizeParams(size))));
+  };
+
+  function getAttributes(image: HtmlImage, url: (size: HtmlImageSize) => string): HtmlImageAttributes {
     const width = toSize(image.width);
     const height = toSize(image.height);
 
     if (width) {
-      const urls = DENSITIES.map((density) =>
-        url(getResizeParams({ width: width * density, height: height && height * density })),
-      );
+      const urls = DENSITIES.map((density) => url({ width: width * density, height: height && height * density }));
 
       return {
         src: urls[0],
@@ -84,7 +108,15 @@ export function createHtmlImageOptimizer(
       srcset: candidates.map((candidate) => `${url({ width: candidate })} ${candidate}w`).join(', '),
       ...(image.sizes === undefined && { sizes }),
     };
-  };
+  }
+}
+
+function isRelative(src: string): boolean {
+  return src !== '' && !src.startsWith('/') && !src.startsWith('#') && !/^[a-z][a-z\d+.-]*:/i.test(src);
+}
+
+function isSvg(path: string): boolean {
+  return path.split(/[?#]/, 1)[0].toLowerCase().endsWith('.svg');
 }
 
 function toSize(value: unknown): number | undefined {

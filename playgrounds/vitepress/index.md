@@ -49,6 +49,50 @@ Every image on this page is written in Markdown. [`@bunny.net/markdown-it-optimi
 </figcaption>
 </figure>
 
+<figure data-case="relative">
+
+![Relative](./photo.jpg)
+
+<figcaption>
+
+**A relative path, bundled by VitePress**
+
+```md
+![Relative](./photo.jpg)
+```
+
+</figcaption>
+</figure>
+
+<figure data-case="relative-crop">
+
+![Relative](./photo.jpg){width=400 height=400}
+
+<figcaption>
+
+**A relative path, cropped exactly**
+
+```md
+![Relative](./photo.jpg){width=400 height=400}
+```
+
+</figcaption>
+</figure>
+
+<figure data-case="relative-params">
+
+![Greyscale](./photo.jpg?saturation=-100){width=400}
+
+<figcaption>
+
+**A relative path with Bunny parameters**
+
+```md
+![Greyscale](./photo.jpg?saturation=-100){width=400}
+```
+
+</figcaption>
+</figure>
 <figure data-case="query-params">
 
 ![Greyscale](/public.jpg?saturation=-100)

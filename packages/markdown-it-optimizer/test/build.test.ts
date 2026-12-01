@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
@@ -57,6 +57,28 @@ describe('vitepress build', () => {
       `${zone}/landscape.jpg?width=400 1x, ${zone}/landscape.jpg?width=800 2x`,
     );
     expect(attr(image(html, 'crop'), 'src')).toBe(`${zone}/landscape.jpg?aspect_ratio=1:1&width=400`);
+  });
+
+  test('relative paths, which VitePress bundles, go through Bunny with exact crops', () => {
+    const asset = attr(image(html, 'relative'), 'src')?.match(/^(.*\/assets\/photo\.[\w-]+\.jpg)\?/)?.[1];
+
+    expect(asset).toMatch(new RegExp(`^${zone}/assets/photo\\.`));
+    expect(attr(image(html, 'relative'), 'srcset')).toContain(`${asset}?width=640 640w`);
+    expect(attr(image(html, 'relative-crop'), 'src')).toBe(`${asset}?crop=1067,1067&width=400`);
+    expect(attr(image(html, 'relative-params'), 'srcset')).toBe(
+      `${asset}?saturation=-100&width=400 1x, ${asset}?saturation=-100&width=800 2x`,
+    );
+  });
+
+  test('client navigation gets the same URLs, since the page chunk builds them too', () => {
+    const chunks = readdirSync(join(playground, '.vitepress/dist/assets')).filter((file) =>
+      /^index\.md\..*\.js$/.test(file),
+    );
+
+    expect(chunks.length).toBeGreaterThan(0);
+    expect(readFileSync(join(playground, '.vitepress/dist/assets', chunks[0]), 'utf8')).toContain(
+      'crop=1067,1067&width=400',
+    );
   });
 
   test('query params', () => {

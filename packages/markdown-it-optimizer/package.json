@@ -1,7 +1,7 @@
 {
   "name": "@bunny.net/markdown-it-optimizer",
   "version": "0.0.0",
-  "description": "markdown-it plugin that serves Markdown images through Bunny Optimizer",
+  "description": "markdown-it plugin that serves Markdown images through Bunny Optimizer, with VitePress support",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -25,6 +25,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./vitepress": {
+      "types": "./dist/vitepress.d.ts",
+      "default": "./dist/vitepress.js"
     }
   },
   "files": [
@@ -42,7 +46,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@bunny.net/optimizer-core": "workspace:^"
+    "@bunny.net/optimizer-core": "workspace:^",
+    "image-size": "^2.3.0"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

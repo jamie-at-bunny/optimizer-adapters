@@ -1,6 +1,15 @@
-import { createHtmlImageOptimizer, type HtmlImageOptions } from '@bunny.net/optimizer-core';
+import { createHtmlImageOptimizer, type HtmlImageOptions, type HtmlImageSize } from '@bunny.net/optimizer-core';
 
-export type MarkdownItBunnyOptimizerOptions = HtmlImageOptions;
+export interface MarkdownItBunnyOptimizerOptions extends HtmlImageOptions {
+  /**
+   * Turns relative paths like `./team.jpg` into imports for the Vite plugin from
+   * `@bunny.net/markdown-it-optimizer/vitepress`, which serves them through Bunny. Set by `bunnyOptimizer()` there.
+   */
+  relativeImports?: boolean;
+}
+
+/** Marks the image imports the Vite plugin serves through Bunny. */
+export const RELATIVE_IMPORT_QUERY = 'bunny-optimizer';
 
 /** The parts of a markdown-it `Token` the plugin uses, so it works with markdown-it 13 to 15. */
 interface ImageToken {
@@ -17,7 +26,9 @@ interface MarkdownIt {
 
 /** Serves Markdown images through Bunny Optimizer, with a `srcset` for each. */
 export default function markdownItBunnyOptimizer(md: MarkdownIt, options: MarkdownItBunnyOptimizerOptions = {}): void {
-  const optimize = createHtmlImageOptimizer(options);
+  const optimize = createHtmlImageOptimizer(options, {
+    relativeUrl: options.relativeImports ? toRelativeImport : undefined,
+  });
   const renderImage: RenderRule =
     md.renderer.rules.image ??
     ((tokens, index, renderOptions, _env, self) => self.renderToken(tokens, index, renderOptions));
@@ -47,6 +58,14 @@ export default function markdownItBunnyOptimizer(md: MarkdownIt, options: Markdo
 
     return renderImage(tokens, index, renderOptions, env, self);
   };
+}
+
+/** `./team.jpg?blur=5` at 640 wide becomes `./team.jpg?bunny-optimizer&width=640&blur=5`. */
+function toRelativeImport(src: string, { width, height }: HtmlImageSize): string {
+  const [path, query] = src.split('#', 1)[0].split('?', 2);
+  const size = `width=${Math.round(width)}${height ? `&height=${Math.round(height)}` : ''}`;
+
+  return `${path}?${RELATIVE_IMPORT_QUERY}&${size}${query ? `&${query}` : ''}`;
 }
 
 function attr(token: ImageToken, name: string): string | undefined {

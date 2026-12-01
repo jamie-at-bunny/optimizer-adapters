@@ -43,21 +43,31 @@ If the site itself is served through the Pull Zone, leave out `domain`.
 
 ### VitePress
 
+Use the VitePress entry point. It adds a Vite plugin next to the markdown-it plugin, so images with relative paths like `./team.jpg`, which VitePress bundles itself, are optimized too:
+
 ```ts
 // .vitepress/config.mts
-import markdownItBunnyOptimizer from '@bunny.net/markdown-it-optimizer';
+import { bunnyOptimizer } from '@bunny.net/markdown-it-optimizer/vitepress';
 import { defineConfig } from 'vitepress';
+
+const bunny = bunnyOptimizer({ domain: 'my-zone.b-cdn.net', sizes: '(min-width: 688px) 688px, 100vw' });
 
 export default defineConfig({
   markdown: {
     config(md) {
-      md.use(markdownItBunnyOptimizer, { domain: 'my-zone.b-cdn.net', sizes: '(min-width: 688px) 688px, 100vw' });
+      md.use(bunny.markdownIt);
     },
   },
+  vite: { plugins: [bunny.vite] },
 });
 ```
 
-Put images in `public/` and link them from the root, like `![Team](/team.jpg)`. VitePress bundles images with relative paths like `./team.jpg` itself, so they're left as they are.
+```md
+![Team](./team.jpg)
+![Team](/team.jpg)
+```
+
+The Vite plugin reads the size of each bundled image, so a `width` and `height` crop exactly. Images in `public/`, linked from the root, work as well. `vitepress dev` serves your original images, since Bunny can't reach your machine.
 
 ## Usage
 
@@ -109,7 +119,7 @@ md.use(markdownItBunnyOptimizer, { domain: 'my-zone.b-cdn.net', remoteZones: ['u
 
 ## Good to know
 
-- Only root-relative paths (`/team.jpg`) and URLs on your Pull Zones are rewritten. Relative paths are left alone.
+- Only root-relative paths (`/team.jpg`) and URLs on your Pull Zones are rewritten. Relative paths are left alone, except with the VitePress entry point, which hands them to Vite.
 - If your site has a base path, include it in image paths, like `/docs/team.jpg`. The plugin doesn't know your site's base path.
 - Raw HTML `<img>` tags in Markdown are left alone, because markdown-it doesn't parse them. On Eleventy, use [`@bunny.net/eleventy-optimizer`](https://www.npmjs.com/package/@bunny.net/eleventy-optimizer) instead, which rewrites every image in the built HTML.
 - The plugin can't see the original image size, so crops are centred and widths larger than the original are served at the original size.

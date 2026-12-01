@@ -110,6 +110,9 @@ importers:
       '@bunny.net/optimizer-core':
         specifier: workspace:^
         version: link:../optimizer-core
+      image-size:
+        specifier: ^2.3.0
+        version: 2.3.0
     devDependencies:
       '@types/node':
         specifier: ^24.19.4
