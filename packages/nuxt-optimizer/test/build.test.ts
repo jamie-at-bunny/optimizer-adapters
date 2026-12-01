@@ -124,6 +124,10 @@ describe('nuxt generate', () => {
     expect(attr(image(html, 'remote-passthrough'), 'src')).toBe('https://picsum.photos/id/1015/600/400');
   });
 
+  test("$img() works after an await during server rendering, where Nuxt's context is gone", () => {
+    expect(attr(image(html, 'after-await'), 'src')).toBe('https://demo.b-cdn.net/landscape.jpg?width=200');
+  });
+
   test('useImage() works in server routes', () => {
     const json = JSON.parse(readFileSync(join(playground, '.output/public/api/image'), 'utf8'));
 

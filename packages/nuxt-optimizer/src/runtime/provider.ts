@@ -1,6 +1,4 @@
 import { defineProvider } from '@nuxt/image/runtime';
-// @ts-expect-error Nuxt and Nitro both provide `#imports`, so the provider also works with `useImage()` in server routes.
-import { useRuntimeConfig } from '#imports';
 
 import type { BunnyModifiers } from '../index.js';
 import { type BunnyProviderConfig, getBunnyUrl } from './url.js';
@@ -12,7 +10,9 @@ export interface BunnyProviderOptions {
 
 export default defineProvider<BunnyProviderOptions>({
   getImage(src, { modifiers }, ctx) {
-    const config = useRuntimeConfig().public.bunnyOptimizer as BunnyProviderConfig;
+    // Nuxt Image hands the provider its runtime config, in the app and in server routes. Reading it here rather than
+    // calling `useRuntimeConfig()` keeps `$img()` working outside a component's setup, e.g. in event handlers.
+    const config = ctx.options.runtimeConfig.public.bunnyOptimizer as BunnyProviderConfig;
 
     return { url: getBunnyUrl(src, modifiers, config, ctx.options.nuxt.baseURL) };
   },

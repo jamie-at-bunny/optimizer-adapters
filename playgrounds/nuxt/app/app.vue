@@ -1,5 +1,21 @@
 <script setup lang="ts">
 const { domain, otherZone } = useRuntimeConfig().public;
+
+// `$img()` called later, outside setup, like in an event handler.
+const img = useImage();
+const deferred = ref('');
+
+// `$img()` after an `await` during server rendering, where Nuxt has lost its context.
+const { data: afterAwait } = await useAsyncData('after-await', async () => {
+  await new Promise((resolve) => setTimeout(resolve, 1));
+  return img('/landscape.jpg', { width: 200 });
+});
+
+onMounted(() => {
+  setTimeout(() => {
+    deferred.value = img('/landscape.jpg', { width: 300 });
+  });
+});
 </script>
 
 <template>
@@ -100,6 +116,22 @@ const { domain, otherZone } = useRuntimeConfig().public;
       <figcaption>
         <strong>Remote URL elsewhere, left as it is</strong>
         <pre><code>&lt;NuxtImg src="https://picsum.photos/id/1015/600/400" width="600" /&gt;</code></pre>
+      </figcaption>
+    </figure>
+
+    <figure data-case="deferred">
+      <img v-if="deferred" :src="deferred" data-deferred alt="Deferred" />
+      <figcaption>
+        <strong>$img() outside setup, after mount</strong>
+        <pre><code>setTimeout(() => img('/landscape.jpg', { width: 300 }))</code></pre>
+      </figcaption>
+    </figure>
+
+    <figure data-case="after-await">
+      <img :src="afterAwait ?? ''" alt="After await" />
+      <figcaption>
+        <strong>$img() after an await in useAsyncData</strong>
+        <pre><code>useAsyncData(async () => { await ...; return img('/landscape.jpg', { width: 200 }) })</code></pre>
       </figcaption>
     </figure>
 
