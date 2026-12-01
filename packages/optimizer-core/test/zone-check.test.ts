@@ -165,6 +165,30 @@ describe('inspectPullZones', () => {
     expect(log.warn).toHaveBeenCalledWith(expect.stringContaining('Could not check your Pull Zones'));
   });
 
+  test('a slow API is cancelled and skipped, never holding up the build', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_input: RequestInfo | URL, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+          }),
+      ),
+    );
+    const log = logger();
+    const result = await inspectPullZones({
+      apiKey: 'secret',
+      hosts: ['demo.b-cdn.net'],
+      params: {},
+      logger: log,
+      loadClient: () => import('@bunny.net/api-client-zod-core'),
+      timeoutMs: 50,
+    });
+
+    expect(result).toBeUndefined();
+    expect(log.warn).toHaveBeenCalledWith(expect.stringContaining('Could not check your Pull Zones'));
+  });
+
   test('a missing API client is a hint, not a warning', async () => {
     const log = logger();
     const result = await inspectPullZones({

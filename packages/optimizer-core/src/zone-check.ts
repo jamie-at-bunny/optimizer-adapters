@@ -17,7 +17,7 @@ export interface PullZoneClient {
 }
 
 export interface ApiClientModule {
-  createBunnyCore(options: { accessKey: string }): PullZoneClient;
+  createBunnyCore(options: { accessKey: string; fetch?: typeof fetch }): PullZoneClient;
 }
 
 export interface ZoneCheckLogger {
@@ -36,6 +36,8 @@ export interface InspectPullZonesOptions {
    * optional peer dependency, so it resolves from the user's project.
    */
   loadClient: () => Promise<ApiClientModule>;
+  /** How long to wait for the API before skipping the check, so a slow API never holds up a build. */
+  timeoutMs?: number;
 }
 
 export interface ZoneReport {
@@ -55,6 +57,7 @@ export async function inspectPullZones({
   params,
   logger,
   loadClient,
+  timeoutMs = 10_000,
 }: InspectPullZonesOptions): Promise<string[] | undefined> {
   if (!apiKey || hosts.length === 0) {
     return undefined;
@@ -73,7 +76,11 @@ export async function inspectPullZones({
   }
 
   try {
-    const report = checkZones(await listPullZones(client.createBunnyCore({ accessKey: apiKey })), hosts, params);
+    // `AbortSignal.timeout` cancels the request itself, and its timer never keeps the process alive.
+    const fetchWithTimeout: typeof fetch = (input, init) =>
+      fetch(input, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+    const core = client.createBunnyCore({ accessKey: apiKey, fetch: fetchWithTimeout });
+    const report = checkZones(await listPullZones(core), hosts, params);
 
     for (const warning of report.warnings) {
       logger.warn(warning);
