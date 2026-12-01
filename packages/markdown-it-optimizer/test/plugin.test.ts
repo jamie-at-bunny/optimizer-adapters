@@ -70,6 +70,15 @@ describe('Markdown images', () => {
     expect(render('![](/a.jpg)', zones, new MarkdownIt14())).toContain(`src="${zone}/a.jpg?width=1280"`);
   });
 
+  test('using the plugin twice on one instance wraps the image rule once', () => {
+    const md = new MarkdownIt().use(markdownItBunnyOptimizer, zones);
+    const rule = md.renderer.rules.image;
+
+    md.use(markdownItBunnyOptimizer, zones);
+
+    expect(md.renderer.rules.image).toBe(rule);
+  });
+
   test('an existing image renderer still runs', () => {
     const md = new MarkdownIt();
     const original = md.renderer.rules.image;

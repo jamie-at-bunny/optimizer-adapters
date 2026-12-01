@@ -24,8 +24,18 @@ interface MarkdownIt {
   renderer: { rules: { image?: RenderRule } };
 }
 
+/** Marks a markdown-it instance the plugin is on, so using it twice doesn't wrap the image rule twice. */
+const INSTALLED = Symbol.for('@bunny.net/markdown-it-optimizer');
+
 /** Serves Markdown images through Bunny Optimizer, with a `srcset` for each. */
 export default function markdownItBunnyOptimizer(md: MarkdownIt, options: MarkdownItBunnyOptimizerOptions = {}): void {
+  const marked = md as MarkdownIt & { [INSTALLED]?: true };
+
+  if (marked[INSTALLED]) {
+    return;
+  }
+
+  marked[INSTALLED] = true;
   const optimize = createHtmlImageOptimizer(options, {
     relativeUrl: options.relativeImports ? toRelativeImport : undefined,
   });
