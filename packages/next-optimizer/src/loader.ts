@@ -1,7 +1,6 @@
 import {
   type BunnyParams,
   type BunnyZoneOptions,
-  type BunnyZones,
   buildBunnyUrl,
   clampQuality,
   mergeParams,
@@ -14,6 +13,8 @@ import {
 export interface BunnyLoaderOptions extends BunnyZoneOptions {
   /** Default Bunny parameters for every image. Parameters in an image's `src` query win over them. */
   params?: BunnyParams;
+  /** Your `assetPrefix`, when it's another host, so statically imported images served from it are optimized. */
+  assetPrefix?: string;
 }
 
 export interface BunnyLoaderProps {
@@ -27,15 +28,18 @@ export type BunnyLoader = (props: BunnyLoaderProps) => string;
 const NEXT_STATIC_MEDIA_PATH = '/_next/static/media/';
 
 /** A `next/image` loader. Export it as the default of your `images.loaderFile`. */
-export function createBunnyLoader({ params = {}, ...zoneOptions }: BunnyLoaderOptions = {}): BunnyLoader {
+export function createBunnyLoader({ params = {}, assetPrefix, ...zoneOptions }: BunnyLoaderOptions = {}): BunnyLoader {
   const zones = normalizeZones(zoneOptions);
+  const assetHost = assetPrefix ? toHost(assetPrefix) : undefined;
 
   return function bunnyLoader({ src, width, quality }) {
-    if (isNextDev() && isLocal(src)) {
+    const staticImport = isStaticImport(src, assetHost);
+
+    if (isNextDev() && (staticImport || isRootRelative(src))) {
       return src;
     }
 
-    const source = resolveImageSource(src, zones);
+    const source = staticImport ? resolveAssetUrl(src, zones) : resolveSourceUrl(src, zones);
 
     if (!source) {
       return src;
@@ -52,16 +56,32 @@ export function createBunnyLoader({ params = {}, ...zoneOptions }: BunnyLoaderOp
   };
 }
 
-function resolveImageSource(src: string, zones: BunnyZones): URL | undefined {
-  return isStaticImport(src) ? resolveAssetUrl(src, zones) : resolveSourceUrl(src, zones);
+/**
+ * A statically imported image from this app, served from the site or from `assetPrefix`. Another site's Next.js
+ * images share the path, so absolute URLs only count on the `assetPrefix` host. Pull Zone URLs are handled as remote images.
+ */
+function isStaticImport(src: string, assetHost: string | undefined): boolean {
+  if (!src.includes(NEXT_STATIC_MEDIA_PATH)) {
+    return false;
+  }
+
+  if (isRootRelative(src)) {
+    return true;
+  }
+
+  return assetHost !== undefined && toHost(src) === assetHost;
 }
 
-function isStaticImport(src: string): boolean {
-  return src.includes(NEXT_STATIC_MEDIA_PATH);
+function isRootRelative(src: string): boolean {
+  return src.startsWith('/') && !src.startsWith('//');
 }
 
-function isLocal(src: string): boolean {
-  return (src.startsWith('/') && !src.startsWith('//')) || isStaticImport(src);
+function toHost(url: string): string | undefined {
+  try {
+    return new URL(url.startsWith('//') ? `https:${url}` : url).host;
+  } catch {
+    return undefined;
+  }
 }
 
 function isNextDev(): boolean {

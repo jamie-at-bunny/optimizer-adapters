@@ -23,8 +23,22 @@ describe('createBunnyLoader', () => {
   });
 
   test('imported image behind an absolute assetPrefix keeps only the path', () => {
-    expect(loader({ src: 'https://assets.example.com/_next/static/media/hero.a1b2c3.jpg', width: 640 })).toBe(
+    const withPrefix = createBunnyLoader({ domain: 'demo.b-cdn.net', assetPrefix: 'https://assets.example.com/' });
+
+    expect(withPrefix({ src: 'https://assets.example.com/_next/static/media/hero.a1b2c3.jpg?dpl=1', width: 640 })).toBe(
       'https://demo.b-cdn.net/_next/static/media/hero.a1b2c3.jpg?width=640',
+    );
+  });
+
+  test("another site's Next.js images are left as they are", () => {
+    const src = 'https://othersite.com/_next/static/media/hero.a1b2c3.jpg';
+
+    expect(loader({ src, width: 640 })).toBe(src);
+  });
+
+  test("another Next.js app's images on a remote zone stay on that zone", () => {
+    expect(loader({ src: 'https://other-zone.b-cdn.net/_next/static/media/hero.a1b2c3.jpg', width: 640 })).toBe(
+      'https://other-zone.b-cdn.net/_next/static/media/hero.a1b2c3.jpg?width=640',
     );
   });
 

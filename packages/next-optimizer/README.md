@@ -65,11 +65,12 @@ Remote images are optimized when they're on `domain` or a Pull Zone listed in `r
 
 ## Options
 
-| Option        | Description                                                                       |
-| ------------- | --------------------------------------------------------------------------------- |
-| `domain`      | Your Pull Zone's hostname. Leave it out when the site is served through the zone. |
-| `remoteZones` | Other Pull Zones whose remote images should be optimized.                         |
-| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.               |
+| Option        | Description                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| `domain`      | Your Pull Zone's hostname. Leave it out when the site is served through the zone.                       |
+| `remoteZones` | Other Pull Zones whose remote images should be optimized.                                               |
+| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.                                     |
+| `assetPrefix` | Your `assetPrefix`, when it's another host. Imported images served from it are optimized from `domain`. |
 
 ## Good to know
 
