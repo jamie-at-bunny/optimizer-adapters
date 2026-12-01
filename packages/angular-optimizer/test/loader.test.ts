@@ -45,6 +45,10 @@ describe('createBunnyLoader', () => {
     expect(loader({ src, width: 384 })).toBe(src);
   });
 
+  test('fractional widths from density srcsets are rounded', () => {
+    expect(loader({ src: '/a.jpg', width: 333 * 1.5 })).toBe('https://demo.b-cdn.net/a.jpg?width=500');
+  });
+
   test('svg is served without params', () => {
     expect(loader({ src: '/logo.svg', width: 384 })).toBe('https://demo.b-cdn.net/logo.svg');
   });

@@ -45,7 +45,8 @@ export function createBunnyLoader({ params = {}, ...zoneOptions }: BunnyLoaderOp
     }
 
     const defaults = withoutParams(params, source.searchParams.keys());
-    const loaderSize = { width, quality: isPlaceholder ? PLACEHOLDER_QUALITY : undefined };
+    // Density srcsets like `1.5x` give fractional widths, which Bunny ignores, serving the original.
+    const loaderSize = { width: width && Math.round(width), quality: isPlaceholder ? PLACEHOLDER_QUALITY : undefined };
 
     return buildBunnyUrl(source, mergeParams(defaults, loaderParams, loaderSize));
   };
