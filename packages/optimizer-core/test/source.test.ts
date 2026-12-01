@@ -87,6 +87,21 @@ describe('resolveSourceUrl', () => {
     );
   });
 
+  test('http URL on a Pull Zone is upgraded to https, to avoid mixed content', () => {
+    expect(resolveSourceUrl('http://demo.b-cdn.net/uploads/a.jpg', zones())?.href).toBe(
+      'https://demo.b-cdn.net/uploads/a.jpg',
+    );
+    expect(resolveSourceUrl('http://other.b-cdn.net/a.jpg', zones(['other.b-cdn.net']))?.href).toBe(
+      'https://other.b-cdn.net/a.jpg',
+    );
+  });
+
+  test('http URL with an explicit port is kept as it is', () => {
+    expect(
+      resolveSourceUrl('http://cdn.example.com:8080/a.jpg', { domain: 'cdn.example.com:8080', remoteZones: [] })?.href,
+    ).toBe('http://cdn.example.com:8080/a.jpg');
+  });
+
   test('protocol-relative URL on the Pull Zone is upgraded to https', () => {
     expect(resolveSourceUrl('//demo.b-cdn.net/uploads/a.jpg', zones())?.href).toBe(
       'https://demo.b-cdn.net/uploads/a.jpg',

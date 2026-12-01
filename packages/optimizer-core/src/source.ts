@@ -54,7 +54,16 @@ export function resolveSourceUrl(src: string, zones: BunnyZones): URL | undefine
 
   const url = new URL(src);
 
-  return isPullZone(url.host, zones) ? url : undefined;
+  if (!isPullZone(url.host, zones)) {
+    return undefined;
+  }
+
+  // Pull Zones serve HTTPS, and an `http://` image would be blocked as mixed content on an HTTPS page.
+  if (url.protocol === 'http:' && !url.port) {
+    url.protocol = 'https:';
+  }
+
+  return url;
 }
 
 export function resolveAssetUrl(src: string, zones: Pick<BunnyZones, 'domain'>): URL {
