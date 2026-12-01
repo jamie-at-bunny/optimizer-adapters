@@ -33,10 +33,13 @@ export default function bunnyOptimizer({ params = {}, ...zones }: BunnyOptimizer
           });
         }
 
+        // Astro only fetches remote images from allowed domains, e.g. for `inferSize`. Pull Zones are always allowed.
+        const domains = getAllowedDomains(serviceConfig, config.image.domains);
+
         if (command === 'dev') {
           logger.info("Using the project's image service in dev. Builds serve images through Bunny Optimizer.");
           updateConfig({
-            image: { service: toDevService(config.image.service) },
+            image: { service: toDevService(config.image.service), domains },
             vite: { plugins: [devServicePlugin(NAME)] },
           });
 
@@ -46,6 +49,7 @@ export default function bunnyOptimizer({ params = {}, ...zones }: BunnyOptimizer
         updateConfig({
           image: {
             service: { entrypoint: `${NAME}/service`, config: serviceConfig },
+            domains,
           },
         });
       },
@@ -63,6 +67,13 @@ export default function bunnyOptimizer({ params = {}, ...zones }: BunnyOptimizer
       },
     },
   };
+}
+
+/** The Pull Zones the project doesn't already allow. `updateConfig` appends them to `image.domains`. */
+function getAllowedDomains({ domain, remoteZones }: BunnyServiceConfig, allowed: string[] = []): string[] {
+  const zones = [domain, ...remoteZones].filter((host) => host !== undefined);
+
+  return [...new Set(zones)].filter((host) => !allowed.includes(host));
 }
 
 function getZoneHosts({ domain, remoteZones }: BunnyServiceConfig, site: string | undefined): string[] {

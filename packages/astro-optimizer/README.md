@@ -75,6 +75,8 @@ Remote images are optimized when they're on `domain` or a Pull Zone listed in `r
 bunnyOptimizer({ domain: 'my-zone.b-cdn.net', remoteZones: ['uploads.b-cdn.net'] });
 ```
 
+Your Pull Zones are added to `image.domains`, so `inferSize` works on their images.
+
 ### Typed Image Classes
 
 Install the bunny.net API client and set `BUNNYNET_API_KEY`:
