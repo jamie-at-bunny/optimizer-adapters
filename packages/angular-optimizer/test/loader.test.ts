@@ -59,6 +59,23 @@ describe('createBunnyLoader', () => {
     );
   });
 
+  test("placeholders keep the image's own quality", () => {
+    expect(loader({ src: '/a.jpg', width: 30, isPlaceholder: true, loaderParams: { quality: 40 } })).toBe(
+      'https://demo.b-cdn.net/a.jpg?quality=40&width=30',
+    );
+    expect(loader({ src: '/a.jpg?quality=40', width: 30, isPlaceholder: true })).toBe(
+      'https://demo.b-cdn.net/a.jpg?quality=40&width=30',
+    );
+  });
+
+  test('a width in loaderParams or params never reaches the src attribute or preloads', () => {
+    const withParams = createBunnyLoader({ domain: 'demo.b-cdn.net', params: { width: 50 } });
+
+    expect(withParams({ src: '/a.jpg', loaderParams: { width: 1, blur: 5 } })).toBe(
+      'https://demo.b-cdn.net/a.jpg?blur=5',
+    );
+  });
+
   test('ignores the height Angular derives from the aspect ratio', () => {
     expect(loader({ src: '/a.jpg', width: 640, height: 427 })).toBe('https://demo.b-cdn.net/a.jpg?width=640');
   });

@@ -15,7 +15,7 @@ export interface BunnyLoaderOptions extends BunnyZoneOptions {
   params?: BunnyParams;
 }
 
-/** Angular's built-in loaders use the same quality for `placeholder` images. */
+/** Angular's built-in loaders use the same quality for `placeholder` images that don't set their own. */
 const PLACEHOLDER_QUALITY = 20;
 
 /** Serves every `NgOptimizedImage` through Bunny Optimizer. Add it to your application's providers. */
@@ -44,11 +44,17 @@ export function createBunnyLoader({ params = {}, ...zoneOptions }: BunnyLoaderOp
       return buildBunnyUrl(source, {});
     }
 
-    const defaults = withoutParams(params, source.searchParams.keys());
-    // Density srcsets like `1.5x` give fractional widths, which Bunny ignores, serving the original.
-    const loaderSize = { width: width && Math.round(width), quality: isPlaceholder ? PLACEHOLDER_QUALITY : undefined };
+    // Angular owns the width: the `src` attribute and priority preloads ask for none, and must stay full size.
+    const defaults = withoutParams(params, [...source.searchParams.keys(), 'width']);
+    const imageParams = mergeParams(defaults, withoutParams(loaderParams ?? {}, ['width']));
+    const hasQuality = imageParams.quality !== undefined || source.searchParams.has('quality');
+    const loaderSize = {
+      // Density srcsets like `1.5x` give fractional widths, which Bunny ignores, serving the original.
+      width: width && Math.round(width),
+      quality: isPlaceholder && !hasQuality ? PLACEHOLDER_QUALITY : undefined,
+    };
 
-    return buildBunnyUrl(source, mergeParams(defaults, loaderParams, loaderSize));
+    return buildBunnyUrl(source, mergeParams(imageParams, loaderSize));
   };
 }
 
