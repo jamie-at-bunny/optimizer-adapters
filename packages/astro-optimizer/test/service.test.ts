@@ -94,6 +94,12 @@ describe('getURL', () => {
     );
   });
 
+  test('remote SVGs on the Pull Zone are served as they are, even with a raster format', async () => {
+    expect(await url({ src: 'https://demo.b-cdn.net/logo.svg?v=2', width: 200, height: 100, format: 'webp' })).toBe(
+      'https://demo.b-cdn.net/logo.svg?v=2',
+    );
+  });
+
   test('global params are defaults for every image', async () => {
     const config = imageConfig({}, { sharpen: true, quality: 70 });
 

@@ -48,7 +48,8 @@ const service: ExternalImageService<BunnyServiceConfig> = {
       return typeof options.src === 'string' ? options.src : options.src.src;
     }
 
-    if (options.format === 'svg') {
+    // Astro 5 only marks imported SVGs as `svg`, and gives remote ones its default format.
+    if (options.format === 'svg' || isSvg(options.src)) {
       return buildBunnyUrl(source, {});
     }
 
