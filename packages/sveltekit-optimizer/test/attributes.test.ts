@@ -116,6 +116,15 @@ describe('string sources', () => {
   });
 });
 
+describe('relative paths from paths.relative', () => {
+  test.each(['./hero.jpg', '../hero.jpg', '../../hero.jpg'])('%s resolves from the base path', (src) => {
+    expect(getImageAttributes({ src, width: 400 }, config({ base: '/docs' })).src).toBe(
+      `${zone}/docs/hero.jpg?width=400`,
+    );
+    expect(getImageAttributes({ src, width: 400 }, config()).src).toBe(`${zone}/hero.jpg?width=400`);
+  });
+});
+
 describe('imported sources', () => {
   test('the original size fills in width and height', () => {
     expect(getImageAttributes({ src: hero }, config())).toEqual({

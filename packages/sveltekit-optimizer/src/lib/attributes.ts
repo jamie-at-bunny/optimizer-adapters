@@ -50,6 +50,8 @@ export interface BunnyImageConfig extends BunnyZones {
   params: BunnyParams;
   /** Serve local images as they are, since Bunny can't reach the dev server. */
   dev: boolean;
+  /** SvelteKit's `paths.base`, which relative paths from `paths.relative` lead back to. */
+  base?: string;
 }
 
 export const DEFAULT_WIDTHS = [640, 750, 828, 1080, 1200, 1920, 2048, 3840];
@@ -59,7 +61,7 @@ const DENSITIES = [1, 2];
 /** The `<img>` attributes for an image served through Bunny Optimizer. */
 export function getImageAttributes(options: BunnyImageOptions, config: BunnyImageConfig): BunnyImageAttributes {
   const original = typeof options.src === 'string' ? undefined : options.src;
-  const src = fromPageOrigin(original ? original.src : (options.src as string));
+  const src = fromBase(fromPageOrigin(original ? original.src : (options.src as string)), config.base ?? '');
   const { width, height } = getSize(options, original);
   const size = { ...(width && { width }), ...(height && { height }) };
 
@@ -186,6 +188,16 @@ function toSize(value: number | string | undefined): number | undefined {
 
 function isLocal(src: string): boolean {
   return src.startsWith('/') && !src.startsWith('//');
+}
+
+/**
+ * With `paths.relative`, the default, SvelteKit renders `base` and `asset()` as relative paths like `./hero.jpg` or
+ * `../../hero.jpg`, which always lead back to `paths.base`. Bunny needs the path from the site root.
+ */
+function fromBase(src: string, base: string): string {
+  const relative = src.match(/^(?:\.\.?\/)+/);
+
+  return relative ? `${base}/${src.slice(relative[0].length)}` : src;
 }
 
 /** With `paths.relative`, SvelteKit's client turns asset URLs into full URLs on the page's origin. */

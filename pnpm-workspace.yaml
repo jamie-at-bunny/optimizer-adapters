@@ -1,6 +1,8 @@
 packages:
   - packages/*
   - playgrounds/*
+  # Builds against older framework versions than the playgrounds use.
+  - packages/*/test/fixtures/*
 
 onlyBuiltDependencies:
   - esbuild

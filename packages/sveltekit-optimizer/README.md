@@ -157,7 +157,8 @@ bunnyOptimizer({ domain: 'my-zone.b-cdn.net', remoteZones: ['uploads.b-cdn.net']
 ## Good to know
 
 - `vite dev` serves your original local images, since Bunny can't reach your machine. Remote images on your Pull Zones still go through Bunny.
+- Paths from `base` or `asset()` work with `paths.base`, including the relative paths SvelteKit renders with `paths.relative`.
 - With `paths.assets` set to another host, imported images load from that host and aren't optimized, unless it's one of your Pull Zones.
 - Bunny doesn't enlarge images, so widths past the original are served at the original size.
 - SVGs are moved to the Pull Zone without parameters.
-- Requires Svelte 5. Tested with SvelteKit 3 and Vite 8.
+- Requires Svelte 5. Tested with SvelteKit 2 on Vite 7, and SvelteKit 3 on Vite 8.

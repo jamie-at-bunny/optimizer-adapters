@@ -32,7 +32,7 @@ export function bunnyOptimizer({ params = {}, ...zoneOptions }: BunnyOptimizerOp
     }),
 
     configResolved(resolved) {
-      config = { ...zones, params, dev: resolved.command === 'serve' };
+      config = { ...zones, params, dev: resolved.command === 'serve', base: getKitBase(resolved.plugins) };
     },
 
     resolveId(id) {
@@ -62,4 +62,13 @@ export function bunnyOptimizer({ params = {}, ...zoneOptions }: BunnyOptimizerOp
       return `import src from ${JSON.stringify(`${file}?url`)};\nexport default { src, ...${JSON.stringify(size)} };`;
     },
   };
+}
+
+/** SvelteKit's `paths.base`. Kit 2 and 3 both expose their config on this plugin, whether it came from `svelte.config.js` or `sveltekit()`. */
+function getKitBase(plugins: readonly Plugin[]): string {
+  const kit = plugins.find((plugin) => plugin.name === 'vite-plugin-sveltekit-setup') as
+    | { api?: { options?: { kit?: { paths?: { base?: string } } } } }
+    | undefined;
+
+  return kit?.api?.options?.kit?.paths?.base ?? '';
 }
