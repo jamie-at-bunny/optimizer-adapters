@@ -7,6 +7,7 @@ import {
   normalizeZones,
   resolveAssetUrl,
   resolveSourceUrl,
+  SIZE_PARAMS,
   withoutParams,
 } from '@bunny.net/optimizer-core';
 
@@ -49,7 +50,7 @@ export function createBunnyLoader({ params = {}, assetPrefix, ...zoneOptions }: 
       return buildBunnyUrl(source, {});
     }
 
-    const defaults = withoutParams(params, source.searchParams.keys());
+    const defaults = withoutParams(params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
     const loaderParams = { width, quality: quality ? clampQuality(quality) : undefined };
 
     return buildBunnyUrl(source, mergeParams(defaults, loaderParams));

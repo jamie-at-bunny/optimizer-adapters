@@ -57,7 +57,7 @@ Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-im
 
 `position` takes keywords like `top` or `right bottom`, and anchors the crop.
 
-Set defaults for every image with `params`. An image's own modifiers win over them, and parameters in the `src` query win over `params` too.
+Set defaults for every image with `params`. An image's own modifiers win over them, and parameters in the `src` query win over `params` too. Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params`.
 
 ```ts
 bunnyOptimizer: { domain: 'my-zone.b-cdn.net', params: { quality: 75 } },

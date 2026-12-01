@@ -7,6 +7,7 @@ import {
   mergeParams,
   normalizeZones,
   resolveSourceUrl,
+  SIZE_PARAMS,
   withoutParams,
 } from '@bunny.net/optimizer-core';
 import posthtml, { type Node } from 'posthtml';
@@ -74,7 +75,7 @@ export default function eleventyBunnyOptimizer(
       return buildBunnyUrl(source, {});
     }
 
-    const defaults = withoutParams(params, source.searchParams.keys());
+    const defaults = withoutParams(params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
 
     return buildBunnyUrl(source, mergeParams(defaults, getResizeParams({ width, height })));
   });

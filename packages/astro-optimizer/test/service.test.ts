@@ -108,6 +108,14 @@ describe('getURL', () => {
     );
   });
 
+  test('size parameters in global params are ignored', async () => {
+    const config = imageConfig({}, { height: 300, aspect_ratio: '1:1', crop: '10,10', sharpen: true });
+
+    expect(await url({ src: hero, width: 800, height: 500, fit: 'contain', format: 'webp' }, config)).toBe(
+      'https://demo.b-cdn.net/_astro/hero.Bx1.jpg?width=800&height=500&format=webp&sharpen=true',
+    );
+  });
+
   test("the image's own options win over global params", async () => {
     const config = imageConfig({}, { quality: 70, format: 'jpeg', width: 1000 });
 

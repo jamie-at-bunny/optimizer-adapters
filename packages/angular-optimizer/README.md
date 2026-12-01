@@ -63,7 +63,7 @@ Remote images are optimized when they're on `domain` or a Pull Zone listed in `r
 | `remoteZones` | Other Pull Zones whose remote images should be optimized.                         |
 | `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.               |
 
-`loaderParams` win over the `ngSrc` query, which wins over `params`. Angular's `width` always wins.
+`loaderParams` win over the `ngSrc` query, which wins over `params`. Angular's `width` always wins. Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params`.
 
 To provide `IMAGE_LOADER` yourself, use `createBunnyLoader(options)`.
 

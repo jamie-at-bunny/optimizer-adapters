@@ -76,6 +76,15 @@ describe('createBunnyLoader', () => {
     );
   });
 
+  test('size parameters in global params are ignored, but loaderParams can crop', () => {
+    const withParams = createBunnyLoader({ domain: 'demo.b-cdn.net', params: { height: 100, aspect_ratio: '1:1' } });
+
+    expect(withParams({ src: '/a.jpg', width: 640 })).toBe('https://demo.b-cdn.net/a.jpg?width=640');
+    expect(withParams({ src: '/a.jpg', width: 640, loaderParams: { aspect_ratio: '16:9' } })).toBe(
+      'https://demo.b-cdn.net/a.jpg?aspect_ratio=16:9&width=640',
+    );
+  });
+
   test('ignores the height Angular derives from the aspect ratio', () => {
     expect(loader({ src: '/a.jpg', width: 640, height: 427 })).toBe('https://demo.b-cdn.net/a.jpg?width=640');
   });

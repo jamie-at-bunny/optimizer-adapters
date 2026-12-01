@@ -7,6 +7,7 @@ import {
   getResizeParams,
   mergeParams,
   resolveSourceUrl,
+  SIZE_PARAMS,
   toBunnyFormat,
   withoutParams,
 } from '@bunny.net/optimizer-core';
@@ -54,8 +55,6 @@ export interface BunnyImageConfig extends BunnyZones {
 export const DEFAULT_WIDTHS = [640, 750, 828, 1080, 1200, 1920, 2048, 3840];
 const DEFAULT_SIZES = '100vw';
 const DENSITIES = [1, 2];
-/** Each image sets its own size, so these are never taken from global `params`. */
-const SIZE_PARAMS = ['width', 'height', 'aspect_ratio', 'crop', 'crop_gravity'];
 
 /** The `<img>` attributes for an image served through Bunny Optimizer. */
 export function getImageAttributes(options: BunnyImageOptions, config: BunnyImageConfig): BunnyImageAttributes {

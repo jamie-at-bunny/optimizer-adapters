@@ -23,6 +23,7 @@ export {
   isSupportedFit,
   isSupportedFormat,
   type ResizeOptions,
+  SIZE_PARAMS,
   toBunnyFormat,
 } from './transform.js';
 export type { BunnyFormat, BunnyGravity, BunnyParams, BunnyParamValue } from './types.js';

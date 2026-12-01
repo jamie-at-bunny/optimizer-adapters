@@ -61,7 +61,7 @@ Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-im
 <Image src={hero} width={600} bunny={{ blur: 20, sharpen: true }} alt="" />
 ```
 
-Set defaults for every image with `params`. An image's own options win over them.
+Set defaults for every image with `params`. An image's own options win over them. Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params`.
 
 ```js
 bunnyOptimizer({ domain: 'my-zone.b-cdn.net', params: { quality: 75 } });

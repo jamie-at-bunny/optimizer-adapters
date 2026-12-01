@@ -77,5 +77,6 @@ Remote images are optimized when they're on `domain` or a Pull Zone listed in `r
 - The loader runs in the browser too, so read options from `NEXT_PUBLIC_` environment variables.
 - `unoptimized` in development serves your original images, since Bunny can't reach your machine.
 - Bunny picks the output format from your Pull Zone settings. Force one with `params: { format: 'webp' }`.
+- Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params`.
 - A loader only knows the width, so crops happen in CSS. Add `aspect_ratio` to the `src` query to crop at the edge.
 - Mark SVGs `unoptimized`.

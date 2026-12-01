@@ -1,5 +1,5 @@
 import { type BunnyZoneOptions, normalizeZones, resolveSourceUrl } from './source.js';
-import { getResizeParams } from './transform.js';
+import { getResizeParams, SIZE_PARAMS } from './transform.js';
 import type { BunnyParams } from './types.js';
 import { buildBunnyUrl, mergeParams, withoutParams } from './url.js';
 
@@ -31,8 +31,6 @@ export interface HtmlImageAttributes {
 export const DEFAULT_HTML_WIDTHS = [640, 960, 1280, 1920];
 const DEFAULT_SIZES = '100vw';
 const DENSITIES = [1, 2];
-/** Each image sets its own size, so these are never taken from `params`. */
-const SIZE_PARAMS = ['width', 'height', 'aspect_ratio', 'crop', 'crop_gravity'];
 
 /**
  * Returns a function that rewrites an `<img>` for Bunny Optimizer, for plugins that work on HTML or Markdown.

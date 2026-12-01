@@ -35,6 +35,17 @@ describe('getBunnyUrl', () => {
     );
   });
 
+  test('size parameters in global params are ignored', () => {
+    const params = { width: 100, aspect_ratio: '1:1' as const, crop: '10,10' as const, sharpen: true };
+
+    expect(getBunnyUrl('/a.jpg', { height: 300 }, config({ params }))).toBe(
+      'https://demo.b-cdn.net/a.jpg?sharpen=true&height=300',
+    );
+    expect(getBunnyUrl('/a.jpg', { width: 400, height: 300, fit: 'contain' }, config({ params }))).toBe(
+      'https://demo.b-cdn.net/a.jpg?sharpen=true&width=400&height=300',
+    );
+  });
+
   test('format and quality', () => {
     expect(getBunnyUrl('/a.jpg', { width: 400, format: 'webp', quality: 70 }, config())).toBe(
       'https://demo.b-cdn.net/a.jpg?width=400&quality=70&format=webp',

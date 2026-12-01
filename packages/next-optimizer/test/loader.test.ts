@@ -42,6 +42,15 @@ describe('createBunnyLoader', () => {
     );
   });
 
+  test('size parameters in global params are ignored', () => {
+    const withParams = createBunnyLoader({
+      domain: 'demo.b-cdn.net',
+      params: { height: 100, aspect_ratio: '1:1', blur: 5 },
+    });
+
+    expect(withParams({ src: '/a.jpg', width: 640 })).toBe('https://demo.b-cdn.net/a.jpg?blur=5&width=640');
+  });
+
   test('public folder image', () => {
     expect(loader({ src: '/photos/team.jpg', width: 1080 })).toBe('https://demo.b-cdn.net/photos/team.jpg?width=1080');
   });

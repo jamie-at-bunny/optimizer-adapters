@@ -47,6 +47,9 @@ const GRAVITY_BY_ANCHOR: Record<string, BunnyGravity> = {
 
 const SRCSET_ROUNDING_TOLERANCE = 0.01;
 
+/** Parameters that size or crop an image. Each image sets its own, so integrations ignore them in global defaults. */
+export const SIZE_PARAMS = ['width', 'height', 'aspect_ratio', 'crop', 'crop_gravity'] as const;
+
 export function isSupportedFit(fit: string): boolean {
   return Object.hasOwn(FIT_STRATEGIES, fit);
 }

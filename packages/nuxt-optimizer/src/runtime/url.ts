@@ -6,6 +6,7 @@ import {
   getResizeParams,
   mergeParams,
   resolveSourceUrl,
+  SIZE_PARAMS,
   toBunnyFormat,
   withoutParams,
 } from '@bunny.net/optimizer-core';
@@ -52,7 +53,11 @@ export function getBunnyUrl(src: string, modifiers: NuxtModifiers, config: Bunny
     ...getResizeParams({ width, height, fit, position }),
     ...getEncodeParams(format, quality),
   };
-  const defaults = withoutParams(config.params, [...source.searchParams.keys(), ...Object.keys(imageParams)]);
+  const defaults = withoutParams(config.params, [
+    ...source.searchParams.keys(),
+    ...Object.keys(imageParams),
+    ...SIZE_PARAMS,
+  ]);
 
   return buildBunnyUrl(source, mergeParams(defaults, imageParams, bunny as BunnyParams));
 }

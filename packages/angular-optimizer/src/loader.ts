@@ -7,6 +7,7 @@ import {
   mergeParams,
   normalizeZones,
   resolveSourceUrl,
+  SIZE_PARAMS,
   withoutParams,
 } from '@bunny.net/optimizer-core';
 
@@ -45,7 +46,7 @@ export function createBunnyLoader({ params = {}, ...zoneOptions }: BunnyLoaderOp
     }
 
     // Angular owns the width: the `src` attribute and priority preloads ask for none, and must stay full size.
-    const defaults = withoutParams(params, [...source.searchParams.keys(), 'width']);
+    const defaults = withoutParams(params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
     const imageParams = mergeParams(defaults, withoutParams(loaderParams ?? {}, ['width']));
     const hasQuality = imageParams.quality !== undefined || source.searchParams.has('quality');
     const loaderSize = {
