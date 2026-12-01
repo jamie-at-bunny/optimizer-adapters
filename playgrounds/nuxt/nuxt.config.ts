@@ -6,6 +6,7 @@ export default defineNuxtConfig({
   bunnyOptimizer: { domain, remoteZones: [otherZone] },
   runtimeConfig: { public: { domain, otherZone } },
   app: { head: { title: 'Bunny Optimizer for Nuxt' } },
+  nitro: { prerender: { routes: ['/api/image'] } },
   devtools: { enabled: false },
   telemetry: false,
   compatibilityDate: '2026-11-01',

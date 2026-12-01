@@ -124,6 +124,12 @@ describe('nuxt generate', () => {
     expect(attr(image(html, 'remote-passthrough'), 'src')).toBe('https://picsum.photos/id/1015/600/400');
   });
 
+  test('useImage() works in server routes', () => {
+    const json = JSON.parse(readFileSync(join(playground, '.output/public/api/image'), 'utf8'));
+
+    expect(json.url).toBe('https://demo.b-cdn.net/landscape.jpg?aspect_ratio=40:21&width=1200');
+  });
+
   test('SVGs go through the Pull Zone without parameters', () => {
     expect(attr(image(html, 'svg'), 'src')).toBe('https://demo.b-cdn.net/logo.svg');
   });

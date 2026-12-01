@@ -101,5 +101,6 @@ Without a key, nothing is checked and `class` accepts any string.
 - Bunny picks the output format from your Pull Zone settings unless you set `format`.
 - Nuxt Image doesn't know the original image's size, so crops are centred unless you set a keyword `position`. Percentage positions are ignored.
 - `background` has no Bunny equivalent and is dropped.
+- `useImage()` works in server routes too, for Open Graph images or JSON APIs.
 - The provider is registered as `bunnyOptimizer`. Set `image.provider` to use another provider by default.
 - Requires Nuxt 4.1 or later and `@nuxt/image` 2. Tested with Nuxt 4.4 to 4.7. Nuxt 4.1 to 4.3 can't run `nuxt generate` with current dependencies, for reasons unrelated to this module.

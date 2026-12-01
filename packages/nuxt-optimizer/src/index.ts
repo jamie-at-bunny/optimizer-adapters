@@ -6,7 +6,7 @@ import {
   bunnyClassType,
   inspectPullZones,
 } from '@bunny.net/optimizer-core/zone-check';
-import { addTemplate, addTypeTemplate, createResolver, defineNuxtModule, useLogger } from '@nuxt/kit';
+import { addTypeTemplate, createResolver, defineNuxtModule, useLogger } from '@nuxt/kit';
 import type { NuxtModule } from '@nuxt/schema';
 
 import type { BunnyProviderConfig } from './runtime/url.js';
@@ -57,10 +57,8 @@ const bunnyOptimizer: NuxtModule<BunnyOptimizerOptions> = defineNuxtModule<Bunny
 
     nuxt.options.build.transpile.push(resolver.resolve('./runtime'));
 
-    addTemplate({
-      filename: 'bunny-optimizer.mjs',
-      getContents: () => `export default ${JSON.stringify(config)};`,
-    });
+    // Runtime config reaches both the app and Nitro, where `useImage()` in server routes can't import `#build`.
+    nuxt.options.runtimeConfig.public.bunnyOptimizer = config;
 
     if (nuxt.options.dev) {
       logger.info('Serving local images as they are in dev. Builds serve them through Bunny Optimizer.');

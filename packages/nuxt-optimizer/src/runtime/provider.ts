@@ -1,6 +1,6 @@
 import { defineProvider } from '@nuxt/image/runtime';
-// @ts-expect-error Written by the module at build time.
-import config from '#build/bunny-optimizer.mjs';
+// @ts-expect-error Nuxt and Nitro both provide `#imports`, so the provider also works with `useImage()` in server routes.
+import { useRuntimeConfig } from '#imports';
 
 import type { BunnyModifiers } from '../index.js';
 import { type BunnyProviderConfig, getBunnyUrl } from './url.js';
@@ -12,6 +12,8 @@ export interface BunnyProviderOptions {
 
 export default defineProvider<BunnyProviderOptions>({
   getImage(src, { modifiers }, ctx) {
-    return { url: getBunnyUrl(src, modifiers, config as BunnyProviderConfig, ctx.options.nuxt.baseURL) };
+    const config = useRuntimeConfig().public.bunnyOptimizer as BunnyProviderConfig;
+
+    return { url: getBunnyUrl(src, modifiers, config, ctx.options.nuxt.baseURL) };
   },
 });
