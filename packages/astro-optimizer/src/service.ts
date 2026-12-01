@@ -24,6 +24,8 @@ type Logger = Parameters<ExternalImageService['getURL']>[2];
 const base = baseService as Required<typeof baseService>;
 
 const warned = new Set<string>();
+/** Warnings name the image's `fit` or `format`, which on-demand pages could take from requests, so keep a bounded set. */
+const MAX_WARNINGS = 50;
 
 const service: ExternalImageService<BunnyServiceConfig> = {
   validateOptions(options, imageConfig, logger) {
@@ -85,7 +87,7 @@ function isSvg(src: ImageTransform['src']): boolean {
 }
 
 function warnOnce(logger: Logger | undefined, message: string): void {
-  if (!warned.has(message)) {
+  if (!warned.has(message) && warned.size < MAX_WARNINGS) {
     warned.add(message);
     logger?.warn(message);
   }

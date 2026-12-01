@@ -172,6 +172,15 @@ describe('getURL', () => {
   });
 });
 
+test('remembers a bounded number of warnings, whatever fit values requests bring', async () => {
+  for (let i = 0; i < 200; i++) {
+    await url({ src: hero, width: 400, height: 400, fit: `fit-${i}` });
+  }
+
+  expect(warn.mock.calls.length).toBeGreaterThan(0);
+  expect(warn.mock.calls.length).toBeLessThanOrEqual(50);
+});
+
 test('does not need a logger, which Astro only passes from 7.3', async () => {
   const withoutLogger = service.getURL as (options: ImageTransform, config: ImageConfig) => string;
 
