@@ -25,7 +25,12 @@ const base = baseService as Required<typeof baseService>;
 const warned = new Set<string>();
 
 const service: ExternalImageService<BunnyServiceConfig> = {
-  validateOptions: base.validateOptions,
+  validateOptions(options, imageConfig, logger) {
+    // Astro gives every image without a format its default, which would always win over a global `params.format`.
+    const format = options.format ?? (isSvg(options.src) ? undefined : imageConfig.service.config.params.format);
+
+    return base.validateOptions(format ? { ...options, format } : options, imageConfig, logger);
+  },
   getSrcSet: base.getSrcSet,
   getRemoteSize: base.getRemoteSize,
 
@@ -67,6 +72,14 @@ export default service;
 
 function resolveImageSource(src: ImageTransform['src'], config: BunnyServiceConfig): URL | undefined {
   return typeof src === 'string' ? resolveSourceUrl(src, config) : resolveAssetUrl(src.src, config);
+}
+
+function isSvg(src: ImageTransform['src']): boolean {
+  if (typeof src !== 'string') {
+    return src.format === 'svg';
+  }
+
+  return new URL(src, 'https://site.invalid').pathname.toLowerCase().endsWith('.svg');
 }
 
 function warnOnce(logger: Logger | undefined, message: string): void {

@@ -200,6 +200,36 @@ describe('validateOptions', () => {
     expect(options).toMatchObject({ format: 'webp', width: 800 });
   });
 
+  test('a global params.format replaces the default format', async () => {
+    const options = await service.validateOptions?.(
+      { src: hero, width: 800 },
+      imageConfig({}, { format: 'avif' }),
+      logger,
+    );
+
+    expect(options).toMatchObject({ format: 'avif' });
+    expect(await url(options as ImageTransform, imageConfig({}, { format: 'avif' }))).toBe(
+      'https://demo.b-cdn.net/_astro/hero.Bx1.jpg?width=800&format=avif',
+    );
+  });
+
+  test("an image's own format wins over params.format", async () => {
+    const options = await service.validateOptions?.(
+      { src: hero, width: 800, format: 'png' },
+      imageConfig({}, { format: 'avif' }),
+      logger,
+    );
+
+    expect(options).toMatchObject({ format: 'png' });
+  });
+
+  test('imported SVGs stay SVGs with a params.format', async () => {
+    const logo: ImageMetadata = { src: '/_astro/logo.Bx1.svg', width: 100, height: 40, format: 'svg' };
+    const options = await service.validateOptions?.({ src: logo }, imageConfig({}, { format: 'avif' }), logger);
+
+    expect(await url(options as ImageTransform)).toBe('https://demo.b-cdn.net/_astro/logo.Bx1.svg');
+  });
+
   test('still requires dimensions for remote images', () => {
     expect(() => service.validateOptions?.({ src: 'https://demo.b-cdn.net/a.jpg' }, imageConfig(), logger)).toThrow(
       'Missing width and height attributes',

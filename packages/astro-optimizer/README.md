@@ -67,6 +67,8 @@ Set defaults for every image with `params`. An image's own options win over them
 bunnyOptimizer({ domain: 'my-zone.b-cdn.net', params: { quality: 75 } });
 ```
 
+Astro converts images to WebP by default. Set `params: { format: 'avif' }` to change that default for every image.
+
 ### Remote images
 
 Remote images are optimized when they're on `domain` or a Pull Zone listed in `remoteZones`. Any other URL is left as it is.
