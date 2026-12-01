@@ -44,7 +44,7 @@ Write images the way you already do:
 <NuxtPicture src="/hero.jpg" width="640" format="avif,webp" />
 ```
 
-`width`, `height`, `fit`, `format` and `quality` become Bunny parameters, and `sizes` and `densities` work as normal. With both `width` and `height`, the image is cropped to cover the box, like Nuxt's default image provider. `fit="contain"` or `fit="inside"` fits it inside the box instead.
+`width`, `height`, `fit`, `format` and `quality` become Bunny parameters, and `sizes` and `densities` work as normal. With both `width` and `height`, the image is cropped to cover the box, like Nuxt's default image provider. `fit="contain"` or `fit="inside"` fits it inside the box instead. Bunny can't stretch or overflow an image, so `fit="fill"` and `fit="outside"` crop to cover too.
 
 ### Bunny parameters
 

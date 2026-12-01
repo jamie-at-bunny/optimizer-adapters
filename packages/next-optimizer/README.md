@@ -49,7 +49,7 @@ If the site itself is served through the Pull Zone, leave out `domain`.
 
 ## Usage
 
-Use `next/image` as normal. `width` and `quality` are sent to Bunny for every `srcset` candidate.
+Use `next/image` as normal. `width`, and `quality` when you set one, are sent to Bunny for every `srcset` candidate. Without `quality`, Bunny uses your Pull Zone's quality setting.
 
 ```tsx
 <Image src={hero} sizes="100vw" alt="" />
@@ -77,6 +77,7 @@ Remote images are optimized when they're on `domain` or a Pull Zone listed in `r
 - The loader runs in the browser too, so read options from `NEXT_PUBLIC_` environment variables.
 - `unoptimized` in development serves your original images, since Bunny can't reach your machine.
 - Bunny picks the output format from your Pull Zone settings. Force one with `params: { format: 'webp' }`.
+- Next.js 16 only allows `quality={75}` unless you list others in `images.qualities`, e.g. `qualities: [50, 75]`, and warns about the rest.
 - Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params`.
 - A loader only knows the width, so crops happen in CSS. Add `aspect_ratio` to the `src` query to crop at the edge.
 - Mark SVGs `unoptimized`.

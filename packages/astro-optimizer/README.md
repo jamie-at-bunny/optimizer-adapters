@@ -101,6 +101,6 @@ npm install -D @bunny.net/api-client-zod-core zod
 
 - `astro dev` uses Astro's own image service, since Bunny can't reach your machine.
 - `fit="fill"`, `"outside"` and `"none"` fall back to `cover`.
-- Cropped remote images are always centred, because Astro doesn't know their size.
+- Astro doesn't know the size of remote images, so they're cropped with `aspect_ratio`. Keyword positions like `top` still apply, but percentages don't.
 - SVGs are served as they are.
 - Bunny doesn't upscale unless you pass `bunny={{ upscaling: 'resampling' }}`.
