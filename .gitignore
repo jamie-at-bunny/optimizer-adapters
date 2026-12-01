@@ -7,7 +7,7 @@ dist
 .output
 .data
 .svelte-kit
-.vitepress/cache
+**/.vitepress/cache
 _site
 build
 out
