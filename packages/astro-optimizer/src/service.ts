@@ -70,7 +70,11 @@ const service: ExternalImageService<BunnyServiceConfig> = {
 
     const original = isESMImportedImage(options.src) ? options.src : undefined;
     const imageParams = { ...getResizeParams(options, original), ...getEncodeParams(options) };
-    const defaults = withoutParams(config.params, [...Object.keys(imageParams), ...SIZE_PARAMS]);
+    const defaults = withoutParams(config.params, [
+      ...source.searchParams.keys(),
+      ...Object.keys(imageParams),
+      ...SIZE_PARAMS,
+    ]);
 
     return buildBunnyUrl(source, mergeParams(imageParams, defaults, options.bunny));
   },

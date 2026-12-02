@@ -124,6 +124,14 @@ describe('getURL', () => {
     );
   });
 
+  test("parameters in a remote image's query win over global params", async () => {
+    const config = imageConfig({}, { blur: 10, sharpen: true });
+
+    expect(await url({ src: 'https://demo.b-cdn.net/a.jpg?blur=5', width: 400, inferSize: false }, config)).toBe(
+      'https://demo.b-cdn.net/a.jpg?blur=5&width=400&sharpen=true',
+    );
+  });
+
   test('the bunny prop wins over everything', async () => {
     const config = imageConfig({}, { sharpen: true, quality: 70 });
 
