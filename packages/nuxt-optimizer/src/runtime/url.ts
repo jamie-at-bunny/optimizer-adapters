@@ -30,8 +30,16 @@ export interface NuxtModifiers {
   [param: string]: unknown;
 }
 
-/** The Bunny URL for a Nuxt Image source and its modifiers. `baseURL` is the app's `app.baseURL`. */
-export function getBunnyUrl(src: string, modifiers: NuxtModifiers, config: BunnyProviderConfig, baseURL = '/'): string {
+/**
+ * The URL `<NuxtImg>` renders for a source and its modifiers: a Bunny URL for images on a Pull Zone, otherwise the
+ * image as it is. `baseURL` is the app's `app.baseURL`.
+ */
+export function resolveImageUrl(
+  src: string,
+  modifiers: NuxtModifiers,
+  config: BunnyProviderConfig,
+  baseURL = '/',
+): string {
   const local = isRootRelative(src);
   const path = local ? withBase(src, baseURL) : src;
 

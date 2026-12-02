@@ -1,7 +1,7 @@
 import { defineProvider } from '@nuxt/image/runtime';
 
 import type { BunnyModifiers } from '../index.js';
-import { type BunnyProviderConfig, getBunnyUrl } from './url.js';
+import { type BunnyProviderConfig, resolveImageUrl } from './url.js';
 
 export interface BunnyProviderOptions {
   /** Bunny parameters for `<NuxtImg :modifiers>`, typed with your Pull Zones' Image Classes when known. */
@@ -14,6 +14,6 @@ export default defineProvider<BunnyProviderOptions>({
     // calling `useRuntimeConfig()` keeps `$img()` working outside a component's setup, e.g. in event handlers.
     const config = ctx.options.runtimeConfig.public.bunnyOptimizer as BunnyProviderConfig;
 
-    return { url: getBunnyUrl(src, modifiers, config, ctx.options.nuxt.baseURL) };
+    return { url: resolveImageUrl(src, modifiers, config, ctx.options.nuxt.baseURL) };
   },
 });
