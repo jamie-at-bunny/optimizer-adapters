@@ -2,6 +2,8 @@
 
 Serve images through [Bunny Optimizer](https://bunny.net/optimizer/) from [Unpic](https://unpic.pics/img/), in SolidJS, Qwik, Lit, Preact, Svelte, Vue, React and any other framework Unpic supports. Images are resized and cropped at the edge.
 
+**[Live demo](https://sites-bunny-optimizer-unpic-bnje2u.b-cdn.net/)**
+
 > [!WARNING]
 > Experimental and a work in progress. Pin an exact version.
 

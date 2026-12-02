@@ -109,7 +109,7 @@ gh variable set SVELTEKIT_PLAYGROUND_HOST --body sites-bunny-optimizer-sveltekit
 gh variable set REHYPE_PLAYGROUND_HOST --body sites-bunny-optimizer-rehype-c5a5v0.b-cdn.net
 gh variable set ELEVENTY_PLAYGROUND_HOST --body sites-bunny-optimizer-eleventy-498wtu.b-cdn.net
 gh variable set MARKDOWN_IT_PLAYGROUND_HOST --body sites-bunny-optimizer-markdown-it-6qqk2y.b-cdn.net
-gh variable set UNPIC_PLAYGROUND_HOST --body <the Unpic site's hostname>
+gh variable set UNPIC_PLAYGROUND_HOST --body sites-bunny-optimizer-unpic-bnje2u.b-cdn.net
 ```
 
 The deploy job skips itself until the Astro and Next.js variables are set, and the Angular, Nuxt, SvelteKit, rehype, markdown-it, Eleventy and Unpic steps until their own variable is.
