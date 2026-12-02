@@ -100,17 +100,17 @@ export function getImageAttributes(options: BunnyImageOptions, config: BunnyImag
       return { src: url(getResizeParams({ height })), ...size };
     }
 
-    const widths = options.widths ?? DEFAULT_WIDTHS;
+    const widths = toWidths(options.widths);
 
     return {
-      src: atWidth(Math.max(...widths)),
+      src: atWidth(widths[widths.length - 1]),
       srcset: widths.map((candidate) => `${atWidth(candidate)} ${candidate}w`).join(', '),
       sizes: options.sizes ?? DEFAULT_SIZES,
     };
   }
 
   if (options.sizes) {
-    const widths = getResponsiveWidths(options.widths ?? DEFAULT_WIDTHS, original);
+    const widths = getResponsiveWidths(toWidths(options.widths), original);
 
     return {
       src: atWidth(widths[widths.length - 1]),
@@ -157,15 +157,24 @@ function getSize(
   return { width: original.width, height: original.height };
 }
 
-/** Widths no larger than the original, plus the original's own width. */
-function getResponsiveWidths(widths: number[], original: Dimensions | undefined): number[] {
+/** `widths` rounded, without duplicates, and sorted. */
+function toWidths(widths: number[] = DEFAULT_WIDTHS): number[] {
   const sorted = [...new Set(widths.map(Math.round))].filter((width) => width > 0).sort((a, b) => a - b);
 
-  if (!original) {
-    return sorted;
+  if (sorted.length === 0) {
+    throw new Error('Bunny Optimizer: `widths` must include at least one positive width.');
   }
 
-  const fitting = sorted.filter((width) => width < original.width);
+  return sorted;
+}
+
+/** Widths no larger than the original, plus the original's own width. */
+function getResponsiveWidths(widths: number[], original: Dimensions | undefined): number[] {
+  if (!original) {
+    return widths;
+  }
+
+  const fitting = widths.filter((width) => width < original.width);
 
   return [...fitting, original.width];
 }

@@ -59,6 +59,19 @@ describe('string sources', () => {
     expect(image.srcset?.split(', ')).toHaveLength(8);
   });
 
+  test('without a width, widths are sorted and deduplicated', () => {
+    const image = getImageAttributes({ src: '/a.jpg', widths: [1280, 640.4, 640, 0] }, config());
+
+    expect(image.src).toBe(`${zone}/a.jpg?width=1280`);
+    expect(image.srcset).toBe(`${zone}/a.jpg?width=640 640w, ${zone}/a.jpg?width=1280 1280w`);
+  });
+
+  test('an empty widths list is an error, not a broken srcset', () => {
+    expect(() => getImageAttributes({ src: '/a.jpg', widths: [] }, config())).toThrow(
+      '`widths` must include at least one positive width',
+    );
+  });
+
   test('a height alone', () => {
     expect(getImageAttributes({ src: '/a.jpg', height: 300 }, config())).toEqual({
       src: `${zone}/a.jpg?height=300`,
