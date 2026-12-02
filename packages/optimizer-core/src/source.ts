@@ -53,7 +53,7 @@ export function resolveSourceUrl(src: string, zones: BunnyZones): URL | undefine
     return new URL(src, siteOrigin(zones));
   }
 
-  if (!/^https?:\/\//.test(src)) {
+  if (!/^https?:\/\//i.test(src)) {
     return undefined;
   }
 

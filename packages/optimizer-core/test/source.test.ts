@@ -107,6 +107,13 @@ describe('resolveSourceUrl', () => {
     );
   });
 
+  test('a scheme or host in any case is still a Pull Zone URL', () => {
+    expect(resolveSourceUrl('HTTPS://Demo.B-CDN.net/uploads/a.jpg', zones())?.href).toBe(
+      'https://demo.b-cdn.net/uploads/a.jpg',
+    );
+    expect(resolveSourceUrl('HTTP://demo.b-cdn.net/a.jpg', zones())?.href).toBe('https://demo.b-cdn.net/a.jpg');
+  });
+
   test('http URL with an explicit port is kept as it is', () => {
     expect(
       resolveSourceUrl('http://cdn.example.com:8080/a.jpg', { domain: 'cdn.example.com:8080', remoteZones: [] })?.href,
