@@ -65,7 +65,7 @@ describe('vitepress build', () => {
     expect(asset).toMatch(new RegExp(`^${zone}/assets/photo\\.`));
     expect(attr(image(html, 'relative'), 'srcset')).toContain(`${asset}?width=640 640w`);
     expect(attr(image(html, 'relative-bare'), 'srcset')).toBe(`${asset}?width=400 1x, ${asset}?width=800 2x`);
-    expect(attr(image(html, 'relative-crop'), 'src')).toBe(`${asset}?crop=1067,1067&width=400`);
+    expect(attr(image(html, 'relative-crop'), 'src')).toBe(`${asset}?crop=822,822&width=400`);
     expect(attr(image(html, 'relative-params'), 'srcset')).toBe(
       `${asset}?saturation=-100&width=400 1x, ${asset}?saturation=-100&width=800 2x`,
     );
@@ -78,7 +78,7 @@ describe('vitepress build', () => {
 
     expect(chunks.length).toBeGreaterThan(0);
     expect(readFileSync(join(playground, '.vitepress/dist/assets', chunks[0]), 'utf8')).toContain(
-      'crop=1067,1067&width=400',
+      'crop=822,822&width=400',
     );
   });
 

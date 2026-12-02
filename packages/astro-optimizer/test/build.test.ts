@@ -87,7 +87,7 @@ describe('playground build', () => {
 
   test('keeps the original images in the output so the Pull Zone can fetch them', () => {
     expect(assets.some((file) => /^landscape\.[\w-]+\.jpg$/.test(file))).toBe(true);
-    expect(assets.some((file) => /^portrait\.[\w-]+\.png$/.test(file))).toBe(true);
+    expect(assets.some((file) => /^desk\.[\w-]+\.png$/.test(file))).toBe(true);
     expect(assets.some((file) => /^logo\.[\w-]+\.svg$/.test(file))).toBe(true);
     expect(existsSync(join(playground, 'dist/public.jpg'))).toBe(true);
   });
@@ -110,27 +110,27 @@ describe('playground build', () => {
 
   test('default image', () => {
     expect(attr(figure(html, 'default'), 'src')).toMatch(
-      /^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?width=1600$/,
+      /^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?width=1568$/,
     );
-    expect(attr(figure(html, 'default'), 'width')).toBe('1600');
-    expect(attr(figure(html, 'default'), 'height')).toBe('1067');
+    expect(attr(figure(html, 'default'), 'width')).toBe('1568');
+    expect(attr(figure(html, 'default'), 'height')).toBe('822');
   });
 
   test('width only keeps the aspect ratio in the HTML', () => {
     const markup = figure(html, 'width');
 
     expect(query(attr(markup, 'src'))).toBe('width=800');
-    expect(attr(markup, 'height')).toBe('534');
+    expect(attr(markup, 'height')).toBe('419');
   });
 
   test('cover crops', () => {
-    expect(query(attr(figure(html, 'crop-center'), 'src'))).toBe('crop=1067,1067&width=400');
-    expect(query(attr(figure(html, 'crop-top'), 'src'))).toBe('crop=1600,533&crop_gravity=north&width=600');
-    expect(query(attr(figure(html, 'crop-bottom-right'), 'src'))).toBe('crop=1067,1067&crop_gravity=east&width=400');
+    expect(query(attr(figure(html, 'crop-center'), 'src'))).toBe('crop=822,822&width=400');
+    expect(query(attr(figure(html, 'crop-top'), 'src'))).toBe('crop=1568,523&crop_gravity=north&width=600');
+    expect(query(attr(figure(html, 'crop-bottom-right'), 'src'))).toBe('crop=822,822&crop_gravity=east&width=400');
   });
 
   test('percentage position crops at exact offsets', () => {
-    expect(query(attr(figure(html, 'crop-percent'), 'src'))).toBe('crop=1067,1067,400,0&width=400');
+    expect(query(attr(figure(html, 'crop-percent'), 'src'))).toBe('crop=822,822,560,0&width=400');
   });
 
   test('contain fits inside the box', () => {
@@ -146,7 +146,7 @@ describe('playground build', () => {
     const entries = srcset(markup);
 
     expect(entries.length).toBeGreaterThan(3);
-    expect(query(entries.at(-1))).toBe('width=1600 1600w');
+    expect(query(entries.at(-1))).toBe('width=1280 1280w');
     expect(entries.filter((entry) => entry.includes('crop='))).toEqual([]);
     expect(attr(markup, 'sizes')).toBe('(min-width: 800px) 800px, 100vw');
   });
@@ -161,8 +161,8 @@ describe('playground build', () => {
 
   test('fixed layout crops every density', () => {
     expect(srcset(figure(html, 'fixed')).map((entry) => entry.split('?')[1])).toEqual([
-      'crop=900,600&width=300 300w',
-      'crop=900,600&width=600 600w',
+      'crop=1233,822&width=300 300w',
+      'crop=1233,822&width=600 600w',
     ]);
   });
 
@@ -218,12 +218,12 @@ describe('playground build', () => {
 
   test('getImage()', () => {
     expect(query(figure(html, 'get-image').match(/data-background="([^"]+)"/)?.[1])).toBe(
-      'crop=1600,400&crop_gravity=south&width=1200&format=avif',
+      'crop=1568,392&crop_gravity=south&width=1200&format=avif',
     );
   });
 
   test('markdown images', () => {
-    expect(attr(markdown, 'src')).toMatch(/^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?width=1600$/);
+    expect(attr(markdown, 'src')).toMatch(/^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?width=1568$/);
   });
 });
 

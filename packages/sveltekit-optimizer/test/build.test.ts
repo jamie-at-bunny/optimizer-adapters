@@ -50,13 +50,13 @@ describe('vite build', () => {
     asset = `${zone}/_app/immutable/assets/${name}`;
   });
 
-  test('imported images use their original size', () => {
+  test('imported images use their original size, without a 2x larger than the original', () => {
     const img = image(html, 'imported');
 
     expect(attr(img, 'src')).toBe(`${asset}?width=800`);
-    expect(attr(img, 'srcset')).toBe(`${asset}?width=800 1x, ${asset}?width=1600 2x`);
+    expect(attr(img, 'srcset')).toBe(`${asset}?width=800 1x`);
     expect(attr(img, 'width')).toBe('800');
-    expect(attr(img, 'height')).toBe('534');
+    expect(attr(img, 'height')).toBe('419');
   });
 
   test('priority images load eagerly with a preload', () => {
@@ -72,14 +72,14 @@ describe('vite build', () => {
     const img = image(html, 'responsive');
     const widths = (attr(img, 'srcset') ?? '').split(', ').map((candidate) => candidate.split(' ')[1]);
 
-    expect(widths).toEqual(['640w', '750w', '828w', '1080w', '1200w', '1600w']);
+    expect(widths).toEqual(['640w', '750w', '828w', '1080w', '1200w', '1568w']);
     expect(attr(img, 'sizes')).toBe('(min-width: 400px) 400px, 100vw');
   });
 
   test('imported images crop exactly', () => {
-    expect(attr(image(html, 'crop'), 'src')).toBe(`${asset}?crop=1067,1067&width=400`);
-    expect(attr(image(html, 'crop-right'), 'src')).toBe(`${asset}?crop=1067,1067&crop_gravity=east&width=400`);
-    expect(attr(image(html, 'crop-percentage'), 'src')).toBe(`${asset}?crop=1067,1067,133,0&width=400`);
+    expect(attr(image(html, 'crop'), 'src')).toBe(`${asset}?crop=822,822&width=400`);
+    expect(attr(image(html, 'crop-right'), 'src')).toBe(`${asset}?crop=822,822&crop_gravity=east&width=400`);
+    expect(attr(image(html, 'crop-percentage'), 'src')).toBe(`${asset}?crop=822,822,187,0&width=400`);
   });
 
   test('static files', () => {

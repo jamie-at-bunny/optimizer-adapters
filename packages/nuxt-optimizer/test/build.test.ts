@@ -71,10 +71,10 @@ describe('nuxt generate', () => {
   test('fixed images get 1x and 2x widths, cropped to their aspect ratio', () => {
     const img = image(html, 'fixed');
 
-    expect(attr(img, 'src')).toBe('https://demo.b-cdn.net/landscape.jpg?aspect_ratio=400:267&width=800');
+    expect(attr(img, 'src')).toBe('https://demo.b-cdn.net/landscape.jpg?aspect_ratio=800:419&width=800');
     expect(srcset(img)).toEqual([
-      'https://demo.b-cdn.net/landscape.jpg?aspect_ratio=400:267&width=800 1x',
-      'https://demo.b-cdn.net/landscape.jpg?aspect_ratio=400:267&width=1600 2x',
+      'https://demo.b-cdn.net/landscape.jpg?aspect_ratio=800:419&width=800 1x',
+      'https://demo.b-cdn.net/landscape.jpg?aspect_ratio=800:419&width=1600 2x',
     ]);
   });
 
