@@ -1,0 +1,53 @@
+{
+  "name": "@bunny.net/unpic-optimizer",
+  "version": "0.0.0",
+  "description": "An Unpic transformer that serves images through Bunny Optimizer, for SolidJS, Qwik, Lit, Preact and every other Unpic framework",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "unpic",
+    "solid",
+    "qwik",
+    "lit",
+    "image",
+    "bunny",
+    "bunny.net",
+    "optimizer",
+    "cdn"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamie-at-bunny/optimizer-adapters.git",
+    "directory": "packages/unpic-optimizer"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bunny.net/optimizer-core": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@unpic/core": "1.0.3",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

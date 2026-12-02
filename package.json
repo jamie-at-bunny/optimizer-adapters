@@ -25,6 +25,8 @@
     "markdown-it:build": "pnpm build && pnpm --filter vitepress-playground build",
     "eleventy:dev": "pnpm --filter eleventy-playground dev",
     "eleventy:build": "pnpm build && pnpm --filter eleventy-playground build",
+    "unpic:dev": "pnpm --filter unpic-playground dev",
+    "unpic:build": "pnpm build && pnpm --filter unpic-playground build",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish"
   },
