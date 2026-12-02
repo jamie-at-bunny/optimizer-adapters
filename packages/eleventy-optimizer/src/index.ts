@@ -6,12 +6,14 @@ import {
   type HtmlImage,
   type HtmlImageAttributes,
   type HtmlImageOptions,
+  isRelativePath,
   isRootRelative,
   isSvg,
   mergeParams,
   normalizeZones,
   parseSize,
   resolveSourceUrl,
+  withBasePath,
 } from '@bunny.net/optimizer-core';
 import posthtml, { type Node } from 'posthtml';
 
@@ -70,8 +72,9 @@ export default function eleventyBunnyOptimizer(
       return src;
     }
 
+    // The HTML <base> plugin doesn't see a root path once it's a Pull Zone URL, so `pathPrefix` is added here.
     const local = isRootRelative(src);
-    const path = local ? withPathPrefix(src, eleventyConfig.pathPrefix) : src;
+    const path = local ? withBasePath(src, eleventyConfig.pathPrefix) : src;
 
     if (local && isDev()) {
       return path;
@@ -150,7 +153,7 @@ function rewrite(
 
 /** Resolves a relative image path against the page's URL, so it can be served from the Pull Zone. */
 function fromPage(src: string, pageUrl: string): string {
-  if (!src || src.startsWith('/') || src.startsWith('#') || /^[a-z][a-z\d+.-]*:/i.test(src)) {
+  if (!isRelativePath(src)) {
     return src;
   }
 
@@ -163,16 +166,6 @@ function joinPathPrefix(pathPrefix = '/', url: string | false | undefined): stri
   const path = typeof url === 'string' ? url : '/';
 
   return `${pathPrefix.replace(/\/+$/, '')}${path}`;
-}
-
-/**
- * Adds `pathPrefix` to a root path from the `bunnyUrl` filter, which the HTML <base> plugin doesn't see once it's a
- * Pull Zone URL. Paths that already went through Eleventy's `url` filter keep the prefix they have.
- */
-function withPathPrefix(src: string, pathPrefix = '/'): string {
-  const prefix = pathPrefix.replace(/\/+$/, '');
-
-  return prefix && !src.startsWith(`${prefix}/`) ? `${prefix}${src}` : src;
 }
 
 /** `eleventy --serve` and `--watch` serve local images as they are, since Bunny can't reach your machine. */

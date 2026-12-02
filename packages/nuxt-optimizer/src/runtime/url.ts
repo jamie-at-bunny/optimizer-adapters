@@ -9,6 +9,7 @@ import {
   isSvg,
   mergeParams,
   resolveSourceUrl,
+  withBasePath,
   withoutParams,
 } from '@bunny.net/optimizer-core';
 
@@ -41,7 +42,7 @@ export function resolveImageUrl(
   baseURL = '/',
 ): string {
   const local = isRootRelative(src);
-  const path = local ? withBase(src, baseURL) : src;
+  const path = local ? withBasePath(src, baseURL) : src;
 
   if (local && config.dev) {
     return path;
@@ -65,10 +66,4 @@ export function resolveImageUrl(
   const defaults = withoutParams(getDefaultParams(config.params, source), Object.keys(imageParams));
 
   return buildBunnyUrl(source, mergeParams(defaults, imageParams, bunny as BunnyParams));
-}
-
-function withBase(path: string, baseURL: string): string {
-  const base = baseURL.replace(/\/+$/, '');
-
-  return base && !path.startsWith(`${base}/`) ? `${base}${path}` : path;
 }

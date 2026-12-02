@@ -72,6 +72,21 @@ export function isRootRelative(src: string): boolean {
   return src.startsWith('/') && !src.startsWith('//');
 }
 
+/** A path relative to the page, like `team.jpg` or `../team.jpg`: not root-relative, a fragment or a URL with a scheme. */
+export function isRelativePath(src: string): boolean {
+  return src !== '' && !src.startsWith('/') && !src.startsWith('#') && !/^[a-z][a-z\d+.-]*:/i.test(src);
+}
+
+/**
+ * Puts a base path like `/docs` in front of a root path like `/hero.jpg`. Paths that already start with it, e.g.
+ * from the framework's own URL helper, are left as they are.
+ */
+export function withBasePath(path: string, base = '/'): string {
+  const prefix = base.replace(/\/+$/, '');
+
+  return prefix && !path.startsWith(`${prefix}/`) ? `${prefix}${path}` : path;
+}
+
 /** Whether a path or URL is an SVG, which Bunny serves as it is, without parameters. */
 export function isSvg(path: string): boolean {
   return path.split(/[?#]/, 1)[0].toLowerCase().endsWith('.svg');

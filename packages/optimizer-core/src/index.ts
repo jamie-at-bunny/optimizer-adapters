@@ -12,6 +12,7 @@ export { clampQuality, resolveQuality } from './quality.js';
 export {
   type BunnyZoneOptions,
   type BunnyZones,
+  isRelativePath,
   isRootRelative,
   isSvg,
   normalizeDomain,
@@ -19,6 +20,7 @@ export {
   resolveAssetUrl,
   resolveSourceUrl,
   SAME_ORIGIN_HOST,
+  withBasePath,
 } from './source.js';
 export {
   type Dimensions,

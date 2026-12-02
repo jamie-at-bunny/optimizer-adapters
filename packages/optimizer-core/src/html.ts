@@ -1,4 +1,4 @@
-import { type BunnyZoneOptions, isSvg, normalizeZones, resolveSourceUrl } from './source.js';
+import { type BunnyZoneOptions, isRelativePath, isSvg, normalizeZones, resolveSourceUrl } from './source.js';
 import { getResizeParams, normalizeWidths, parseSize } from './transform.js';
 import type { BunnyParams } from './types.js';
 import { buildBunnyUrl, getDefaultParams, mergeParams } from './url.js';
@@ -67,7 +67,7 @@ export function createHtmlImageOptimizer(
       return undefined;
     }
 
-    if (relativeUrl && isRelative(src)) {
+    if (relativeUrl && isRelativePath(src)) {
       return isSvg(src) ? undefined : getAttributes(image, (size) => relativeUrl(src, size));
     }
 
@@ -105,8 +105,4 @@ export function createHtmlImageOptimizer(
       ...(image.sizes === undefined && { sizes }),
     };
   }
-}
-
-function isRelative(src: string): boolean {
-  return src !== '' && !src.startsWith('/') && !src.startsWith('#') && !/^[a-z][a-z\d+.-]*:/i.test(src);
 }

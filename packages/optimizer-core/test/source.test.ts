@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'vitest';
 
 import {
+  isRelativePath,
   isRootRelative,
   isSvg,
   normalizeDomain,
   normalizeZones,
   resolveAssetUrl,
   resolveSourceUrl,
+  withBasePath,
 } from '../src/source.js';
 import { buildBunnyUrl } from '../src/url.js';
 
@@ -191,4 +193,29 @@ test.each([
   ['/a.jpg?file=logo.svg', false],
 ])('isSvg(%p) is %p', (src, expected) => {
   expect(isSvg(src)).toBe(expected);
+});
+
+test.each([
+  ['team.jpg', true],
+  ['./team.jpg', true],
+  ['../img/team.jpg', true],
+  ['', false],
+  ['#top', false],
+  ['/team.jpg', false],
+  ['//cdn.example.com/team.jpg', false],
+  ['https://cdn.example.com/team.jpg', false],
+  ['data:image/png;base64,AAAA', false],
+])('isRelativePath(%p) is %p', (src, expected) => {
+  expect(isRelativePath(src)).toBe(expected);
+});
+
+test.each([
+  ['/hero.jpg', undefined, '/hero.jpg'],
+  ['/hero.jpg', '/', '/hero.jpg'],
+  ['/hero.jpg', '/docs', '/docs/hero.jpg'],
+  ['/hero.jpg', '/docs/', '/docs/hero.jpg'],
+  ['/docs/hero.jpg', '/docs/', '/docs/hero.jpg'],
+  ['/docsite/hero.jpg', '/docs', '/docs/docsite/hero.jpg'],
+])('withBasePath(%p, %p) is %p', (path, base, expected) => {
+  expect(withBasePath(path, base)).toBe(expected);
 });
