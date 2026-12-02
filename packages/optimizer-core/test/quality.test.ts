@@ -23,6 +23,7 @@ describe('resolveQuality', () => {
     ['mid', 50],
     ['high', 80],
     ['max', 100],
+    ['High', 80],
     ['extreme', undefined],
     ['toString', undefined],
     ['0.4', 1],

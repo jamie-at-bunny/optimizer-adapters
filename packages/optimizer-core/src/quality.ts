@@ -19,7 +19,9 @@ export function resolveQuality(quality: number | string | null | undefined): num
   const value = typeof quality === 'number' ? quality : Number.parseInt(quality, 10);
 
   if (Number.isNaN(value)) {
-    return Object.hasOwn(QUALITY_PRESETS, quality) ? QUALITY_PRESETS[quality] : undefined;
+    const preset = String(quality).toLowerCase();
+
+    return Object.hasOwn(QUALITY_PRESETS, preset) ? QUALITY_PRESETS[preset] : undefined;
   }
 
   return clampQuality(value);
