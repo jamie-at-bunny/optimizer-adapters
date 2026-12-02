@@ -19,7 +19,8 @@ export function parsePosition(position = ''): Anchor | undefined {
   const tokens = position
     .toLowerCase()
     .trim()
-    .split(/[\s-]+/)
+    // Hyphens join keywords like `top-left`, but a leading one is a negative percentage.
+    .split(/\s+|(?<=[a-z])-+(?=[a-z])/)
     .filter(Boolean);
 
   if (tokens.length === 0 || tokens.length > 2) {

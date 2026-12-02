@@ -21,6 +21,8 @@ describe('parsePosition', () => {
     ['30% bottom', { x: 0.3, y: 1 }],
     ['12.5% 0%', { x: 0.125, y: 0 }],
     ['150% 0%', { x: 1, y: 0 }],
+    ['-10% 50%', { x: 0, y: 0.5 }],
+    ['left -20%', { x: 0, y: 0 }],
   ])('%p', (position, anchor) => {
     expect(parsePosition(position)).toEqual(anchor);
   });
