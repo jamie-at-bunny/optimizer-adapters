@@ -65,6 +65,10 @@ export default function eleventyBunnyOptimizer(
   });
 
   eleventyConfig.addFilter('bunnyUrl', (src, width, height) => {
+    if (typeof src !== 'string') {
+      return src;
+    }
+
     const local = isRootRelative(src);
     const path = local ? withPathPrefix(src, eleventyConfig.pathPrefix) : src;
 

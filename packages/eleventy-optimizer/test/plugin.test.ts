@@ -95,6 +95,12 @@ describe('HTML templates', () => {
     expect(pages['/'].split('\n')).toEqual([`${zone}/docs/og.jpg?width=1200`, `${zone}/docs/og.jpg?width=1200`]);
   });
 
+  test('the bunnyUrl filter passes a missing value through', async () => {
+    const pages = await build({ files: { 'index.njk': '[{{ cover | bunnyUrl(800) }}]' } });
+
+    expect(pages['/']).toBe('[]');
+  });
+
   test('query strings written with &amp; are read correctly', async () => {
     expect(await page('<img src="/a.jpg?blur=5&amp;sharpen=true" width="400">')).toContain(
       `src="${zone}/a.jpg?blur=5&sharpen=true&width=400"`,
