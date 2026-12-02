@@ -39,7 +39,14 @@ const service: ExternalImageService<BunnyServiceConfig> = {
     return validated instanceof Promise ? validated.then(withoutDefaultFormat) : withoutDefaultFormat(validated);
   },
   getSrcSet: base.getSrcSet,
-  getRemoteSize: base.getRemoteSize,
+
+  // Astro 7 makes a remote image's format, from `inferSize`, its output format. Bunny serves the best format each
+  // browser accepts when the URL doesn't name one, so it's dropped. SVGs keep theirs, so they're served as they are.
+  async getRemoteSize(url, imageConfig, logger) {
+    const size = await base.getRemoteSize(url, imageConfig, logger);
+
+    return size.format === 'svg' ? size : { ...size, format: undefined as unknown as typeof size.format };
+  },
 
   getHTMLAttributes(options: BunnyImageTransform, imageConfig, logger) {
     const { bunny, ...rest } = options;

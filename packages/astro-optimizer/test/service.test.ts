@@ -1,5 +1,7 @@
+import { readFile } from 'node:fs/promises';
+
 import type { ExternalImageService, ImageMetadata, ImageTransform } from 'astro';
-import { beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
 
 import service from '../src/service.js';
 import type { BunnyServiceConfig } from '../src/types.js';
@@ -263,5 +265,42 @@ describe('validateOptions', () => {
     expect(() => service.validateOptions?.({ src: 'https://demo.b-cdn.net/a.jpg' }, imageConfig(), logger)).toThrow(
       'Missing width and height attributes',
     );
+  });
+});
+
+describe('getRemoteSize', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // Pull Zones are allowed image domains, as the integration sets them.
+  const config = imageConfig({ domains: ['demo.b-cdn.net'] });
+
+  function serve(body: BodyInit, type: string) {
+    vi.stubGlobal('fetch', async (request: Request) => {
+      const response = new Response(body, { headers: { 'content-type': type } });
+
+      // Astro checks the URL the response came from against the allowed domains.
+      return Object.defineProperty(response, 'url', { value: request.url });
+    });
+  }
+
+  test("leaves out the image's format, so Astro doesn't make it the output format", async () => {
+    const jpeg = await readFile(new URL('./fixtures/same-origin/src/assets/landscape.jpg', import.meta.url));
+
+    serve(new Uint8Array(jpeg), 'image/jpeg');
+
+    const size = await service.getRemoteSize?.('https://demo.b-cdn.net/a.jpg', config, logger);
+
+    expect(size).toMatchObject({ width: 1600, height: 1067 });
+    expect(size?.format).toBeUndefined();
+  });
+
+  test('keeps the format of an SVG, which is served as it is', async () => {
+    serve('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"></svg>', 'image/svg+xml');
+
+    const size = await service.getRemoteSize?.('https://demo.b-cdn.net/logo', config, logger);
+
+    expect(size).toMatchObject({ width: 40, height: 20, format: 'svg' });
   });
 });
