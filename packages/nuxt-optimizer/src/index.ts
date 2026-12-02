@@ -1,4 +1,4 @@
-import { type BunnyParams, type BunnyZoneOptions, normalizeZones } from '@bunny.net/optimizer-core';
+import { type BunnyParams, type BunnyZoneOptions, getZoneHosts, normalizeZones } from '@bunny.net/optimizer-core';
 import {
   API_CLIENT,
   type ApiClientModule,
@@ -61,7 +61,7 @@ const bunnyOptimizer: NuxtModule<BunnyOptimizerOptions> = defineNuxtModule<Bunny
 
     const classes = await inspectPullZones({
       apiKey: process.env.BUNNYNET_API_KEY,
-      hosts: [...new Set([config.domain, ...config.remoteZones].filter((host) => host !== undefined))],
+      hosts: getZoneHosts(config),
       params,
       logger,
       loadClient: () => import(API_CLIENT) as Promise<ApiClientModule>,

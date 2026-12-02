@@ -1,4 +1,4 @@
-import { normalizeZones } from '@bunny.net/optimizer-core';
+import { getZoneHosts, normalizeZones } from '@bunny.net/optimizer-core';
 import {
   API_CLIENT,
   type ApiClientModule,
@@ -26,7 +26,7 @@ export default function bunnyOptimizer({ params = {}, ...zones }: BunnyOptimizer
         if (command !== 'preview') {
           zoneClasses = await inspectPullZones({
             apiKey: process.env.BUNNYNET_API_KEY,
-            hosts: getZoneHosts(serviceConfig, config.site),
+            hosts: getZoneHosts({ ...serviceConfig, domain: serviceConfig.domain ?? getSiteHost(config.site) }),
             params,
             logger,
             loadClient: () => import(API_CLIENT) as Promise<ApiClientModule>,
@@ -70,15 +70,10 @@ export default function bunnyOptimizer({ params = {}, ...zones }: BunnyOptimizer
 }
 
 /** The Pull Zones the project doesn't already allow. `updateConfig` appends them to `image.domains`. */
-function getAllowedDomains({ domain, remoteZones }: BunnyServiceConfig, allowed: string[] = []): string[] {
-  const zones = [domain, ...remoteZones].filter((host) => host !== undefined);
-
-  return [...new Set(zones)].filter((host) => !allowed.includes(host));
+function getAllowedDomains(zones: BunnyServiceConfig, allowed: string[] = []): string[] {
+  return getZoneHosts(zones).filter((host) => !allowed.includes(host));
 }
 
-function getZoneHosts({ domain, remoteZones }: BunnyServiceConfig, site: string | undefined): string[] {
-  const siteHost = site ? new URL(site).host : undefined;
-  const hosts = [domain ?? siteHost, ...remoteZones].filter((host) => host !== undefined);
-
-  return [...new Set(hosts)];
+function getSiteHost(site: string | undefined): string | undefined {
+  return site ? new URL(site).host : undefined;
 }

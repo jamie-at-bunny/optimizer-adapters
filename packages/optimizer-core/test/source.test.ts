@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import {
+  getZoneHosts,
   isRelativePath,
   isRootRelative,
   isSvg,
@@ -218,4 +219,12 @@ test.each([
   ['/docsite/hero.jpg', '/docs', '/docs/docsite/hero.jpg'],
 ])('withBasePath(%p, %p) is %p', (path, base, expected) => {
   expect(withBasePath(path, base)).toBe(expected);
+});
+
+test('getZoneHosts lists the domain first, without duplicates', () => {
+  expect(getZoneHosts({ domain: 'a.b-cdn.net', remoteZones: ['b.b-cdn.net', 'a.b-cdn.net'] })).toEqual([
+    'a.b-cdn.net',
+    'b.b-cdn.net',
+  ]);
+  expect(getZoneHosts({ domain: undefined, remoteZones: [] })).toEqual([]);
 });

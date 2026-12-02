@@ -19,6 +19,11 @@ export function normalizeZones({ domain, remoteZones = [] }: BunnyZoneOptions = 
   };
 }
 
+/** The zones' hostnames, `domain` first, without duplicates. */
+export function getZoneHosts({ domain, remoteZones }: BunnyZones): string[] {
+  return [...new Set([domain, ...remoteZones].filter((host) => host !== undefined))];
+}
+
 export function normalizeDomain(domain?: string, option = 'domain'): string | undefined {
   if (domain === undefined) {
     return undefined;

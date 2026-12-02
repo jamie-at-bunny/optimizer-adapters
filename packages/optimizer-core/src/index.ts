@@ -12,6 +12,7 @@ export { clampQuality, resolveQuality } from './quality.js';
 export {
   type BunnyZoneOptions,
   type BunnyZones,
+  getZoneHosts,
   isRelativePath,
   isRootRelative,
   isSvg,
