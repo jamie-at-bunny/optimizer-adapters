@@ -24,18 +24,18 @@ onMounted(() => {
   </header>
   <main>
     <figure data-case="fixed">
-      <NuxtImg src="/landscape.jpg" width="800" height="534" densities="x1 x2" alt="Landscape" />
+      <NuxtImg src="/landscape.jpg" width="800" height="419" densities="x1 x2" alt="Landscape" />
       <figcaption>
         <strong>Fixed size, 1x and 2x</strong>
-        <pre><code>&lt;NuxtImg src="/landscape.jpg" width="800" height="534" densities="x1 x2" /&gt;</code></pre>
+        <pre><code>&lt;NuxtImg src="/landscape.jpg" width="800" height="419" densities="x1 x2" /&gt;</code></pre>
       </figcaption>
     </figure>
 
     <figure data-case="responsive">
-      <NuxtImg src="/landscape.jpg" width="1600" height="1067" sizes="sm:100vw md:50vw lg:400px" alt="Landscape" />
+      <NuxtImg src="/landscape.jpg" width="1568" height="822" sizes="sm:100vw md:50vw lg:400px" alt="Landscape" />
       <figcaption>
         <strong>Responsive sizes</strong>
-        <pre><code>&lt;NuxtImg src="/landscape.jpg" width="1600" height="1067" sizes="sm:100vw md:50vw lg:400px" /&gt;</code></pre>
+        <pre><code>&lt;NuxtImg src="/landscape.jpg" width="1568" height="822" sizes="sm:100vw md:50vw lg:400px" /&gt;</code></pre>
       </figcaption>
     </figure>
 

@@ -1,9 +1,9 @@
 ---
 import { getImage, Image, Picture } from 'astro:assets';
 import { domain, otherZone } from '../../zones.mjs';
+import desk from '../assets/desk.png';
 import landscape from '../assets/landscape.jpg';
 import logo from '../assets/logo.svg';
-import portrait from '../assets/portrait.png';
 import Case from '../components/Case.astro';
 import Layout from '../layouts/Layout.astro';
 
@@ -43,8 +43,8 @@ const background = await getImage({ src: landscape, width: 1200, height: 300, po
     <Image src={landscape} width={800} quality="low" format="avif" alt="Landscape" />
   </Case>
 
-  <Case id="png" title="PNG source" code={`<Image src={portrait} width={450} alt="" />`}>
-    <Image src={portrait} width={450} alt="Portrait" />
+  <Case id="png" title="PNG source" code={`<Image src={desk} width={450} alt="" />`}>
+    <Image src={desk} width={450} alt="Desk" />
   </Case>
 
   <Case id="constrained" title="Responsive: constrained" code={`<Image ... width={800} layout="constrained" />`}>
@@ -55,8 +55,8 @@ const background = await getImage({ src: landscape, width: 1200, height: 300, po
     <Image src={landscape} layout="full-width" alt="Landscape" />
   </Case>
 
-  <Case id="fixed" title="Responsive: fixed, cropped portrait" code={`<Image src={portrait} width={300} height={200} layout="fixed" />`}>
-    <Image src={portrait} width={300} height={200} layout="fixed" alt="Portrait" />
+  <Case id="fixed" title="Responsive: fixed, cropped" code={`<Image src={desk} width={300} height={200} layout="fixed" />`}>
+    <Image src={desk} width={300} height={200} layout="fixed" alt="Desk" />
   </Case>
 
   <Case id="densities" title="Pixel densities" code={`<Image ... width={400} densities={[1.5, 2]} />`}>

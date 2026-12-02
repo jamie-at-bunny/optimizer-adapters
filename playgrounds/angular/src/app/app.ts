@@ -91,19 +91,19 @@ export class App {
     {
       id: 'fixed',
       title: 'Fixed size, 1x and 2x',
-      code: '<img ngSrc="/landscape.jpg" width="800" height="534" priority />',
+      code: '<img ngSrc="/landscape.jpg" width="800" height="419" priority />',
       src: '/landscape.jpg',
       width: 800,
-      height: 534,
+      height: 419,
       priority: true,
     },
     {
       id: 'responsive',
       title: 'Responsive sizes',
-      code: '<img ngSrc="/landscape.jpg" width="1600" height="1067" sizes="100vw" />',
+      code: '<img ngSrc="/landscape.jpg" width="1568" height="822" sizes="100vw" />',
       src: '/landscape.jpg',
-      width: 1600,
-      height: 1067,
+      width: 1568,
+      height: 822,
       sizes: '100vw',
     },
     {
@@ -142,10 +142,10 @@ export class App {
     {
       id: 'placeholder',
       title: 'Blurred placeholder',
-      code: '<img ngSrc="/landscape.jpg" width="800" height="534" placeholder />',
+      code: '<img ngSrc="/landscape.jpg" width="800" height="419" placeholder />',
       src: '/landscape.jpg',
       width: 800,
-      height: 534,
+      height: 419,
       placeholder: true,
     },
     {

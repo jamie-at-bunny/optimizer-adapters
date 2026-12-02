@@ -39,8 +39,8 @@ export default function Page() {
         <Image src={landscape} alt="Landscape" style={fill} />
       </Case>
 
-      <Case id="sized" title="Width and height" code="<Image src={landscape} width={800} height={534} alt='' />">
-        <Image src={landscape} width={800} height={534} alt="Landscape" style={fill} />
+      <Case id="sized" title="Width and height" code="<Image src={landscape} width={800} height={419} alt='' />">
+        <Image src={landscape} width={800} height={419} alt="Landscape" style={fill} />
       </Case>
 
       <Case id="responsive" title="Responsive sizes" code="<Image src={landscape} sizes='100vw' alt='' />">
