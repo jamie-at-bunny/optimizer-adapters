@@ -10,6 +10,7 @@ import {
   isSvg,
   mergeParams,
   normalizeZones,
+  parseSize,
   resolveSourceUrl,
 } from '@bunny.net/optimizer-core';
 import posthtml, { type Node } from 'posthtml';
@@ -29,7 +30,7 @@ interface TransformContext {
 interface EleventyConfig {
   pathPrefix?: string;
   addTransform(name: string, transform: (this: TransformContext, content: string) => unknown): void;
-  addFilter(name: string, filter: (src: string, width?: number, height?: number) => string): void;
+  addFilter(name: string, filter: (src: string, width?: unknown, height?: unknown) => string): void;
 }
 
 type ImageNode = Node & { attrs?: Record<string, string | boolean | undefined> };
@@ -86,7 +87,9 @@ export default function eleventyBunnyOptimizer(
       return buildBunnyUrl(source, {});
     }
 
-    return buildBunnyUrl(source, mergeParams(getDefaultParams(params, source), getResizeParams({ width, height })));
+    const size = getResizeParams({ width: parseSize(width), height: parseSize(height) });
+
+    return buildBunnyUrl(source, mergeParams(getDefaultParams(params, source), size));
   });
 }
 

@@ -162,6 +162,7 @@ describe('Markdown and Nunjucks', () => {
           '{{ "/og.jpg?blur=5" | bunnyUrl }}',
           '{{ "https://picsum.photos/600" | bunnyUrl(400) }}',
           '{{ "/logo.svg" | bunnyUrl(400) }}',
+          '{{ "/og.jpg" | bunnyUrl("1200", -630) }}',
         ].join('\n'),
       },
       options: { ...zones, params: { quality: 80 } },
@@ -172,6 +173,7 @@ describe('Markdown and Nunjucks', () => {
       `${zone}/og.jpg?blur=5&quality=80`,
       'https://picsum.photos/600',
       `${zone}/logo.svg`,
+      `${zone}/og.jpg?quality=80&width=1200`,
     ]);
   });
 });
