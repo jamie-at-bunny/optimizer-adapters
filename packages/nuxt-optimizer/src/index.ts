@@ -1,5 +1,4 @@
-import type { BunnyParams } from '@bunny.net/optimizer-core';
-import { normalizeZones } from '@bunny.net/optimizer-core';
+import { type BunnyParams, type BunnyZoneOptions, normalizeZones } from '@bunny.net/optimizer-core';
 import {
   API_CLIENT,
   type ApiClientModule,
@@ -13,11 +12,7 @@ import type { BunnyProviderConfig } from './runtime/url.js';
 
 export type { BunnyFormat, BunnyGravity, BunnyParams, BunnyParamValue } from '@bunny.net/optimizer-core';
 
-export interface BunnyOptimizerOptions {
-  /** Your Pull Zone's hostname, e.g. `my-zone.b-cdn.net`. Leave it out when the site is served through the zone. */
-  domain?: string;
-  /** Other Pull Zones whose remote images should be optimized. */
-  remoteZones?: string[];
+export interface BunnyOptimizerOptions extends BunnyZoneOptions {
   /** Default Bunny parameters for every image. An image's own modifiers win over them. */
   params?: BunnyParams;
 }

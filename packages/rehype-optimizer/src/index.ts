@@ -15,7 +15,10 @@ export default function rehypeBunnyOptimizer(options: RehypeBunnyOptimizerOption
       if (attributes) {
         img.properties.src = attributes.src;
         img.properties.srcSet = attributes.srcset;
-        img.properties.sizes = attributes.sizes ?? sizes;
+
+        if (attributes.sizes) {
+          img.properties.sizes = attributes.sizes;
+        }
       }
     });
   };
