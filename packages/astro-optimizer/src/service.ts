@@ -1,6 +1,7 @@
 import {
   type BunnyParams,
   buildBunnyUrl,
+  getDefaultParams,
   getEncodeParams,
   getResizeParams,
   isSupportedFit,
@@ -9,7 +10,6 @@ import {
   mergeParams,
   resolveAssetUrl,
   resolveSourceUrl,
-  SIZE_PARAMS,
   withoutParams,
 } from '@bunny.net/optimizer-core';
 import type { ExternalImageService, ImageTransform } from 'astro';
@@ -71,11 +71,7 @@ const service: ExternalImageService<BunnyServiceConfig> = {
 
     const original = isESMImportedImage(options.src) ? options.src : undefined;
     const imageParams = { ...getResizeParams(options, original), ...getEncodeParams(options.format, options.quality) };
-    const defaults = withoutParams(config.params, [
-      ...source.searchParams.keys(),
-      ...Object.keys(imageParams),
-      ...SIZE_PARAMS,
-    ]);
+    const defaults = withoutParams(getDefaultParams(config.params, source), Object.keys(imageParams));
 
     return buildBunnyUrl(source, mergeParams(imageParams, defaults, options.bunny));
   },
