@@ -23,6 +23,8 @@
     "rehype:build": "pnpm build && pnpm --filter rehype-playground build",
     "markdown-it:dev": "pnpm --filter vitepress-playground dev",
     "markdown-it:build": "pnpm build && pnpm --filter vitepress-playground build",
+    "docusaurus:dev": "pnpm --filter docusaurus-playground dev",
+    "docusaurus:build": "pnpm build && pnpm --filter docusaurus-playground build",
     "eleventy:dev": "pnpm --filter eleventy-playground dev",
     "eleventy:build": "pnpm build && pnpm --filter eleventy-playground build",
     "unpic:dev": "pnpm --filter unpic-playground dev",

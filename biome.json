@@ -12,6 +12,7 @@
       "!**/.data",
       "!**/.svelte-kit",
       "!**/.vitepress/cache",
+      "!**/.docusaurus",
       "!**/_site",
       "!**/build",
       "!**/out",

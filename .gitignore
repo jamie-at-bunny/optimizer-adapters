@@ -8,6 +8,7 @@ dist
 .data
 .svelte-kit
 **/.vitepress/cache
+.docusaurus
 _site
 .expo
 build

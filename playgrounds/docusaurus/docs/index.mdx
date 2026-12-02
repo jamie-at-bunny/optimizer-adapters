@@ -1,0 +1,86 @@
+---
+slug: /
+title: Images
+---
+
+Each image below is served through Bunny Optimizer. `docusaurus start` serves local images as they are.
+
+## Markdown images
+
+Docusaurus bundles relative paths and paths in `static/`. The plugin gives them a `srcset` up to the image's own width.
+
+<figure data-case="relative">
+
+![Desk](./desk.jpg)
+
+</figure>
+
+`![Desk](./desk.jpg)`
+
+<figure data-case="static">
+
+![Desk](/img/public.jpg)
+
+</figure>
+
+`![Desk](/img/public.jpg)` from `static/`
+
+<figure data-case="relative-params">
+
+![Desk in greyscale](./desk.jpg?saturation=-100)
+
+</figure>
+
+`![Desk in greyscale](./desk.jpg?saturation=-100)`: Bunny parameters in the query
+
+## JSX images
+
+A `width` gives a 1x and 2x `srcset`, and a `height` with it crops, exactly when Docusaurus bundles the image.
+
+<figure data-case="require-crop">
+  <img src={require('./desk.jpg').default} width="400" height="400" alt="Desk, cropped square" />
+</figure>
+
+`<img src={require('./desk.jpg').default} width="400" height="400" />`
+
+<figure data-case="literal-width">
+  <img src="/img/public.jpg" width="400" alt="Desk" />
+</figure>
+
+`<img src="/img/public.jpg" width="400" />`
+
+## Remote images
+
+<figure data-case="remote-zone">
+
+![Desk](https://BUNNY_DOMAIN/img/public.jpg)
+
+</figure>
+
+`![Desk](https://my-zone.b-cdn.net/img/public.jpg)` on the Pull Zone
+
+<figure data-case="remote-other-zone">
+
+![Desk](https://BUNNY_OTHER_ZONE/img/public.jpg)
+
+</figure>
+
+On another Pull Zone in `remoteZones`
+
+<figure data-case="remote-passthrough">
+
+![Mountains](https://picsum.photos/id/1015/600/400)
+
+</figure>
+
+Any other host is left as it is.
+
+## SVGs
+
+<figure data-case="svg">
+
+![Logo](./logo.svg)
+
+</figure>
+
+SVGs stay as they are.
