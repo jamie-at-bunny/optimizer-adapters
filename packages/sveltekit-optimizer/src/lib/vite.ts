@@ -64,7 +64,10 @@ export function bunnyOptimizer({ params = {}, ...zoneOptions }: BunnyOptimizerOp
   };
 }
 
-/** SvelteKit's `paths.base`. Kit 2 and 3 both expose their config on this plugin, whether it came from `svelte.config.js` or `sveltekit()`. */
+/**
+ * SvelteKit's `paths.base`. Kit 2 and 3 both expose their config on this plugin, whether it came from `svelte.config.js`
+ * or `sveltekit()`. `base` from `$app/paths` can't stand in for it: with `paths.relative` it's a relative path like `..`.
+ */
 function getKitBase(plugins: readonly Plugin[]): string {
   const kit = plugins.find((plugin) => plugin.name === 'vite-plugin-sveltekit-setup') as
     | { api?: { options?: { kit?: { paths?: { base?: string } } } } }
