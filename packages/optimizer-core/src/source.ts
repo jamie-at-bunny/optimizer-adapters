@@ -52,9 +52,10 @@ export function resolveSourceUrl(src: string, zones: BunnyZones): URL | undefine
     return undefined;
   }
 
-  const url = new URL(src);
+  const url = parseUrl(src);
 
-  if (!isPullZone(url.host, zones)) {
+  // A malformed URL in content shouldn't fail the build, so it's left as it is, like any other unknown host.
+  if (!url || !isPullZone(url.host, zones)) {
     return undefined;
   }
 
@@ -70,6 +71,14 @@ export function resolveAssetUrl(src: string, zones: Pick<BunnyZones, 'domain'>):
   const path = new URL(src, siteOrigin(zones)).pathname;
 
   return new URL(path, siteOrigin(zones));
+}
+
+function parseUrl(src: string): URL | undefined {
+  try {
+    return new URL(src);
+  } catch {
+    return undefined;
+  }
 }
 
 function isPullZone(host: string, { domain, remoteZones }: BunnyZones): boolean {

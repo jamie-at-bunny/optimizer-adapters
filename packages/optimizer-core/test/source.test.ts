@@ -135,6 +135,13 @@ describe('resolveSourceUrl', () => {
       expect(resolveSourceUrl(src, zones([DOMAIN]))).toBeUndefined();
     },
   );
+
+  test.each(['https://[bad/a.jpg', '//[bad/a.jpg', 'https://demo.b-cdn.net:99999/a.jpg'])(
+    'passes through the malformed URL %p instead of throwing',
+    (src) => {
+      expect(resolveSourceUrl(src, zones())).toBeUndefined();
+    },
+  );
 });
 
 describe('same-origin (no domain)', () => {
