@@ -96,30 +96,21 @@ export function getImageAttributes(options: BunnyImageOptions, config: BunnyImag
         original,
       ),
     );
+  const responsive = (widths: number[], sizes: string): BunnyImageAttributes => ({
+    src: atWidth(widths[widths.length - 1]),
+    srcset: widths.map((candidate) => `${atWidth(candidate)} ${candidate}w`).join(', '),
+    sizes,
+  });
+  const widths = () => normalizeWidths(options.widths ?? DEFAULT_WIDTHS);
 
   if (!width) {
-    if (height) {
-      return { src: url(getResizeParams({ height })), ...size };
-    }
-
-    const widths = normalizeWidths(options.widths ?? DEFAULT_WIDTHS);
-
-    return {
-      src: atWidth(widths[widths.length - 1]),
-      srcset: widths.map((candidate) => `${atWidth(candidate)} ${candidate}w`).join(', '),
-      sizes: options.sizes ?? DEFAULT_SIZES,
-    };
+    return height
+      ? { src: url(getResizeParams({ height })), ...size }
+      : responsive(widths(), options.sizes ?? DEFAULT_SIZES);
   }
 
   if (options.sizes) {
-    const widths = getResponsiveWidths(normalizeWidths(options.widths ?? DEFAULT_WIDTHS), original);
-
-    return {
-      src: atWidth(widths[widths.length - 1]),
-      srcset: widths.map((candidate) => `${atWidth(candidate)} ${candidate}w`).join(', '),
-      sizes: options.sizes,
-      ...size,
-    };
+    return { ...responsive(getResponsiveWidths(widths(), original), options.sizes), ...size };
   }
 
   const densities = DENSITIES.filter((density) => density === 1 || !original || width * density <= original.width);
