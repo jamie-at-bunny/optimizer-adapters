@@ -8,6 +8,7 @@ import {
   getResizeParams,
   mergeParams,
   normalizeZones,
+  parseSize,
   SAME_ORIGIN_HOST,
   SIZE_PARAMS,
   withoutParams,
@@ -77,8 +78,8 @@ export function bunnyOptimizerVite({
       this.addWatchFile(file);
 
       const original = getOriginalSize(await readFile(file));
-      const width = toSize(search.get('width'));
-      const height = toSize(search.get('height'));
+      const width = parseSize(search.get('width'));
+      const height = parseSize(search.get('height'));
 
       for (const name of [RELATIVE_IMPORT_QUERY, 'width', 'height']) {
         search.delete(name);
@@ -101,10 +102,4 @@ function getOriginalSize(buffer: Uint8Array): Dimensions | undefined {
   const { width, height, orientation } = imageSize(buffer);
 
   return width && height ? getOrientedSize(width, height, orientation) : undefined;
-}
-
-function toSize(value: string | null): number | undefined {
-  const size = Number(value);
-
-  return size > 0 ? size : undefined;
 }

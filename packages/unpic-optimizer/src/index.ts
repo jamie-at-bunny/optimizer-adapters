@@ -9,6 +9,7 @@ import {
   isSvg,
   mergeParams,
   normalizeZones,
+  parseSize,
   resolveSourceUrl,
   withoutParams,
 } from '@bunny.net/optimizer-core';
@@ -73,17 +74,11 @@ export function createBunnyTransformer({
 
     const { width, height, format, quality, fit, position, ...bunny } = operations;
     const imageParams: BunnyParams = {
-      ...getResizeParams({ width: toNumber(width), height: toNumber(height), fit, position }),
+      ...getResizeParams({ width: parseSize(width), height: parseSize(height), fit, position }),
       ...getEncodeParams(format, quality),
     };
     const defaults = withoutParams(getDefaultParams(params, source), Object.keys(imageParams));
 
     return buildBunnyUrl(source, mergeParams(defaults, imageParams, bunny as BunnyParams));
   };
-}
-
-function toNumber(value: number | string | undefined): number | undefined {
-  const size = Number(value);
-
-  return size > 0 ? size : undefined;
 }

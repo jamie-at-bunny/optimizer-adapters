@@ -25,6 +25,10 @@ describe('createBunnyTransformer', () => {
     expect(bunny('/a.jpg', { width: '400', height: '300' })).toBe(`${zone}/a.jpg?aspect_ratio=4:3&width=400`);
   });
 
+  test("sizes that aren't plain numbers are left out, as in the other integrations", () => {
+    expect(bunny('/a.jpg', { width: '0x190', height: '4e2' })).toBe(`${zone}/a.jpg`);
+  });
+
   test('format and quality are mapped and clamped, and unknown formats left to Bunny', () => {
     expect(bunny('/a.jpg', { width: 400, format: 'jpg', quality: '150' })).toBe(
       `${zone}/a.jpg?width=400&quality=100&format=jpeg`,
