@@ -230,8 +230,12 @@ describe('getEncodeParams', () => {
     expect(getEncodeParams('jpg', '150')).toEqual({ format: 'jpeg', quality: 100 });
   });
 
+  test('maps a quality preset', () => {
+    expect(getEncodeParams(undefined, 'high')).toEqual({ quality: 80 });
+  });
+
   test.each([
-    ['tiff', 'high'],
+    ['tiff', 'extreme'],
     [undefined, 0],
   ])('leaves out format %p and quality %p', (format, quality) => {
     expect(getEncodeParams(format, quality)).toEqual({});

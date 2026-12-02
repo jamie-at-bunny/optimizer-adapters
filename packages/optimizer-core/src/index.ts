@@ -8,7 +8,7 @@ export {
   type HtmlImageSize,
 } from './html.js';
 export { type Anchor, CENTER, parsePosition } from './position.js';
-export { clampQuality } from './quality.js';
+export { clampQuality, resolveQuality } from './quality.js';
 export {
   type BunnyZoneOptions,
   type BunnyZones,

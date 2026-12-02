@@ -1,5 +1,5 @@
 import { type Anchor, CENTER, parsePosition } from './position.js';
-import { clampQuality } from './quality.js';
+import { resolveQuality } from './quality.js';
 import type { BunnyFormat, BunnyGravity, BunnyParams } from './types.js';
 
 export interface Dimensions {
@@ -101,10 +101,10 @@ export function getResizeParams(options: ResizeOptions, original?: Dimensions): 
   return { ...getCropParams(original, crop, parsePosition(position) ?? CENTER), width };
 }
 
-/** `format` and `quality` parameters, leaving out formats Bunny can't output and qualities that aren't numbers. */
+/** `format` and `quality` parameters, leaving out formats Bunny can't output and qualities that aren't numbers or presets. */
 export function getEncodeParams(format: string | undefined, quality: number | string | undefined): BunnyParams {
   const bunnyFormat = format ? toBunnyFormat(format) : undefined;
-  const bunnyQuality = quality ? clampQuality(Number(quality)) : undefined;
+  const bunnyQuality = resolveQuality(quality);
 
   return {
     ...(bunnyQuality && { quality: bunnyQuality }),

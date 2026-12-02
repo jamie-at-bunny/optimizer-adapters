@@ -1,6 +1,7 @@
 import {
   type BunnyParams,
   buildBunnyUrl,
+  getEncodeParams,
   getResizeParams,
   isSupportedFit,
   isSupportedFormat,
@@ -15,7 +16,6 @@ import type { ExternalImageService, ImageTransform } from 'astro';
 import { baseService } from 'astro/assets';
 import { isESMImportedImage } from 'astro/assets/utils';
 
-import { getEncodeParams } from './transform.js';
 import type { BunnyServiceConfig } from './types.js';
 
 type BunnyImageTransform = ImageTransform & { bunny?: BunnyParams };
@@ -70,7 +70,7 @@ const service: ExternalImageService<BunnyServiceConfig> = {
     }
 
     const original = isESMImportedImage(options.src) ? options.src : undefined;
-    const imageParams = { ...getResizeParams(options, original), ...getEncodeParams(options) };
+    const imageParams = { ...getResizeParams(options, original), ...getEncodeParams(options.format, options.quality) };
     const defaults = withoutParams(config.params, [
       ...source.searchParams.keys(),
       ...Object.keys(imageParams),

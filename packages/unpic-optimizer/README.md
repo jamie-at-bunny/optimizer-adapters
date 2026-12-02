@@ -63,7 +63,7 @@ Pass Bunny options with `operations`. They apply to every `srcset` candidate:
 | ---------- | -------------------------------------------------------------------------------------------------- |
 | `position` | Anchors the crop. `top`, `left`, `bottom right` and other keywords, like CSS `object-position`.    |
 | `fit`      | `cover` (the default) crops. `contain`, `inside` and `scale-down` fit the image inside both sizes. |
-| `quality`  | 1 to 100. Without it, Bunny uses your Pull Zone's quality setting.                                 |
+| `quality`  | 1 to 100, or `low`, `mid`, `high` or `max`. Without it, Bunny uses your Pull Zone's setting.       |
 | Any other  | A [Bunny parameter](https://bunny.net/docs/optimizer/dynamic-images), like `blur` or `class`.      |
 
 Bunny parameters in the `src` query work too, e.g. `/team.jpg?blur=20`.
