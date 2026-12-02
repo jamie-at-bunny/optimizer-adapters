@@ -1,6 +1,6 @@
 # @bunny.net/unpic-optimizer
 
-Serve images through [Bunny Optimizer](https://bunny.net/optimizer/) from [Unpic](https://unpic.pics/img/), in SolidJS, Qwik, Lit, Preact, Svelte, Vue, React and any other framework Unpic supports. Images are resized and cropped at the edge.
+Serve images through [Bunny Optimizer](https://bunny.net/optimizer/) from [Unpic](https://unpic.pics/img/), in SolidJS, Qwik, Lit, Preact, Svelte, Vue, React (including [React Router](#react-router)) and any other framework Unpic supports. Images are resized and cropped at the edge.
 
 **[Live demo](https://sites-bunny-optimizer-unpic-bnje2u.b-cdn.net/)**
 
@@ -99,6 +99,28 @@ export const ImageProvider = component$(() => {
   return <Slot />;
 });
 ```
+
+### React Router
+
+React Router, formerly Remix, has no image component of its own, so use `@unpic/react`. It renders on the server and in the browser alike.
+
+```sh
+npm install @bunny.net/unpic-optimizer @unpic/react
+```
+
+```tsx
+// app/routes/home.tsx
+import { Image } from '@unpic/react/base';
+
+import { bunny } from '../bunny';
+import hero from '../hero.jpg';
+
+export default function Home() {
+  return <Image src={hero} width={800} height={500} transformer={bunny} alt="" />;
+}
+```
+
+Vite turns an imported image into a root path like `/assets/hero-a1b2c3.jpg`, so `dev: import.meta.env.DEV` serves it from Vite while developing and from your Pull Zone once deployed. Other React frameworks built on Vite, like TanStack Start, import images the same way.
 
 ### Without a component
 

@@ -15,7 +15,7 @@ Serve your framework's images through [Bunny Optimizer](https://bunny.net/optimi
 | [`@bunny.net/rehype-optimizer`](./packages/rehype-optimizer)           | Markdown, MDX and HTML     | [Live demo](https://sites-bunny-optimizer-rehype-c5a5v0.b-cdn.net/)      |
 | [`@bunny.net/markdown-it-optimizer`](./packages/markdown-it-optimizer) | markdown-it and VitePress  | [Live demo](https://sites-bunny-optimizer-markdown-it-6qqk2y.b-cdn.net/) |
 | [`@bunny.net/eleventy-optimizer`](./packages/eleventy-optimizer)       | Eleventy                   | [Live demo](https://sites-bunny-optimizer-eleventy-498wtu.b-cdn.net/)    |
-| [`@bunny.net/unpic-optimizer`](./packages/unpic-optimizer)             | Unpic: SolidJS, Qwik, Lit… | [Live demo](https://sites-bunny-optimizer-unpic-bnje2u.b-cdn.net/)       |
+| [`@bunny.net/unpic-optimizer`](./packages/unpic-optimizer)             | Unpic: React Router, Qwik… | [Live demo](https://sites-bunny-optimizer-unpic-bnje2u.b-cdn.net/)       |
 | [`@bunny.net/optimizer-core`](./packages/optimizer-core)               | Building your own          |                                                                          |
 
 Each package README starts with a quickstart. Want to help? See [CONTRIBUTING.md](./CONTRIBUTING.md).
