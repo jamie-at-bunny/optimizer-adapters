@@ -1,0 +1,56 @@
+{
+  "name": "@bunny.net/react-native-optimizer",
+  "version": "0.0.0",
+  "description": "Image sources that serve React Native and expo-image images through Bunny Optimizer, at the size each screen needs",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "react-native",
+    "expo",
+    "expo-image",
+    "image",
+    "bunny",
+    "bunny.net",
+    "optimizer",
+    "cdn"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamie-at-bunny/optimizer-adapters.git",
+    "directory": "packages/react-native-optimizer"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bunny.net/optimizer-core": "workspace:^"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.16",
+    "@types/node": "24.19.4",
+    "flow-remove-types": "2.343.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "whatwg-url-minimum": "0.2.0"
+  }
+}

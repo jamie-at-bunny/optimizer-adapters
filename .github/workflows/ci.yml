@@ -221,8 +221,24 @@ jobs:
       - run: pnpm build
       - run: pnpm --filter @bunny.net/unpic-optimizer test
 
+  react-native:
+    runs-on: ubuntu-latest
+    name: React Native
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter @bunny.net/react-native-optimizer test
+      - name: Export the React Native playground for the web
+        run: pnpm --filter react-native-playground build
+
   playgrounds:
-    needs: [check, astro, next, angular, nuxt, sveltekit, rehype, markdown-it, eleventy, unpic]
+    needs: [check, astro, next, angular, nuxt, sveltekit, rehype, markdown-it, eleventy, unpic, react-native]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ASTRO_PLAYGROUND_HOST != '' && vars.NEXT_PLAYGROUND_HOST != ''
     runs-on: ubuntu-latest
     concurrency:

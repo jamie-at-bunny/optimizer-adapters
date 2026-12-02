@@ -27,6 +27,10 @@
     "eleventy:build": "pnpm build && pnpm --filter eleventy-playground build",
     "unpic:dev": "pnpm --filter unpic-playground dev",
     "unpic:build": "pnpm build && pnpm --filter unpic-playground build",
+    "react-native:dev": "pnpm --filter react-native-playground dev",
+    "react-native:ios": "pnpm --filter react-native-playground ios",
+    "react-native:web": "pnpm --filter react-native-playground web",
+    "react-native:build": "pnpm build && pnpm --filter react-native-playground build",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish"
   },

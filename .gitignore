@@ -9,6 +9,7 @@ dist
 .svelte-kit
 **/.vitepress/cache
 _site
+.expo
 build
 out
 next-env.d.ts
