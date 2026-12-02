@@ -212,6 +212,14 @@ describe('toBunnyFormat', () => {
     expect(toBunnyFormat('jpg')).toBe('jpeg');
   });
 
+  test.each([
+    ['WEBP', 'webp'],
+    ['JPG', 'jpeg'],
+    ['Avif', 'avif'],
+  ])('%s in any case maps to %s', (format, expected) => {
+    expect(toBunnyFormat(format)).toBe(expected);
+  });
+
   test.each(['svg', 'tiff', 'toString'])('%s has no Bunny format', (format) => {
     expect(toBunnyFormat(format)).toBeUndefined();
   });

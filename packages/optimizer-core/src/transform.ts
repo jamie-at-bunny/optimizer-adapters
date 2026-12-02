@@ -56,12 +56,12 @@ export function isSupportedFit(fit: string): boolean {
 }
 
 export function isSupportedFormat(format: string): boolean {
-  return Object.hasOwn(BUNNY_FORMATS, format);
+  return Object.hasOwn(BUNNY_FORMATS, format.toLowerCase());
 }
 
-/** The Bunny `format` for a file extension or format name, or `undefined` when Bunny can't output it. */
+/** The Bunny `format` for a file extension or format name in any case, or `undefined` when Bunny can't output it. */
 export function toBunnyFormat(format: string): BunnyFormat | undefined {
-  return isSupportedFormat(format) ? BUNNY_FORMATS[format] : undefined;
+  return isSupportedFormat(format) ? BUNNY_FORMATS[format.toLowerCase()] : undefined;
 }
 
 /**
