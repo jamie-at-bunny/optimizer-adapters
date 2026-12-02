@@ -91,6 +91,18 @@ npm install -D @bunny.net/api-client-zod-core zod
 
 `bunny={{ class: '...' }}` is then typed with your Pull Zone's Image Classes, and the integration warns you if Optimizer or the Dynamic Image API is turned off.
 
+### Starlight
+
+Starlight uses `astro:assets`, so add the integration after `starlight()`:
+
+```js
+export default defineConfig({
+  integrations: [starlight({ title: 'Docs' }), bunnyOptimizer({ domain: 'my-zone.b-cdn.net' })],
+});
+```
+
+Images in your docs, `<Image>` and the splash page's `hero.image` are served through Bunny. In Markdown, use relative paths like `![](../../assets/team.jpg)` rather than `public/` paths, which Astro leaves as they are. Starlight renders `logo` as a plain `<img>`, so use an SVG, which Bunny serves as it is anyway.
+
 ## Options
 
 | Option        | Description                                                                       |

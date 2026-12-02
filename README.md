@@ -7,7 +7,7 @@ Serve your framework's images through [Bunny Optimizer](https://bunny.net/optimi
 
 | Package                                                                | For                        | Demo                                                                     |
 | ---------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------ |
-| [`@bunny.net/astro-optimizer`](./packages/astro-optimizer)             | Astro's `astro:assets`     | [Live demo](https://sites-bunny-optimizer-astro-cz7464.b-cdn.net/)       |
+| [`@bunny.net/astro-optimizer`](./packages/astro-optimizer)             | Astro and Starlight        | [Live demo](https://sites-bunny-optimizer-astro-cz7464.b-cdn.net/)       |
 | [`@bunny.net/next-optimizer`](./packages/next-optimizer)               | Next.js `next/image`       | [Live demo](https://sites-bunny-optimizer-next-22ybic.b-cdn.net/)        |
 | [`@bunny.net/angular-optimizer`](./packages/angular-optimizer)         | Angular `NgOptimizedImage` | [Live demo](https://sites-bunny-optimizer-angular-2hml44.b-cdn.net/)     |
 | [`@bunny.net/nuxt-optimizer`](./packages/nuxt-optimizer)               | Nuxt Image                 | [Live demo](https://sites-bunny-optimizer-nuxt-efodan.b-cdn.net/)        |
