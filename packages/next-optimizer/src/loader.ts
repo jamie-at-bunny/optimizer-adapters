@@ -3,12 +3,13 @@ import {
   type BunnyZoneOptions,
   buildBunnyUrl,
   clampQuality,
+  getDefaultParams,
+  isRootRelative,
+  isSvg,
   mergeParams,
   normalizeZones,
   resolveAssetUrl,
   resolveSourceUrl,
-  SIZE_PARAMS,
-  withoutParams,
 } from '@bunny.net/optimizer-core';
 
 export interface BunnyLoaderOptions extends BunnyZoneOptions {
@@ -46,14 +47,13 @@ export function createBunnyLoader({ params = {}, assetPrefix, ...zoneOptions }: 
       return src;
     }
 
-    if (source.pathname.toLowerCase().endsWith('.svg')) {
+    if (isSvg(source.pathname)) {
       return buildBunnyUrl(source, {});
     }
 
-    const defaults = withoutParams(params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
     const loaderParams = { width, quality: quality ? clampQuality(quality) : undefined };
 
-    return buildBunnyUrl(source, mergeParams(defaults, loaderParams));
+    return buildBunnyUrl(source, mergeParams(getDefaultParams(params, source), loaderParams));
   };
 }
 
@@ -71,10 +71,6 @@ function isStaticImport(src: string, assetHost: string | undefined): boolean {
   }
 
   return assetHost !== undefined && toHost(src) === assetHost;
-}
-
-function isRootRelative(src: string): boolean {
-  return src.startsWith('/') && !src.startsWith('//');
 }
 
 function toHost(url: string): string | undefined {

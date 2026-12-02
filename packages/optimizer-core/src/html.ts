@@ -1,7 +1,7 @@
-import { type BunnyZoneOptions, normalizeZones, resolveSourceUrl } from './source.js';
-import { getResizeParams, SIZE_PARAMS } from './transform.js';
+import { type BunnyZoneOptions, isSvg, normalizeZones, resolveSourceUrl } from './source.js';
+import { getResizeParams, normalizeWidths, parseSize } from './transform.js';
 import type { BunnyParams } from './types.js';
-import { buildBunnyUrl, mergeParams, withoutParams } from './url.js';
+import { buildBunnyUrl, getDefaultParams, mergeParams } from './url.js';
 
 export interface HtmlImageOptions extends BunnyZoneOptions {
   /** Default Bunny parameters for every image. Parameters in an image's `src` query win over them. */
@@ -58,11 +58,7 @@ export function createHtmlImageOptimizer(
 ): (image: HtmlImage) => HtmlImageAttributes | undefined {
   const { params = {}, widths = DEFAULT_HTML_WIDTHS, sizes = DEFAULT_SIZES, ...zoneOptions } = options;
   const zones = normalizeZones(zoneOptions);
-  const candidates = [...new Set(widths.map(Math.round))].filter((width) => width > 0).sort((a, b) => a - b);
-
-  if (candidates.length === 0) {
-    throw new Error('Bunny Optimizer: `widths` must include at least one positive width.');
-  }
+  const candidates = normalizeWidths(widths);
 
   return (image) => {
     const { src } = image;
@@ -85,14 +81,14 @@ export function createHtmlImageOptimizer(
       return { src: buildBunnyUrl(source, {}) };
     }
 
-    const defaults = withoutParams(params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
+    const defaults = getDefaultParams(params, source);
 
     return getAttributes(image, (size) => buildBunnyUrl(source, mergeParams(defaults, getResizeParams(size))));
   };
 
   function getAttributes(image: HtmlImage, url: (size: HtmlImageSize) => string): HtmlImageAttributes {
-    const width = toSize(image.width);
-    const height = toSize(image.height);
+    const width = parseSize(image.width);
+    const height = parseSize(image.height);
 
     if (width) {
       const urls = DENSITIES.map((density) => url({ width: width * density, height: height && height * density }));
@@ -113,14 +109,4 @@ export function createHtmlImageOptimizer(
 
 function isRelative(src: string): boolean {
   return src !== '' && !src.startsWith('/') && !src.startsWith('#') && !/^[a-z][a-z\d+.-]*:/i.test(src);
-}
-
-function isSvg(path: string): boolean {
-  return path.split(/[?#]/, 1)[0].toLowerCase().endsWith('.svg');
-}
-
-function toSize(value: unknown): number | undefined {
-  const size = typeof value === 'string' && /^\d+(\.\d+)?$/.test(value.trim()) ? Number(value) : value;
-
-  return typeof size === 'number' && size > 0 ? size : undefined;
 }

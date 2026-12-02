@@ -10,10 +10,13 @@ import {
   type BunnyParams,
   type BunnyZoneOptions,
   buildBunnyUrl,
+  getDefaultParams,
+  isRootRelative,
+  isSvg,
   mergeParams,
   normalizeZones,
   resolveSourceUrl,
-  SIZE_PARAMS,
+  SAME_ORIGIN_HOST,
   withoutParams,
 } from '@bunny.net/optimizer-core';
 
@@ -29,7 +32,7 @@ export interface BunnyLoaderOptions extends BunnyZoneOptions {
 
 /** Angular's built-in loaders use the same quality for `placeholder` images that don't set their own. */
 const PLACEHOLDER_QUALITY = 20;
-const SAME_ORIGIN = new URL('https://same-origin.invalid/');
+const SAME_ORIGIN = new URL(`https://${SAME_ORIGIN_HOST}/`);
 
 /** Serves every `NgOptimizedImage` through Bunny Optimizer. Add it to your application's providers. */
 export function provideBunnyLoader(options: BunnyLoaderOptions = {}): Provider[] {
@@ -53,7 +56,7 @@ export function createBunnyLoader({
   return function bunnyLoader({ src, width, isPlaceholder, loaderParams }: ImageLoaderConfig) {
     const path = isRelative(src) ? fromBase(src, base) : src;
 
-    if (isDevMode() && isLocal(path)) {
+    if (isDevMode() && isRootRelative(path)) {
       return src;
     }
 
@@ -63,13 +66,12 @@ export function createBunnyLoader({
       return src;
     }
 
-    if (source.pathname.toLowerCase().endsWith('.svg')) {
+    if (isSvg(source.pathname)) {
       return buildBunnyUrl(source, {});
     }
 
     // Angular owns the width: the `src` attribute and priority preloads ask for none, and must stay full size.
-    const defaults = withoutParams(params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
-    const imageParams = mergeParams(defaults, withoutParams(loaderParams ?? {}, ['width']));
+    const imageParams = mergeParams(getDefaultParams(params, source), withoutParams(loaderParams ?? {}, ['width']));
     const hasQuality = imageParams.quality !== undefined || source.searchParams.has('quality');
     const loaderSize = {
       // Density srcsets like `1.5x` give fractional widths, which Bunny ignores, serving the original.
@@ -95,8 +97,4 @@ function fromBase(src: string, base: URL): string {
 
 function isRelative(src: string): boolean {
   return !src.startsWith('/') && !/^[a-z][a-z\d+.-]*:/i.test(src);
-}
-
-function isLocal(src: string): boolean {
-  return src.startsWith('/') && !src.startsWith('//');
 }

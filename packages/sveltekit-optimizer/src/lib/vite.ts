@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-import { type BunnyParams, type BunnyZoneOptions, normalizeZones } from '@bunny.net/optimizer-core';
+import { type BunnyParams, type BunnyZoneOptions, getOrientedSize, normalizeZones } from '@bunny.net/optimizer-core';
 import { imageSize } from 'image-size';
 import type { Plugin } from 'vite';
 
@@ -14,8 +14,6 @@ export interface BunnyOptimizerOptions extends BunnyZoneOptions {
 const NAME = '@bunny.net/sveltekit-optimizer';
 const CONFIG_ID = 'virtual:bunny-optimizer/config';
 const RESOLVED_CONFIG_ID = `\0${CONFIG_ID}`;
-/** EXIF orientations that turn the image a quarter, so its width and height swap. */
-const QUARTER_TURNS = new Set([5, 6, 7, 8]);
 
 /** Serves `<Image>` and `bunnyImage()` through Bunny Optimizer. Add it to `vite.config` after `sveltekit()`. */
 export function bunnyOptimizer({ params = {}, ...zoneOptions }: BunnyOptimizerOptions = {}): Plugin {
@@ -57,7 +55,7 @@ export function bunnyOptimizer({ params = {}, ...zoneOptions }: BunnyOptimizerOp
         this.error(`Bunny Optimizer: couldn't read the size of ${file}.`);
       }
 
-      const size = orientation && QUARTER_TURNS.has(orientation) ? { width: height, height: width } : { width, height };
+      const size = getOrientedSize(width, height, orientation);
 
       return `import src from ${JSON.stringify(`${file}?url`)};\nexport default { src, ...${JSON.stringify(size)} };`;
     },

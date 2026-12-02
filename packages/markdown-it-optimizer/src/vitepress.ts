@@ -3,9 +3,12 @@ import { readFile } from 'node:fs/promises';
 import {
   type BunnyParams,
   buildBunnyUrl,
+  type Dimensions,
+  getOrientedSize,
   getResizeParams,
   mergeParams,
   normalizeZones,
+  SAME_ORIGIN_HOST,
   SIZE_PARAMS,
   withoutParams,
 } from '@bunny.net/optimizer-core';
@@ -22,10 +25,6 @@ export interface BunnyVitePlugin {
   configResolved(config: { command: string }): void;
   load(this: { addWatchFile(id: string): void }, id: string): Promise<string | undefined>;
 }
-
-/** EXIF orientations that turn the image a quarter, so its width and height swap. */
-const QUARTER_TURNS = new Set([5, 6, 7, 8]);
-const SAME_ORIGIN = 'https://same-origin.invalid/';
 
 /**
  * Serves VitePress images through Bunny Optimizer, including images with relative paths like `./team.jpg`, which
@@ -88,7 +87,7 @@ export function bunnyOptimizerVite({
       const own: BunnyParams = Object.fromEntries(search);
       const defaults = withoutParams(params, [...Object.keys(own), ...SIZE_PARAMS]);
       const bunnyQuery = buildBunnyUrl(
-        new URL(SAME_ORIGIN),
+        new URL(`https://${SAME_ORIGIN_HOST}/`),
         mergeParams(defaults, own, getResizeParams({ width, height }, original)),
       ).slice(1);
 
@@ -98,14 +97,10 @@ export function bunnyOptimizerVite({
   };
 }
 
-function getOriginalSize(buffer: Uint8Array): { width: number; height: number } | undefined {
+function getOriginalSize(buffer: Uint8Array): Dimensions | undefined {
   const { width, height, orientation } = imageSize(buffer);
 
-  if (!width || !height) {
-    return undefined;
-  }
-
-  return orientation && QUARTER_TURNS.has(orientation) ? { width: height, height: width } : { width, height };
+  return width && height ? getOrientedSize(width, height, orientation) : undefined;
 }
 
 function toSize(value: string | null): number | undefined {

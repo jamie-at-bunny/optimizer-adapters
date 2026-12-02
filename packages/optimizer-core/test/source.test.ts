@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest';
 
-import { normalizeDomain, normalizeZones, resolveAssetUrl, resolveSourceUrl } from '../src/source.js';
+import {
+  isRootRelative,
+  isSvg,
+  normalizeDomain,
+  normalizeZones,
+  resolveAssetUrl,
+  resolveSourceUrl,
+} from '../src/source.js';
 import { buildBunnyUrl } from '../src/url.js';
 
 const DOMAIN = 'demo.b-cdn.net';
@@ -165,4 +172,22 @@ describe('same-origin (no domain)', () => {
     expect(sameOrigin('https://demo.b-cdn.net/a.jpg')).toBeUndefined();
     expect(sameOrigin('https://demo.b-cdn.net/a.jpg', [DOMAIN])).toBe('https://demo.b-cdn.net/a.jpg?width=400');
   });
+});
+
+test.each([
+  ['/a.jpg', true],
+  ['//cdn.example.com/a.jpg', false],
+  ['a.jpg', false],
+  ['https://cdn.example.com/a.jpg', false],
+])('isRootRelative(%p) is %p', (src, expected) => {
+  expect(isRootRelative(src)).toBe(expected);
+});
+
+test.each([
+  ['/logo.svg', true],
+  ['https://cdn.example.com/LOGO.SVG?v=2#top', true],
+  ['/logo.svg.jpg', false],
+  ['/a.jpg?file=logo.svg', false],
+])('isSvg(%p) is %p', (src, expected) => {
+  expect(isSvg(src)).toBe(expected);
 });

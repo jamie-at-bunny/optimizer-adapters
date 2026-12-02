@@ -1,4 +1,5 @@
 import { SAME_ORIGIN_HOST } from './source.js';
+import { SIZE_PARAMS } from './transform.js';
 import type { BunnyParams } from './types.js';
 
 export function buildBunnyUrl(source: URL, params: BunnyParams): string {
@@ -34,6 +35,14 @@ export function withoutParams(params: BunnyParams, names: Iterable<string>): Bun
   const excluded = new Set(names);
 
   return Object.fromEntries(Object.entries(params).filter(([name]) => !excluded.has(name)));
+}
+
+/**
+ * Global default parameters for one image, without size parameters, which each image sets, or parameters already in
+ * its `src` query, which win over the defaults.
+ */
+export function getDefaultParams(params: BunnyParams, source: URL): BunnyParams {
+  return withoutParams(params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
 }
 
 function getParamName(pair: string): string {

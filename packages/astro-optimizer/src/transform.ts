@@ -1,4 +1,4 @@
-import { type BunnyParams, clampQuality, toBunnyFormat } from '@bunny.net/optimizer-core';
+import { type BunnyParams, clampQuality, getEncodeParams as getBunnyEncodeParams } from '@bunny.net/optimizer-core';
 import type { ImageTransform } from 'astro';
 
 export type EncodeTransform = Pick<ImageTransform, 'quality' | 'format'>;
@@ -11,13 +11,7 @@ const SHARP_QUALITY_PRESETS: Record<string, number> = {
 };
 
 export function getEncodeParams({ quality, format }: EncodeTransform): BunnyParams {
-  const bunnyQuality = resolveQuality(quality);
-  const bunnyFormat = format ? toBunnyFormat(format) : undefined;
-
-  return {
-    ...(bunnyQuality !== undefined && { quality: bunnyQuality }),
-    ...(bunnyFormat && { format: bunnyFormat }),
-  };
+  return getBunnyEncodeParams(format, resolveQuality(quality));
 }
 
 export function resolveQuality(quality: ImageTransform['quality']): number | undefined {

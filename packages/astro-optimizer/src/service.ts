@@ -4,6 +4,7 @@ import {
   getResizeParams,
   isSupportedFit,
   isSupportedFormat,
+  isSvg as isSvgPath,
   mergeParams,
   resolveAssetUrl,
   resolveSourceUrl,
@@ -105,7 +106,7 @@ function isSvg(src: ImageTransform['src']): boolean {
     return src.format === 'svg';
   }
 
-  return new URL(src, 'https://site.invalid').pathname.toLowerCase().endsWith('.svg');
+  return isSvgPath(src);
 }
 
 function warnOnce(logger: Logger | undefined, message: string): void {

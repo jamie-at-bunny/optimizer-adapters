@@ -2,12 +2,13 @@ import {
   type BunnyParams,
   type BunnyZones,
   buildBunnyUrl,
-  clampQuality,
+  getDefaultParams,
+  getEncodeParams,
   getResizeParams,
+  isRootRelative,
+  isSvg,
   mergeParams,
   resolveSourceUrl,
-  SIZE_PARAMS,
-  toBunnyFormat,
   withoutParams,
 } from '@bunny.net/optimizer-core';
 
@@ -31,7 +32,7 @@ export interface NuxtModifiers {
 
 /** The Bunny URL for a Nuxt Image source and its modifiers. `baseURL` is the app's `app.baseURL`. */
 export function getBunnyUrl(src: string, modifiers: NuxtModifiers, config: BunnyProviderConfig, baseURL = '/'): string {
-  const local = isLocal(src);
+  const local = isRootRelative(src);
   const path = local ? withBase(src, baseURL) : src;
 
   if (local && config.dev) {
@@ -44,7 +45,7 @@ export function getBunnyUrl(src: string, modifiers: NuxtModifiers, config: Bunny
     return src;
   }
 
-  if (source.pathname.toLowerCase().endsWith('.svg')) {
+  if (isSvg(source.pathname)) {
     return buildBunnyUrl(source, {});
   }
 
@@ -53,27 +54,9 @@ export function getBunnyUrl(src: string, modifiers: NuxtModifiers, config: Bunny
     ...getResizeParams({ width, height, fit, position }),
     ...getEncodeParams(format, quality),
   };
-  const defaults = withoutParams(config.params, [
-    ...source.searchParams.keys(),
-    ...Object.keys(imageParams),
-    ...SIZE_PARAMS,
-  ]);
+  const defaults = withoutParams(getDefaultParams(config.params, source), Object.keys(imageParams));
 
   return buildBunnyUrl(source, mergeParams(defaults, imageParams, bunny as BunnyParams));
-}
-
-function getEncodeParams(format: string | undefined, quality: number | string | undefined): BunnyParams {
-  const bunnyFormat = format ? toBunnyFormat(format) : undefined;
-  const bunnyQuality = quality ? clampQuality(Number(quality)) : undefined;
-
-  return {
-    ...(bunnyQuality && { quality: bunnyQuality }),
-    ...(bunnyFormat && { format: bunnyFormat }),
-  };
-}
-
-function isLocal(src: string): boolean {
-  return src.startsWith('/') && !src.startsWith('//');
 }
 
 function withBase(path: string, baseURL: string): string {

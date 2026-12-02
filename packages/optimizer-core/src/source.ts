@@ -67,6 +67,16 @@ export function resolveSourceUrl(src: string, zones: BunnyZones): URL | undefine
   return url;
 }
 
+/** A path from the site root, like `/hero.jpg`, which Bunny can't reach on a dev server. */
+export function isRootRelative(src: string): boolean {
+  return src.startsWith('/') && !src.startsWith('//');
+}
+
+/** Whether a path or URL is an SVG, which Bunny serves as it is, without parameters. */
+export function isSvg(path: string): boolean {
+  return path.split(/[?#]/, 1)[0].toLowerCase().endsWith('.svg');
+}
+
 export function resolveAssetUrl(src: string, zones: Pick<BunnyZones, 'domain'>): URL {
   const path = new URL(src, siteOrigin(zones)).pathname;
 

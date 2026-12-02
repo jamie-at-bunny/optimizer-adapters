@@ -1,4 +1,5 @@
 import { type Anchor, CENTER, parsePosition } from './position.js';
+import { clampQuality } from './quality.js';
 import type { BunnyFormat, BunnyGravity, BunnyParams } from './types.js';
 
 export interface Dimensions {
@@ -98,6 +99,43 @@ export function getResizeParams(options: ResizeOptions, original?: Dimensions): 
   }
 
   return { ...getCropParams(original, crop, parsePosition(position) ?? CENTER), width };
+}
+
+/** `format` and `quality` parameters, leaving out formats Bunny can't output and qualities that aren't numbers. */
+export function getEncodeParams(format: string | undefined, quality: number | string | undefined): BunnyParams {
+  const bunnyFormat = format ? toBunnyFormat(format) : undefined;
+  const bunnyQuality = quality ? clampQuality(Number(quality)) : undefined;
+
+  return {
+    ...(bunnyQuality && { quality: bunnyQuality }),
+    ...(bunnyFormat && { format: bunnyFormat }),
+  };
+}
+
+/** A positive size from a number or an attribute like `"400"`, or `undefined`. */
+export function parseSize(value: unknown): number | undefined {
+  const size = typeof value === 'string' && /^\d+(\.\d+)?$/.test(value.trim()) ? Number(value) : value;
+
+  return typeof size === 'number' && size > 0 ? size : undefined;
+}
+
+/** `srcset` widths rounded, without duplicates, and sorted. Throws when none is positive. */
+export function normalizeWidths(widths: readonly number[]): number[] {
+  const sorted = [...new Set(widths.map(Math.round))].filter((width) => width > 0).sort((a, b) => a - b);
+
+  if (sorted.length === 0) {
+    throw new Error('Bunny Optimizer: `widths` must include at least one positive width.');
+  }
+
+  return sorted;
+}
+
+/** EXIF orientations that turn the image a quarter, so its width and height swap. */
+const QUARTER_TURNS = new Set([5, 6, 7, 8]);
+
+/** An image's displayed size, from its stored size and EXIF orientation. */
+export function getOrientedSize(width: number, height: number, orientation?: number): Dimensions {
+  return orientation && QUARTER_TURNS.has(orientation) ? { width: height, height: width } : { width, height };
 }
 
 export function getCoverCrop(original: Dimensions, width: number, height: number): Dimensions | undefined {

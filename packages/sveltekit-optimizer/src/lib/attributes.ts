@@ -2,14 +2,16 @@ import {
   type BunnyParams,
   type BunnyZones,
   buildBunnyUrl,
-  clampQuality,
   type Dimensions,
+  getDefaultParams,
+  getEncodeParams,
   getResizeParams,
+  isRootRelative,
+  isSvg,
   mergeParams,
+  normalizeWidths,
+  parseSize,
   resolveSourceUrl,
-  SIZE_PARAMS,
-  toBunnyFormat,
-  withoutParams,
 } from '@bunny.net/optimizer-core';
 
 /** A local image imported with `?bunny`, with its original size. */
@@ -65,7 +67,7 @@ export function getImageAttributes(options: BunnyImageOptions, config: BunnyImag
   const { width, height } = getSize(options, original);
   const size = { ...(width && { width }), ...(height && { height }) };
 
-  if (config.dev && isLocal(src)) {
+  if (config.dev && isRootRelative(src)) {
     return { src, ...size };
   }
 
@@ -75,11 +77,11 @@ export function getImageAttributes(options: BunnyImageOptions, config: BunnyImag
     return { src, ...size };
   }
 
-  if (source.pathname.toLowerCase().endsWith('.svg')) {
+  if (isSvg(source.pathname)) {
     return { src: buildBunnyUrl(source, {}), ...size };
   }
 
-  const defaults = withoutParams(config.params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
+  const defaults = getDefaultParams(config.params, source);
   const encode = getEncodeParams(options.format, options.quality);
   const url = (resize: BunnyParams) => buildBunnyUrl(source, mergeParams(defaults, resize, encode, options.params));
   const atWidth = (candidate: number) =>
@@ -100,7 +102,7 @@ export function getImageAttributes(options: BunnyImageOptions, config: BunnyImag
       return { src: url(getResizeParams({ height })), ...size };
     }
 
-    const widths = toWidths(options.widths);
+    const widths = normalizeWidths(options.widths ?? DEFAULT_WIDTHS);
 
     return {
       src: atWidth(widths[widths.length - 1]),
@@ -110,7 +112,7 @@ export function getImageAttributes(options: BunnyImageOptions, config: BunnyImag
   }
 
   if (options.sizes) {
-    const widths = getResponsiveWidths(toWidths(options.widths), original);
+    const widths = getResponsiveWidths(normalizeWidths(options.widths ?? DEFAULT_WIDTHS), original);
 
     return {
       src: atWidth(widths[widths.length - 1]),
@@ -133,8 +135,8 @@ function getSize(
   { width, height }: BunnyImageOptions,
   original: Dimensions | undefined,
 ): { width?: number; height?: number } {
-  const w = toSize(width);
-  const h = toSize(height);
+  const w = parseSize(width);
+  const h = parseSize(height);
 
   if (!original) {
     return { width: w, height: h };
@@ -157,17 +159,6 @@ function getSize(
   return { width: original.width, height: original.height };
 }
 
-/** `widths` rounded, without duplicates, and sorted. */
-function toWidths(widths: number[] = DEFAULT_WIDTHS): number[] {
-  const sorted = [...new Set(widths.map(Math.round))].filter((width) => width > 0).sort((a, b) => a - b);
-
-  if (sorted.length === 0) {
-    throw new Error('Bunny Optimizer: `widths` must include at least one positive width.');
-  }
-
-  return sorted;
-}
-
 /** Widths no larger than the original, plus the original's own width. */
 function getResponsiveWidths(widths: number[], original: Dimensions | undefined): number[] {
   if (!original) {
@@ -177,26 +168,6 @@ function getResponsiveWidths(widths: number[], original: Dimensions | undefined)
   const fitting = widths.filter((width) => width < original.width);
 
   return [...fitting, original.width];
-}
-
-function getEncodeParams(format: string | undefined, quality: number | string | undefined): BunnyParams {
-  const bunnyFormat = format ? toBunnyFormat(format) : undefined;
-  const bunnyQuality = quality ? clampQuality(Number(quality)) : undefined;
-
-  return {
-    ...(bunnyQuality && { quality: bunnyQuality }),
-    ...(bunnyFormat && { format: bunnyFormat }),
-  };
-}
-
-function toSize(value: number | string | undefined): number | undefined {
-  const size = typeof value === 'string' && /^\d+(\.\d+)?$/.test(value.trim()) ? Number(value) : value;
-
-  return typeof size === 'number' && size > 0 ? size : undefined;
-}
-
-function isLocal(src: string): boolean {
-  return src.startsWith('/') && !src.startsWith('//');
 }
 
 /**

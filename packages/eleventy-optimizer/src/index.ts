@@ -1,14 +1,16 @@
 import {
   buildBunnyUrl,
   createHtmlImageOptimizer,
+  getDefaultParams,
   getResizeParams,
+  type HtmlImage,
   type HtmlImageAttributes,
   type HtmlImageOptions,
+  isRootRelative,
+  isSvg,
   mergeParams,
   normalizeZones,
   resolveSourceUrl,
-  SIZE_PARAMS,
-  withoutParams,
 } from '@bunny.net/optimizer-core';
 import posthtml, { type Node } from 'posthtml';
 
@@ -63,7 +65,7 @@ export default function eleventyBunnyOptimizer(
   });
 
   eleventyConfig.addFilter('bunnyUrl', (src, width, height) => {
-    const local = isLocal(src);
+    const local = isRootRelative(src);
     const path = local ? withPathPrefix(src, eleventyConfig.pathPrefix) : src;
 
     if (local && isDev()) {
@@ -76,13 +78,11 @@ export default function eleventyBunnyOptimizer(
       return src;
     }
 
-    if (source.pathname.toLowerCase().endsWith('.svg')) {
+    if (isSvg(source.pathname)) {
       return buildBunnyUrl(source, {});
     }
 
-    const defaults = withoutParams(params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
-
-    return buildBunnyUrl(source, mergeParams(defaults, getResizeParams({ width, height })));
+    return buildBunnyUrl(source, mergeParams(getDefaultParams(params, source), getResizeParams({ width, height })));
   });
 }
 
@@ -106,7 +106,7 @@ function rewrite(
   img: ImageNode,
   pageUrl: string,
   dev: boolean,
-  optimize: (image: Parameters<ReturnType<typeof createHtmlImageOptimizer>>[0]) => HtmlImageAttributes | undefined,
+  optimize: (image: HtmlImage) => HtmlImageAttributes | undefined,
 ): void {
   const attrs = img.attrs ?? {};
 
@@ -117,7 +117,7 @@ function rewrite(
 
   const src = typeof attrs.src === 'string' ? fromPage(attrs.src.replaceAll('&amp;', '&'), pageUrl) : undefined;
 
-  if (dev && src !== undefined && isLocal(src)) {
+  if (dev && src !== undefined && isRootRelative(src)) {
     return;
   }
 
@@ -173,8 +173,4 @@ function isDev(): boolean {
   const mode = process.env.ELEVENTY_RUN_MODE;
 
   return mode === 'serve' || mode === 'watch';
-}
-
-function isLocal(src: string): boolean {
-  return src.startsWith('/') && !src.startsWith('//');
 }

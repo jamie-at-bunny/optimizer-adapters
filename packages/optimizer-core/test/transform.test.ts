@@ -4,9 +4,13 @@ import { CENTER } from '../src/position.js';
 import {
   getCoverCrop,
   getCropParams,
+  getEncodeParams,
+  getOrientedSize,
   getResizeParams,
   isSupportedFit,
   isSupportedFormat,
+  normalizeWidths,
+  parseSize,
   toBunnyFormat,
 } from '../src/transform.js';
 
@@ -210,5 +214,52 @@ describe('toBunnyFormat', () => {
 
   test.each(['svg', 'tiff', 'toString'])('%s has no Bunny format', (format) => {
     expect(toBunnyFormat(format)).toBeUndefined();
+  });
+});
+
+describe('getEncodeParams', () => {
+  test('maps the format and clamps the quality', () => {
+    expect(getEncodeParams('jpg', '150')).toEqual({ format: 'jpeg', quality: 100 });
+  });
+
+  test.each([
+    ['tiff', 'high'],
+    [undefined, 0],
+  ])('leaves out format %p and quality %p', (format, quality) => {
+    expect(getEncodeParams(format, quality)).toEqual({});
+  });
+});
+
+describe('parseSize', () => {
+  test.each([
+    [400, 400],
+    ['400', 400],
+    [' 12.5 ', 12.5],
+    ['400px', undefined],
+    [0, undefined],
+    [-1, undefined],
+    [true, undefined],
+  ])('%p -> %p', (value, expected) => {
+    expect(parseSize(value)).toBe(expected);
+  });
+});
+
+describe('normalizeWidths', () => {
+  test('rounds, dedupes and sorts', () => {
+    expect(normalizeWidths([1280, 640.4, 640, 0])).toEqual([640, 1280]);
+  });
+
+  test('throws without a positive width', () => {
+    expect(() => normalizeWidths([0, -5])).toThrow('`widths`');
+  });
+});
+
+describe('getOrientedSize', () => {
+  test.each([undefined, 1, 3])('orientation %p keeps the size', (orientation) => {
+    expect(getOrientedSize(1600, 1000, orientation)).toEqual({ width: 1600, height: 1000 });
+  });
+
+  test.each([5, 6, 7, 8])('orientation %p turns a quarter, swapping the size', (orientation) => {
+    expect(getOrientedSize(1600, 1000, orientation)).toEqual({ width: 1000, height: 1600 });
   });
 });

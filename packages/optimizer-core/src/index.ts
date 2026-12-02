@@ -12,21 +12,28 @@ export { clampQuality } from './quality.js';
 export {
   type BunnyZoneOptions,
   type BunnyZones,
+  isRootRelative,
+  isSvg,
   normalizeDomain,
   normalizeZones,
   resolveAssetUrl,
   resolveSourceUrl,
+  SAME_ORIGIN_HOST,
 } from './source.js';
 export {
   type Dimensions,
   getCoverCrop,
   getCropParams,
+  getEncodeParams,
+  getOrientedSize,
   getResizeParams,
   isSupportedFit,
   isSupportedFormat,
+  normalizeWidths,
+  parseSize,
   type ResizeOptions,
   SIZE_PARAMS,
   toBunnyFormat,
 } from './transform.js';
 export type { BunnyFormat, BunnyGravity, BunnyParams, BunnyParamValue } from './types.js';
-export { buildBunnyUrl, mergeParams, withoutParams } from './url.js';
+export { buildBunnyUrl, getDefaultParams, mergeParams, withoutParams } from './url.js';

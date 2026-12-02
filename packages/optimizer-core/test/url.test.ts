@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { buildBunnyUrl, mergeParams, withoutParams } from '../src/url.js';
+import { buildBunnyUrl, getDefaultParams, mergeParams, withoutParams } from '../src/url.js';
 
 describe('buildBunnyUrl', () => {
   test('keeps crop and aspect_ratio readable', () => {
@@ -77,5 +77,13 @@ describe('mergeParams', () => {
 describe('withoutParams', () => {
   test('drops the named params', () => {
     expect(withoutParams({ quality: 70, sharpen: true, blur: 5 }, ['quality', 'blur'])).toEqual({ sharpen: true });
+  });
+});
+
+describe('getDefaultParams', () => {
+  test("drops size parameters and the ones in the image's query", () => {
+    const params = { width: 100, crop: '10,10' as const, blur: 10, sharpen: true };
+
+    expect(getDefaultParams(params, new URL('https://demo.b-cdn.net/a.jpg?blur=5'))).toEqual({ sharpen: true });
   });
 });
