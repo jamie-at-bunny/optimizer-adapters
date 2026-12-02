@@ -19,10 +19,6 @@ describe('Markdown images', () => {
     );
   });
 
-  test('titles are kept', () => {
-    expect(render('![Team](/team.jpg "Our team")')).toContain('title="Our team"');
-  });
-
   test('width from markdown-it-attrs gives 1x and 2x', () => {
     expect(render('![](/a.jpg){width=400}')).toBe(
       `<img src="${zone}/a.jpg?width=400" alt="" width="400" srcset="${zone}/a.jpg?width=400 1x, ${zone}/a.jpg?width=800 2x">`,

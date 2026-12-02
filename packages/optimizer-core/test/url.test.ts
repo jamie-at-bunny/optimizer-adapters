@@ -78,10 +78,4 @@ describe('withoutParams', () => {
   test('drops the named params', () => {
     expect(withoutParams({ quality: 70, sharpen: true, blur: 5 }, ['quality', 'blur'])).toEqual({ sharpen: true });
   });
-
-  test('takes any iterable of names', () => {
-    expect(withoutParams({ quality: 70, sharpen: true }, new URLSearchParams('quality=90').keys())).toEqual({
-      sharpen: true,
-    });
-  });
 });

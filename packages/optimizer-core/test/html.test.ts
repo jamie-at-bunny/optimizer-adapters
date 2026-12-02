@@ -15,7 +15,10 @@ describe('createHtmlImageOptimizer', () => {
   });
 
   test('an existing sizes is not replaced', () => {
-    expect(optimize({ src: '/a.jpg', sizes: '50vw' })).not.toHaveProperty('sizes');
+    expect(optimize({ src: '/a.jpg', sizes: '50vw' })).toEqual({
+      src: `${zone}/a.jpg?width=1280`,
+      srcset: `${zone}/a.jpg?width=640 640w, ${zone}/a.jpg?width=1280 1280w`,
+    });
   });
 
   test('a numeric or string width gives 1x and 2x', () => {

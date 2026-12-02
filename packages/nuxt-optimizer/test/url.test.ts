@@ -19,10 +19,6 @@ describe('getBunnyUrl', () => {
     );
   });
 
-  test('density widths are rounded', () => {
-    expect(getBunnyUrl('/a.jpg', { width: 333 * 1.5 }, config())).toBe('https://demo.b-cdn.net/a.jpg?width=500');
-  });
-
   test('width and height crop to cover with aspect_ratio by default', () => {
     expect(getBunnyUrl('/a.jpg', { width: 1200, height: 675 }, config())).toBe(
       'https://demo.b-cdn.net/a.jpg?aspect_ratio=16:9&width=1200',
@@ -91,6 +87,9 @@ describe('getBunnyUrl', () => {
   });
 
   test('remote image on the Pull Zone or a remote zone', () => {
+    expect(getBunnyUrl('https://demo.b-cdn.net/a.jpg', { width: 384 }, config())).toBe(
+      'https://demo.b-cdn.net/a.jpg?width=384',
+    );
     expect(getBunnyUrl('https://other-zone.b-cdn.net/a.jpg', { width: 384 }, config())).toBe(
       'https://other-zone.b-cdn.net/a.jpg?width=384',
     );

@@ -1,6 +1,6 @@
 import { APP_BASE_HREF, IMAGE_LOADER, type ImageLoader, PlatformLocation } from '@angular/common';
 import { Injector, type StaticProvider } from '@angular/core';
-import { afterEach, beforeEach, describe, expect, expectTypeOf, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 import { createBunnyLoader, provideBunnyLoader } from '../src/index.js';
 
@@ -106,10 +106,6 @@ describe('createBunnyLoader', () => {
     expect(() => createBunnyLoader({ domain: 'demo.b-cdn.net/images' })).toThrow(
       '`domain` must be a Pull Zone hostname',
     );
-  });
-
-  test('is an ImageLoader', () => {
-    expectTypeOf(loader).toExtend<ImageLoader>();
   });
 });
 

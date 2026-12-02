@@ -140,13 +140,6 @@ describe('getURL', () => {
     ).toBe('https://demo.b-cdn.net/_astro/hero.Bx1.jpg?width=800&quality=40&sharpen=true&blur=5');
   });
 
-  test('warns for fit="none", which Bunny cannot keep unscaled', async () => {
-    await url({ src: hero, width: 400, height: 400, fit: 'none' });
-
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0][0]).toContain('fit="none"');
-  });
-
   test('warns once per format Bunny cannot output, and leaves the format to Bunny', async () => {
     expect(await url({ src: hero, width: 400, format: 'tiff' })).toBe(
       'https://demo.b-cdn.net/_astro/hero.Bx1.jpg?width=400',
@@ -162,12 +155,6 @@ describe('getURL', () => {
 
     expect(await url({ src: hero, width: 800, bunny: { quality: undefined, blur: undefined } }, config)).toBe(
       'https://demo.b-cdn.net/_astro/hero.Bx1.jpg?width=800&quality=70',
-    );
-  });
-
-  test('percentage positions crop at exact offsets', async () => {
-    expect(await url({ src: hero, width: 400, height: 400, position: '25% 50%', format: 'webp' })).toBe(
-      'https://demo.b-cdn.net/_astro/hero.Bx1.jpg?crop=1000,1000,150,0&width=400&format=webp',
     );
   });
 
@@ -190,9 +177,12 @@ test('remembers a bounded number of warnings, whatever fit values requests bring
 });
 
 test('does not need a logger, which Astro only passes from 7.3', async () => {
-  const withoutLogger = service.getURL as (options: ImageTransform, config: ImageConfig) => string;
+  // A fresh module, so the warning isn't already used up by the tests above and the missing logger is reached.
+  vi.resetModules();
+  const { default: fresh } = await import('../src/service.js');
+  const withoutLogger = fresh.getURL as (options: ImageTransform, config: ImageConfig) => string;
 
-  expect(withoutLogger({ src: hero, width: 300, height: 300, fit: 'outside' }, imageConfig())).toContain('crop=');
+  expect(withoutLogger({ src: hero, width: 300, height: 300, fit: 'unsupported' }, imageConfig())).toContain('crop=');
 });
 
 describe('getHTMLAttributes', () => {

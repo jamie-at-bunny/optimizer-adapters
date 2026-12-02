@@ -155,6 +155,7 @@ describe('playground build', () => {
     const markup = figure(html, 'full-width');
 
     expect(attr(markup, 'sizes')).toBe('100vw');
+    expect(srcset(markup).length).toBeGreaterThan(3);
     expect(srcset(markup).every((entry) => /\?width=\d+ \d+w$/.test(entry))).toBe(true);
   });
 
@@ -253,12 +254,14 @@ describe('base path, global params and global layout', () => {
     const cropped = html.match(/<img\b[^>]*alt="Cropped"[^>]*>/)?.[0] ?? '';
 
     expect(query(attr(cropped, 'src'))).toBe('crop=1067,1067&crop_gravity=west&width=400&sharpen=true');
+    expect(srcset(cropped).length).toBeGreaterThan(1);
     expect(srcset(cropped).every((entry) => entry.includes('crop=1067,1067&crop_gravity=west'))).toBe(true);
   });
 
   test('markdown images get the global layout and params', () => {
     expect(attr(markdown, 'src')).toContain('https://cdn.example.com/docs/_astro/landscape.');
     expect(srcset(markdown).length).toBeGreaterThan(3);
+    expect(srcset(markdown).every((entry) => entry.includes('&sharpen=true '))).toBe(true);
   });
 });
 
