@@ -30,7 +30,7 @@ export default defineConfig({
 Build and deploy. Your images now load from the Pull Zone:
 
 ```html
-<img src="https://my-zone.b-cdn.net/_astro/hero.CiUmLlUG.jpg?width=800&format=webp" ... />
+<img src="https://my-zone.b-cdn.net/_astro/hero.CiUmLlUG.jpg?width=800" ... />
 ```
 
 If the site itself is served through the Pull Zone, such as with bunny.net static hosting, leave out `domain`.
@@ -67,7 +67,9 @@ Set defaults for every image with `params`. An image's own options win over them
 bunnyOptimizer({ domain: 'my-zone.b-cdn.net', params: { quality: 75 } });
 ```
 
-Astro converts images to WebP by default. Set `params: { format: 'avif' }` to change that default for every image.
+Unlike Astro's own image services, images don't default to WebP. Without a `format`, Bunny serves each browser the best format it accepts, as set in your Pull Zone's Optimizer settings. Set `format` on an image, or `params: { format: 'webp' }` for every image, to force one.
+
+Bunny only outputs AVIF up to 4 megapixels, about 2667×1500. Larger images with `format: 'avif'` fall back to WebP or JPEG.
 
 ### Remote images
 

@@ -217,10 +217,18 @@ describe('getSrcSet', () => {
 });
 
 describe('validateOptions', () => {
-  test('defaults the output format to webp like the built-in services', async () => {
+  test("drops Astro's default format, so Bunny picks one per browser", async () => {
     const options = await service.validateOptions?.({ src: hero, width: 799.6 }, imageConfig(), logger);
 
-    expect(options).toMatchObject({ format: 'webp', width: 800 });
+    expect(options).toMatchObject({ width: 800 });
+    expect(options?.format).toBeUndefined();
+    expect(await url(options as ImageTransform)).toBe('https://demo.b-cdn.net/_astro/hero.Bx1.jpg?width=800');
+  });
+
+  test('keeps a format the image asks for', async () => {
+    const options = await service.validateOptions?.({ src: hero, width: 800, format: 'webp' }, imageConfig(), logger);
+
+    expect(options).toMatchObject({ format: 'webp' });
   });
 
   test('a global params.format replaces the default format', async () => {

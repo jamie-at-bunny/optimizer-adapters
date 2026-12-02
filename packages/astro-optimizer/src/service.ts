@@ -29,10 +29,14 @@ const MAX_WARNINGS = 50;
 
 const service: ExternalImageService<BunnyServiceConfig> = {
   validateOptions(options, imageConfig, logger) {
-    // Astro gives every image without a format its default, which would always win over a global `params.format`.
     const format = options.format ?? (isSvg(options.src) ? undefined : imageConfig.service.config.params.format);
+    const validated = base.validateOptions(format ? { ...options, format } : options, imageConfig, logger);
 
-    return base.validateOptions(format ? { ...options, format } : options, imageConfig, logger);
+    if (format) {
+      return validated;
+    }
+
+    return validated instanceof Promise ? validated.then(withoutDefaultFormat) : withoutDefaultFormat(validated);
   },
   getSrcSet: base.getSrcSet,
   getRemoteSize: base.getRemoteSize,
@@ -76,6 +80,20 @@ export default service;
 
 function resolveImageSource(src: ImageTransform['src'], config: BunnyServiceConfig): URL | undefined {
   return typeof src === 'string' ? resolveSourceUrl(src, config) : resolveAssetUrl(src.src, config);
+}
+
+/**
+ * Astro gives every image without a format its default, WebP. Bunny serves the best format each browser accepts
+ * when the URL doesn't name one, so the default is dropped.
+ */
+function withoutDefaultFormat(options: ImageTransform): ImageTransform {
+  if (options.format === 'svg') {
+    return options;
+  }
+
+  const { format: _default, ...rest } = options;
+
+  return rest;
 }
 
 function isSvg(src: ImageTransform['src']): boolean {

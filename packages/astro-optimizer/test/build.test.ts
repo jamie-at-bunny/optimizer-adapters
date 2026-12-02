@@ -102,7 +102,7 @@ describe('playground build', () => {
     const notBunny = sources.filter((src) => !src.startsWith('https://demo.b-cdn.net/'));
 
     expect(notBunny).toEqual([
-      'https://other-zone.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600&format=webp',
+      'https://other-zone.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600',
       'https://images.unsplash.com/photo-1506905925346-21bda4d32df4',
       'https://picsum.photos/id/1015/600/400',
     ]);
@@ -110,7 +110,7 @@ describe('playground build', () => {
 
   test('default image', () => {
     expect(attr(figure(html, 'default'), 'src')).toMatch(
-      /^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?width=1600&format=webp$/,
+      /^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?width=1600$/,
     );
     expect(attr(figure(html, 'default'), 'width')).toBe('1600');
     expect(attr(figure(html, 'default'), 'height')).toBe('1067');
@@ -119,24 +119,22 @@ describe('playground build', () => {
   test('width only keeps the aspect ratio in the HTML', () => {
     const markup = figure(html, 'width');
 
-    expect(query(attr(markup, 'src'))).toBe('width=800&format=webp');
+    expect(query(attr(markup, 'src'))).toBe('width=800');
     expect(attr(markup, 'height')).toBe('534');
   });
 
   test('cover crops', () => {
-    expect(query(attr(figure(html, 'crop-center'), 'src'))).toBe('crop=1067,1067&width=400&format=webp');
-    expect(query(attr(figure(html, 'crop-top'), 'src'))).toBe('crop=1600,533&crop_gravity=north&width=600&format=webp');
-    expect(query(attr(figure(html, 'crop-bottom-right'), 'src'))).toBe(
-      'crop=1067,1067&crop_gravity=east&width=400&format=webp',
-    );
+    expect(query(attr(figure(html, 'crop-center'), 'src'))).toBe('crop=1067,1067&width=400');
+    expect(query(attr(figure(html, 'crop-top'), 'src'))).toBe('crop=1600,533&crop_gravity=north&width=600');
+    expect(query(attr(figure(html, 'crop-bottom-right'), 'src'))).toBe('crop=1067,1067&crop_gravity=east&width=400');
   });
 
   test('percentage position crops at exact offsets', () => {
-    expect(query(attr(figure(html, 'crop-percent'), 'src'))).toBe('crop=1067,1067,400,0&width=400&format=webp');
+    expect(query(attr(figure(html, 'crop-percent'), 'src'))).toBe('crop=1067,1067,400,0&width=400');
   });
 
   test('contain fits inside the box', () => {
-    expect(query(attr(figure(html, 'contain'), 'src'))).toBe('width=400&height=400&format=webp');
+    expect(query(attr(figure(html, 'contain'), 'src'))).toBe('width=400&height=400');
   });
 
   test('quality preset and format', () => {
@@ -148,7 +146,7 @@ describe('playground build', () => {
     const entries = srcset(markup);
 
     expect(entries.length).toBeGreaterThan(3);
-    expect(query(entries.at(-1))).toBe('width=1600&format=webp 1600w');
+    expect(query(entries.at(-1))).toBe('width=1600 1600w');
     expect(entries.filter((entry) => entry.includes('crop='))).toEqual([]);
     expect(attr(markup, 'sizes')).toBe('(min-width: 800px) 800px, 100vw');
   });
@@ -157,20 +155,20 @@ describe('playground build', () => {
     const markup = figure(html, 'full-width');
 
     expect(attr(markup, 'sizes')).toBe('100vw');
-    expect(srcset(markup).every((entry) => /\?width=\d+&format=webp \d+w$/.test(entry))).toBe(true);
+    expect(srcset(markup).every((entry) => /\?width=\d+ \d+w$/.test(entry))).toBe(true);
   });
 
   test('fixed layout crops every density', () => {
     expect(srcset(figure(html, 'fixed')).map((entry) => entry.split('?')[1])).toEqual([
-      'crop=900,600&width=300&format=webp 300w',
-      'crop=900,600&width=600&format=webp 600w',
+      'crop=900,600&width=300 300w',
+      'crop=900,600&width=600 600w',
     ]);
   });
 
   test('densities', () => {
     expect(srcset(figure(html, 'densities')).map((entry) => entry.split('?')[1])).toEqual([
-      'width=600&format=webp 1.5x',
-      'width=800&format=webp 2x',
+      'width=600 1.5x',
+      'width=800 2x',
     ]);
   });
 
@@ -191,7 +189,7 @@ describe('playground build', () => {
   test('bunny prop becomes query params, not an HTML attribute', () => {
     const markup = figure(html, 'bunny-prop');
 
-    expect(query(attr(markup, 'src'))).toBe('width=600&format=webp&blur=20&sharpen=true');
+    expect(query(attr(markup, 'src'))).toBe('width=600&blur=20&sharpen=true');
     expect(attr(markup, 'bunny')).toBeUndefined();
     expect(markup.match(/<img\b[^>]*>/)?.[0]).not.toContain('bunny');
   });
@@ -201,14 +199,12 @@ describe('playground build', () => {
   });
 
   test('public and remote images', () => {
-    expect(attr(figure(html, 'public'), 'src')).toBe(
-      'https://demo.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600&format=webp',
-    );
+    expect(attr(figure(html, 'public'), 'src')).toBe('https://demo.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600');
     expect(attr(figure(html, 'remote-zone'), 'src')).toBe(
-      'https://demo.b-cdn.net/public.jpg?aspect_ratio=3:1&width=600&format=webp',
+      'https://demo.b-cdn.net/public.jpg?aspect_ratio=3:1&width=600',
     );
     expect(attr(figure(html, 'remote-other-zone'), 'src')).toBe(
-      'https://other-zone.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600&format=webp',
+      'https://other-zone.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600',
     );
     expect(attr(figure(html, 'remote-passthrough'), 'src')).toBe('https://picsum.photos/id/1015/600/400');
   });
@@ -226,9 +222,7 @@ describe('playground build', () => {
   });
 
   test('markdown images', () => {
-    expect(attr(markdown, 'src')).toMatch(
-      /^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?width=1600&format=webp$/,
-    );
+    expect(attr(markdown, 'src')).toMatch(/^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?width=1600$/);
   });
 });
 
@@ -244,7 +238,7 @@ describe('base path, global params and global layout', () => {
 
   test('keeps the base path and normalises the domain', () => {
     expect(attr(html, 'src')).toMatch(
-      /^https:\/\/cdn\.example\.com\/docs\/_astro\/landscape\.[\w-]+\.jpg\?width=800&format=webp&sharpen=true$/,
+      /^https:\/\/cdn\.example\.com\/docs\/_astro\/landscape\.[\w-]+\.jpg\?width=800&sharpen=true$/,
     );
   });
 
@@ -258,7 +252,7 @@ describe('base path, global params and global layout', () => {
   test('crop with position in a responsive layout', () => {
     const cropped = html.match(/<img\b[^>]*alt="Cropped"[^>]*>/)?.[0] ?? '';
 
-    expect(query(attr(cropped, 'src'))).toBe('crop=1067,1067&crop_gravity=west&width=400&format=webp&sharpen=true');
+    expect(query(attr(cropped, 'src'))).toBe('crop=1067,1067&crop_gravity=west&width=400&sharpen=true');
     expect(srcset(cropped).every((entry) => entry.includes('crop=1067,1067&crop_gravity=west'))).toBe(true);
   });
 
@@ -281,8 +275,8 @@ describe('same-origin, no domain', () => {
   }
 
   test('imported and public images get root-relative Bunny URLs', () => {
-    expect(src('Imported')).toMatch(/^\/_astro\/landscape\.[\w-]+\.jpg\?crop=1067,1067,133,0&width=400&format=webp$/);
-    expect(src('Public')).toBe('/public.jpg?aspect_ratio=3:2&width=600&format=webp');
+    expect(src('Imported')).toMatch(/^\/_astro\/landscape\.[\w-]+\.jpg\?crop=1067,1067,133,0&width=400$/);
+    expect(src('Public')).toBe('/public.jpg?aspect_ratio=3:2&width=600');
   });
 
   test('remote images are left alone', () => {
@@ -340,7 +334,7 @@ describe('on-demand rendering with the Node adapter', () => {
     const html = await render('/?width=320');
 
     expect(attr(html, 'src')).toMatch(
-      /^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?crop=1067,1067&crop_gravity=west&width=320&format=webp$/,
+      /^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?crop=1067,1067&crop_gravity=west&width=320$/,
     );
   });
 
@@ -361,9 +355,7 @@ describe.skipIf(astroMajor < 7)('with @bunny.net/astro-adapter', () => {
   test("replaces the adapter's own image service on prerendered pages", () => {
     const html = decodeAmpersands(readFileSync(join(bunnyAdapterFixture, 'dist/client/static/index.html'), 'utf8'));
 
-    expect(attr(html, 'src')).toMatch(
-      /^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?width=400&format=webp$/,
-    );
+    expect(attr(html, 'src')).toMatch(/^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?width=400$/);
   });
 
   test('is bundled into the Edge Script without sharp', () => {
@@ -391,7 +383,7 @@ describe.skipIf(astroMajor < 7)('with @bunny.net/astro-adapter', () => {
       }
 
       expect(attr(decodeAmpersands(html), 'src')).toMatch(
-        /^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?crop=1067,1067&crop_gravity=west&width=320&format=webp$/,
+        /^https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?crop=1067,1067&crop_gravity=west&width=320$/,
       );
     } finally {
       server.kill();
