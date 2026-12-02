@@ -76,9 +76,13 @@ export async function inspectPullZones({
   }
 
   try {
-    // `AbortSignal.timeout` cancels the request itself, and its timer never keeps the process alive.
-    const fetchWithTimeout: typeof fetch = (input, init) =>
-      fetch(input, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+    // `AbortSignal.timeout` cancels the request itself, and its timer never keeps the process alive. A signal the
+    // client passes still applies.
+    const fetchWithTimeout: typeof fetch = (input, init) => {
+      const timeout = AbortSignal.timeout(timeoutMs);
+
+      return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout });
+    };
     const core = client.createBunnyCore({ accessKey: apiKey, fetch: fetchWithTimeout });
     const report = checkZones(await listPullZones(core), hosts, params);
 

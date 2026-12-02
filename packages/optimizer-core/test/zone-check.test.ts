@@ -189,6 +189,39 @@ describe('inspectPullZones', () => {
     expect(log.warn).toHaveBeenCalledWith(expect.stringContaining('Could not check your Pull Zones'));
   });
 
+  test("the client's own signal still cancels the request alongside the timeout", async () => {
+    const fetchMock = vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const controller = new AbortController();
+    const log = logger();
+    const result = inspectPullZones({
+      apiKey: 'secret',
+      hosts: ['demo.b-cdn.net'],
+      params: {},
+      logger: log,
+      loadClient: async () => ({
+        createBunnyCore: ({ fetch: clientFetch = fetch }) => ({
+          pullZonePublicIndexAll: async () => {
+            await clientFetch('https://api.bunny.net/pullzone', { signal: controller.signal });
+
+            return { value: [] };
+          },
+        }),
+      }),
+    });
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    controller.abort(new Error('client gave up'));
+
+    expect(await result).toBeUndefined();
+    expect(log.warn).toHaveBeenCalledWith(expect.stringContaining('client gave up'));
+  });
+
   test('a missing API client is a hint, not a warning', async () => {
     const log = logger();
     const result = await inspectPullZones({
