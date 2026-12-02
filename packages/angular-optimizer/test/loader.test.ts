@@ -1,4 +1,5 @@
-import { IMAGE_LOADER, type ImageLoader } from '@angular/common';
+import { APP_BASE_HREF, IMAGE_LOADER, type ImageLoader, PlatformLocation } from '@angular/common';
+import { Injector, type StaticProvider } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, test } from 'vitest';
 
 import { createBunnyLoader, provideBunnyLoader } from '../src/index.js';
@@ -130,12 +131,46 @@ describe('in dev mode', () => {
 });
 
 describe('provideBunnyLoader', () => {
-  test('provides the loader as IMAGE_LOADER', () => {
-    const [provider] = provideBunnyLoader({ domain: 'demo.b-cdn.net' }) as [
-      { provide: unknown; useValue: ImageLoader },
-    ];
+  function provided(...providers: StaticProvider[]): ImageLoader {
+    const injector = Injector.create({
+      providers: [...(provideBunnyLoader({ domain: 'demo.b-cdn.net' }) as StaticProvider[]), ...providers],
+    });
 
-    expect(provider.provide).toBe(IMAGE_LOADER);
-    expect(provider.useValue({ src: '/a.jpg', width: 100 })).toBe('https://demo.b-cdn.net/a.jpg?width=100');
+    return injector.get(IMAGE_LOADER);
+  }
+
+  test('provides the loader as IMAGE_LOADER', () => {
+    expect(provided({ provide: APP_BASE_HREF, useValue: '/' })({ src: '/a.jpg', width: 100 })).toBe(
+      'https://demo.b-cdn.net/a.jpg?width=100',
+    );
+  });
+
+  test('relative images resolve against APP_BASE_HREF', () => {
+    const loader = provided({ provide: APP_BASE_HREF, useValue: '/docs/' });
+
+    expect(loader({ src: 'assets/a.jpg', width: 100 })).toBe('https://demo.b-cdn.net/docs/assets/a.jpg?width=100');
+    expect(loader({ src: '/a.jpg', width: 100 })).toBe('https://demo.b-cdn.net/a.jpg?width=100');
+  });
+
+  test("relative images resolve against the document's <base href> without APP_BASE_HREF", () => {
+    const loader = provided({ provide: PlatformLocation, useValue: { getBaseHrefFromDOM: () => '/blog/' } });
+
+    expect(loader({ src: 'assets/a.jpg', width: 100 })).toBe('https://demo.b-cdn.net/blog/assets/a.jpg?width=100');
+  });
+});
+
+describe('baseHref', () => {
+  test('resolves like the browser, including a base href without a trailing slash', () => {
+    expect(createBunnyLoader({ domain: 'demo.b-cdn.net', baseHref: '/docs' })({ src: 'a.jpg', width: 100 })).toBe(
+      'https://demo.b-cdn.net/a.jpg?width=100',
+    );
+  });
+
+  test('an absolute base href on a Pull Zone is optimized, any other host is left alone', () => {
+    const onZone = createBunnyLoader({ domain: 'demo.b-cdn.net', baseHref: 'https://demo.b-cdn.net/app/' });
+    const elsewhere = createBunnyLoader({ domain: 'demo.b-cdn.net', baseHref: 'https://example.com/app/' });
+
+    expect(onZone({ src: 'a.jpg', width: 100 })).toBe('https://demo.b-cdn.net/app/a.jpg?width=100');
+    expect(elsewhere({ src: 'a.jpg', width: 100 })).toBe('a.jpg');
   });
 });

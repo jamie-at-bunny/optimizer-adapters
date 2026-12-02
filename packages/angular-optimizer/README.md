@@ -57,11 +57,12 @@ Remote images are optimized when they're on `domain` or a Pull Zone listed in `r
 
 ## Options
 
-| Option        | Description                                                                       |
-| ------------- | --------------------------------------------------------------------------------- |
-| `domain`      | Your Pull Zone's hostname. Leave it out when the site is served through the zone. |
-| `remoteZones` | Other Pull Zones whose remote images should be optimized.                         |
-| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.               |
+| Option        | Description                                                                                            |
+| ------------- | ------------------------------------------------------------------------------------------------------ |
+| `domain`      | Your Pull Zone's hostname. Leave it out when the site is served through the zone.                      |
+| `remoteZones` | Other Pull Zones whose remote images should be optimized.                                              |
+| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.                                    |
+| `baseHref`    | What relative paths resolve against. Defaults to the app's base href, or `/` with `createBunnyLoader`. |
 
 `loaderParams` win over the `ngSrc` query, which wins over `params`. Angular's `width` always wins. Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params`.
 
@@ -69,7 +70,7 @@ To provide `IMAGE_LOADER` yourself, use `createBunnyLoader(options)`.
 
 ## Good to know
 
-- Relative paths like `assets/hero.jpg` resolve from the site root. If your app has a different `<base href>`, write it into `ngSrc`.
+- Relative paths like `assets/hero.jpg` resolve against the app's base href, as they would without a loader. `provideBunnyLoader` reads it from `APP_BASE_HREF` or the document's `<base href>`.
 - In dev mode, local images are served as they are, since Bunny can't reach your machine.
 - Bunny picks the output format from your Pull Zone settings. Force one with `params: { format: 'webp' }`.
 - A loader only knows the width, so crops happen in CSS. Add `aspect_ratio` to `loaderParams` to crop at the edge.
