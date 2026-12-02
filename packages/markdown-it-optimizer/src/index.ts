@@ -1,4 +1,10 @@
-import { createHtmlImageOptimizer, type HtmlImageOptions, type HtmlImageSize } from '@bunny.net/optimizer-core';
+import {
+  createHtmlImageOptimizer,
+  type HtmlImageOptions,
+  type HtmlImageSize,
+  IMAGE_IMPORT_QUERY,
+  toImageImport,
+} from '@bunny.net/optimizer-core';
 
 export interface MarkdownItBunnyOptimizerOptions extends HtmlImageOptions {
   /**
@@ -9,7 +15,7 @@ export interface MarkdownItBunnyOptimizerOptions extends HtmlImageOptions {
 }
 
 /** Marks the image imports the Vite plugin serves through Bunny. */
-export const RELATIVE_IMPORT_QUERY = 'bunny-optimizer';
+export const RELATIVE_IMPORT_QUERY = IMAGE_IMPORT_QUERY;
 
 /** The parts of a markdown-it `Token` the plugin uses, so it works with markdown-it 13 to 15. */
 interface ImageToken {
@@ -74,11 +80,8 @@ export default function markdownItBunnyOptimizer(md: MarkdownIt, options: Markdo
  * `team.jpg?blur=5` at 640 wide becomes `./team.jpg?bunny-optimizer&width=640&blur=5`. Vue only bundles `srcset`
  * URLs that start with `.`, so bare paths get the `./` VitePress gives their `src`.
  */
-function toRelativeImport(src: string, { width, height }: HtmlImageSize): string {
-  const [path, query] = src.split('#', 1)[0].split('?', 2);
-  const size = `width=${Math.round(width)}${height ? `&height=${Math.round(height)}` : ''}`;
-
-  return `${path.startsWith('.') ? '' : './'}${path}?${RELATIVE_IMPORT_QUERY}&${size}${query ? `&${query}` : ''}`;
+function toRelativeImport(src: string, size: HtmlImageSize): string {
+  return `${src.startsWith('.') ? '' : './'}${toImageImport(src, size)}`;
 }
 
 function attr(token: ImageToken, name: string): string | undefined {

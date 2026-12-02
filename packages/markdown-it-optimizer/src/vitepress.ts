@@ -1,21 +1,15 @@
 import { readFile } from 'node:fs/promises';
 
 import {
-  type BunnyParams,
-  buildBunnyUrl,
   type Dimensions,
+  getImageImportQuery,
   getOrientedSize,
-  getResizeParams,
-  mergeParams,
+  isImageImport,
   normalizeZones,
-  parseSize,
-  SAME_ORIGIN_HOST,
-  SIZE_PARAMS,
-  withoutParams,
 } from '@bunny.net/optimizer-core';
 import { imageSize } from 'image-size';
 
-import markdownItBunnyOptimizer, { type MarkdownItBunnyOptimizerOptions, RELATIVE_IMPORT_QUERY } from './index.js';
+import markdownItBunnyOptimizer, { type MarkdownItBunnyOptimizerOptions } from './index.js';
 
 export type VitePressBunnyOptimizerOptions = Omit<MarkdownItBunnyOptimizerOptions, 'relativeImports'>;
 
@@ -63,9 +57,8 @@ export function bunnyOptimizerVite({
 
     async load(id) {
       const [file, query = ''] = id.split('?', 2);
-      const search = new URLSearchParams(query);
 
-      if (!search.has(RELATIVE_IMPORT_QUERY)) {
+      if (!isImageImport(query)) {
         return undefined;
       }
 
@@ -77,20 +70,7 @@ export function bunnyOptimizerVite({
 
       this.addWatchFile(file);
 
-      const original = getOriginalSize(await readFile(file));
-      const width = parseSize(search.get('width'));
-      const height = parseSize(search.get('height'));
-
-      for (const name of [RELATIVE_IMPORT_QUERY, 'width', 'height']) {
-        search.delete(name);
-      }
-
-      const own: BunnyParams = Object.fromEntries(search);
-      const defaults = withoutParams(params, [...Object.keys(own), ...SIZE_PARAMS]);
-      const bunnyQuery = buildBunnyUrl(
-        new URL(`https://${SAME_ORIGIN_HOST}/`),
-        mergeParams(defaults, own, getResizeParams({ width, height }, original)),
-      ).slice(1);
+      const bunnyQuery = getImageImportQuery(query, params, getOriginalSize(await readFile(file)));
 
       // Small images can be inlined as data URLs, which stay as they are.
       return `import url from ${asset};\nexport default url.startsWith('/') ? ${JSON.stringify(origin)} + url + ${JSON.stringify(bunnyQuery)} : url;`;

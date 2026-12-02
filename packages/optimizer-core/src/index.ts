@@ -7,6 +7,7 @@ export {
   type HtmlImageOptions,
   type HtmlImageSize,
 } from './html.js';
+export { getImageImportQuery, IMAGE_IMPORT_QUERY, isImageImport, toImageImport } from './image-import.js';
 export { type Anchor, CENTER, parsePosition } from './position.js';
 export { clampQuality, resolveQuality } from './quality.js';
 export {
@@ -39,4 +40,4 @@ export {
   toBunnyFormat,
 } from './transform.js';
 export type { BunnyFormat, BunnyGravity, BunnyParams, BunnyParamValue } from './types.js';
-export { buildBunnyUrl, getDefaultParams, mergeParams, withoutParams } from './url.js';
+export { buildBunnyQuery, buildBunnyUrl, getDefaultParams, mergeParams, withoutParams } from './url.js';
