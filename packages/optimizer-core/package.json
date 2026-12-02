@@ -42,10 +42,10 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@bunny.net/api-client-zod-core": "~1.5.202611301050",
-    "@bunny.net/api-client-zod-runtime": "^1.2.0",
-    "typescript": "^5.9.0",
-    "vitest": "^5.1.2",
-    "zod": "^4.6.7"
+    "@bunny.net/api-client-zod-core": "1.5.202611301050",
+    "@bunny.net/api-client-zod-runtime": "1.2.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
   }
 }

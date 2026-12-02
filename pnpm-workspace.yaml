@@ -4,6 +4,12 @@ packages:
   # Builds against older framework versions than the playgrounds use.
   - packages/*/test/fixtures/*
 
+# Save exact versions, so `pnpm add` pins like the rest of the repo.
+savePrefix: ""
+
+# Install only on the Node version in .nvmrc's major, which CI uses too.
+engineStrict: true
+
 onlyBuiltDependencies:
   - esbuild
   - sharp

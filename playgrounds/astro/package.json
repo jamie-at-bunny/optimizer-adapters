@@ -10,10 +10,10 @@
   },
   "dependencies": {
     "@bunny.net/astro-optimizer": "workspace:*",
-    "astro": "^7.4.13"
+    "astro": "7.4.13"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
-    "typescript": "^5.9"
+    "@astrojs/check": "0.9.12",
+    "typescript": "5.9.3"
   }
 }

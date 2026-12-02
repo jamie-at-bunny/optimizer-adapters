@@ -2,7 +2,9 @@
 
 ## Setup
 
-You need Node 24 (see `.nvmrc`) and pnpm.
+You need the Node version in `.nvmrc` (`nvm use`), which CI uses too, and the pnpm version in `packageManager`. `pnpm install` refuses other Node majors.
+
+Dependencies are pinned to exact versions, and `pnpm add` saves them that way. Peer dependency ranges and the published packages' own `dependencies` stay as ranges, so they dedupe in your users' projects.
 
 ```sh
 pnpm install
