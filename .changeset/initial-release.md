@@ -10,6 +10,7 @@
 '@bunny.net/sveltekit-optimizer': minor
 '@bunny.net/unpic-optimizer': minor
 '@bunny.net/react-native-optimizer': minor
+'@bunny.net/docusaurus-optimizer': minor
 ---
 
 First experimental release.
@@ -24,4 +25,5 @@ First experimental release.
 - `@bunny.net/eleventy-optimizer` rewrites every `<img>` in Eleventy's HTML output, from Markdown, templates or HTML, after the HTML `<base>` plugin so `pathPrefix` is kept. It resolves paths relative to the page, skips images marked `bunny:ignore`, serves local images as they are under `--serve`, and adds a `bunnyUrl` filter.
 - `@bunny.net/unpic-optimizer` is an image transformer for Unpic, so SolidJS, Qwik, Lit, Preact and every other Unpic framework serve images from the same Pull Zones: resizing, cover crops with keyword positions, quality, Bunny parameters from `operations` or the `src` query, and global `params`.
 - `@bunny.net/react-native-optimizer` builds `source` arrays for expo-image and React Native's `<Image>`, with a Bunny URL at each width, so iOS, Android and the web load the size each screen needs: cover crops with keyword positions, quality, formats, low quality placeholders and global `params`. It works with React Native's built-in `URL`, so it needs no polyfill.
-- `@bunny.net/optimizer-core` holds what the integrations share: URL building, the mapping from width, height, fit and position to Bunny's resize and crop parameters, the `<img>` rewriting shared by the rehype, markdown-it and Eleventy plugins, and the Pull Zone check.
+- `@bunny.net/docusaurus-optimizer` is a Docusaurus plugin and rehype plugin for docs, blog and MDX pages on the same Pull Zones. Markdown images Docusaurus bundles from relative paths or `static/` get a `srcset` up to their own width, `<img>` tags with a `width` get 1x and 2x with exact crops, and it works with Rspack and webpack. `docusaurus start` serves local images as they are.
+- `@bunny.net/optimizer-core` holds what the integrations share: URL building, the mapping from width, height, fit and position to Bunny's resize and crop parameters, the `<img>` rewriting shared by the rehype, markdown-it, Eleventy and Docusaurus plugins, the image imports bundler plugins turn into Bunny URLs, and the Pull Zone check.
