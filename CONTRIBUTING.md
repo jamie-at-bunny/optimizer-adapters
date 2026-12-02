@@ -25,7 +25,9 @@ pnpm test
 | `packages/eleventy-optimizer`                                                                           | The Eleventy plugin                                    |
 | `packages/rehype-optimizer`                                                                             | The rehype plugin for Markdown, MDX and HTML           |
 | `packages/unpic-optimizer`                                                                              | The Unpic transformer, for SolidJS, Qwik, Lit and more |
+| `packages/react-native-optimizer`                                                                       | Image sources for React Native and expo-image          |
 | `playgrounds/astro`, `next`, `angular`, `nuxt`, `sveltekit`, `rehype`, `vitepress`, `eleventy`, `unpic` | One example per feature. The build tests use them too. |
+| `playgrounds/react-native`                                                                              | An Expo app, for the iOS simulator, Expo Go or the web |
 
 ## Commands
 
@@ -41,6 +43,7 @@ pnpm angular:dev
 pnpm nuxt:dev
 pnpm sveltekit:dev
 pnpm unpic:dev
+pnpm react-native:dev    # Expo: press i for the iOS simulator, w for the web
 pnpm astro:build         # build a playground with Bunny URLs
 pnpm next:build
 pnpm angular:build
@@ -49,6 +52,7 @@ pnpm sveltekit:build
 pnpm rehype:build
 pnpm markdown-it:build
 pnpm unpic:build
+pnpm react-native:build  # export the Expo app for the web
 ```
 
 The tests build real Astro, Next.js, Angular, Nuxt and SvelteKit projects, so they take a minute. CI also runs them against Astro 5.16.6, 6 and 7, Next.js 15 and 16, Angular 20, 21 and 22, and Nuxt 4.4 with Nuxt Image 2.0.
