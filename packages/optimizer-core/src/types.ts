@@ -28,7 +28,7 @@ export interface BunnyParams<Class extends string = string> {
   focus_crop?: string;
   /** `true`, or `width,height` centred on detected faces. */
   face_crop?: boolean | `${number},${number}`;
-  /** 0 to 100. */
+  /** 1 to 100. The integrations clamp `quality` to this range. */
   quality?: number;
   format?: BunnyFormat;
   sharpen?: boolean;
