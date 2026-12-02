@@ -33,7 +33,7 @@ describe('the markdown-it side', () => {
 
   test('widths, heights and Bunny parameters are carried in the import', () => {
     expect(render('![](img/photo.jpg?blur=5){width=400 height=300}')).toContain(
-      'srcset="img/photo.jpg?bunny-optimizer&width=400&height=300&blur=5 1x, img/photo.jpg?bunny-optimizer&width=800&height=600&blur=5 2x"',
+      'srcset="./img/photo.jpg?bunny-optimizer&width=400&height=300&blur=5 1x, ./img/photo.jpg?bunny-optimizer&width=800&height=600&blur=5 2x"',
     );
   });
 

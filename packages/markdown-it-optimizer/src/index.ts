@@ -70,12 +70,15 @@ export default function markdownItBunnyOptimizer(md: MarkdownIt, options: Markdo
   };
 }
 
-/** `./team.jpg?blur=5` at 640 wide becomes `./team.jpg?bunny-optimizer&width=640&blur=5`. */
+/**
+ * `team.jpg?blur=5` at 640 wide becomes `./team.jpg?bunny-optimizer&width=640&blur=5`. Vue only bundles `srcset`
+ * URLs that start with `.`, so bare paths get the `./` VitePress gives their `src`.
+ */
 function toRelativeImport(src: string, { width, height }: HtmlImageSize): string {
   const [path, query] = src.split('#', 1)[0].split('?', 2);
   const size = `width=${Math.round(width)}${height ? `&height=${Math.round(height)}` : ''}`;
 
-  return `${path}?${RELATIVE_IMPORT_QUERY}&${size}${query ? `&${query}` : ''}`;
+  return `${path.startsWith('.') ? '' : './'}${path}?${RELATIVE_IMPORT_QUERY}&${size}${query ? `&${query}` : ''}`;
 }
 
 function attr(token: ImageToken, name: string): string | undefined {

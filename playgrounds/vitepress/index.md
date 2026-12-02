@@ -64,6 +64,21 @@ Every image on this page is written in Markdown. [`@bunny.net/markdown-it-optimi
 </figcaption>
 </figure>
 
+<figure data-case="relative-bare">
+
+![Relative](photo.jpg){width=400}
+
+<figcaption>
+
+**A relative path without `./`**
+
+```md
+![Relative](photo.jpg){width=400}
+```
+
+</figcaption>
+</figure>
+
 <figure data-case="relative-crop">
 
 ![Relative](./photo.jpg){width=400 height=400}
