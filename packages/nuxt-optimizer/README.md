@@ -46,6 +46,8 @@ Write images the way you already do:
 
 `width`, `height`, `fit`, `format` and `quality` become Bunny parameters, and `sizes` and `densities` work as normal. With both `width` and `height`, the image is cropped to cover the box, like Nuxt's default image provider. `fit="contain"` or `fit="inside"` fits it inside the box instead. Bunny can't stretch or overflow an image, so `fit="fill"` and `fit="outside"` crop to cover too.
 
+Without `format`, Bunny picks the output format from your Pull Zone settings. Bunny only outputs AVIF up to 4 megapixels, about 2667×1500. Larger images with `format="avif"` fall back to WebP or JPEG.
+
 ### Bunny parameters
 
 Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) as a modifier. They're fully typed.

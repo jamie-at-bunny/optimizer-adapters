@@ -73,7 +73,7 @@ On SvelteKit 2, import from `$lib` instead of `#lib`.
 
 ### Sizes
 
-With a `width`, the `srcset` has 1x and 2x versions. Add `sizes` to make the image responsive. The `srcset` then covers `widths` instead:
+With a `width`, the `srcset` has 1x and 2x versions. Add `sizes` to make the image responsive. The `srcset` then covers `widths` instead, which default to `640, 750, 828, 1080, 1200, 1920, 2048, 3840`, the same as `next/image`, since a full-width image on a large screen needs the bigger sizes. Images without a `width` get the same `srcset`:
 
 ```svelte
 <Image src={hero} width={800} alt="" />
@@ -99,6 +99,8 @@ With both `width` and `height`, the image is cropped to cover the box. `position
 ```
 
 Without `format`, Bunny picks the output format from your Pull Zone settings.
+
+Bunny only outputs AVIF up to 4 megapixels, about 2667×1500. Larger images with `format="avif"` fall back to WebP or JPEG.
 
 ### Priority images
 
