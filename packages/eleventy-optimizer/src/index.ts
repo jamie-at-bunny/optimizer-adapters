@@ -41,6 +41,8 @@ export default function eleventyBunnyOptimizer(
   const zones = normalizeZones(options);
   const params = options.params ?? {};
 
+  // A transform rather than an `htmlTransformer` plugin: those run before the HTML <base> plugin's URL rewrites, so
+  // images would be resolved without `pathPrefix`. Transforms added here run after it.
   eleventyConfig.addTransform(TRANSFORM_NAME, async function (content) {
     const outputPath = this.page?.outputPath;
 
