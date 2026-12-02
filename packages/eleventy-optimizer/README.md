@@ -77,7 +77,7 @@ For URLs outside an `<img>`, like CSS backgrounds or Open Graph images, use the 
 <div style="background-image: url({{ '/hero.jpg' | bunnyUrl(1600) }})"></div>
 ```
 
-In Liquid, that's `{{ '/hero.jpg' | bunnyUrl: 1600 }}`.
+In Liquid, that's `{{ '/hero.jpg' | bunnyUrl: 1600 }}`. Root paths get your `pathPrefix`, so there's no need to run them through `url` first.
 
 ### Bunny parameters
 

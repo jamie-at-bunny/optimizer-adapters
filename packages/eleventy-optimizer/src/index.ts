@@ -63,11 +63,14 @@ export default function eleventyBunnyOptimizer(
   });
 
   eleventyConfig.addFilter('bunnyUrl', (src, width, height) => {
-    if (isDev() && isLocal(src)) {
-      return src;
+    const local = isLocal(src);
+    const path = local ? withPathPrefix(src, eleventyConfig.pathPrefix) : src;
+
+    if (local && isDev()) {
+      return path;
     }
 
-    const source = resolveSourceUrl(src, zones);
+    const source = resolveSourceUrl(path, zones);
 
     if (!source) {
       return src;
@@ -153,6 +156,16 @@ function joinPathPrefix(pathPrefix = '/', url: string | false | undefined): stri
   const path = typeof url === 'string' ? url : '/';
 
   return `${pathPrefix.replace(/\/+$/, '')}${path}`;
+}
+
+/**
+ * Adds `pathPrefix` to a root path from the `bunnyUrl` filter, which the HTML <base> plugin doesn't see once it's a
+ * Pull Zone URL. Paths that already went through Eleventy's `url` filter keep the prefix they have.
+ */
+function withPathPrefix(src: string, pathPrefix = '/'): string {
+  const prefix = pathPrefix.replace(/\/+$/, '');
+
+  return prefix && !src.startsWith(`${prefix}/`) ? `${prefix}${src}` : src;
 }
 
 /** `eleventy --serve` and `--watch` serve local images as they are, since Bunny can't reach your machine. */

@@ -86,6 +86,15 @@ describe('HTML templates', () => {
     expect(pages['/']).toContain(`src="${zone}/docs/hero.jpg?width=400"`);
   });
 
+  test('the bunnyUrl filter adds the pathPrefix once', async () => {
+    const pages = await build({
+      files: { 'index.njk': '{{ "/og.jpg" | bunnyUrl(1200) }}\n{{ "/og.jpg" | url | bunnyUrl(1200) }}' },
+      pathPrefix: '/docs/',
+    });
+
+    expect(pages['/'].split('\n')).toEqual([`${zone}/docs/og.jpg?width=1200`, `${zone}/docs/og.jpg?width=1200`]);
+  });
+
   test('query strings written with &amp; are read correctly', async () => {
     expect(await page('<img src="/a.jpg?blur=5&amp;sharpen=true" width="400">')).toContain(
       `src="${zone}/a.jpg?blur=5&sharpen=true&width=400"`,
