@@ -39,10 +39,10 @@ export function withoutParams(params: BunnyParams, names: Iterable<string>): Bun
 
 /**
  * Global default parameters for one image, without size parameters, which each image sets, or parameters already in
- * its `src` query, which win over the defaults.
+ * its `src` query or in `own`, the image's own parameters, which win over the defaults.
  */
-export function getDefaultParams(params: BunnyParams, source: URL): BunnyParams {
-  return withoutParams(params, [...source.searchParams.keys(), ...SIZE_PARAMS]);
+export function getDefaultParams(params: BunnyParams, source: URL, own: BunnyParams = {}): BunnyParams {
+  return withoutParams(params, [...source.searchParams.keys(), ...Object.keys(own), ...SIZE_PARAMS]);
 }
 
 function getParamName(pair: string): string {

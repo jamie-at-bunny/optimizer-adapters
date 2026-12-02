@@ -10,7 +10,6 @@ import {
   mergeParams,
   resolveSourceUrl,
   withBasePath,
-  withoutParams,
 } from '@bunny.net/optimizer-core';
 
 export interface BunnyProviderConfig extends BunnyZones {
@@ -63,7 +62,7 @@ export function resolveImageUrl(
     ...getResizeParams({ width, height, fit, position }),
     ...getEncodeParams(format, quality),
   };
-  const defaults = withoutParams(getDefaultParams(config.params, source), Object.keys(imageParams));
+  const defaults = getDefaultParams(config.params, source, imageParams);
 
   return buildBunnyUrl(source, mergeParams(defaults, imageParams, bunny as BunnyParams));
 }

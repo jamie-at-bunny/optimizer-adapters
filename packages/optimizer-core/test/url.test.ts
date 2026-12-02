@@ -86,4 +86,13 @@ describe('getDefaultParams', () => {
 
     expect(getDefaultParams(params, new URL('https://demo.b-cdn.net/a.jpg?blur=5'))).toEqual({ sharpen: true });
   });
+
+  test("drops the image's own parameters", () => {
+    const params = { quality: 60, format: 'webp' as const, sharpen: true };
+    const own = { quality: 80 };
+
+    expect(getDefaultParams(params, new URL('https://demo.b-cdn.net/a.jpg?format=png'), own)).toEqual({
+      sharpen: true,
+    });
+  });
 });

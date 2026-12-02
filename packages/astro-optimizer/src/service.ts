@@ -10,7 +10,6 @@ import {
   mergeParams,
   resolveAssetUrl,
   resolveSourceUrl,
-  withoutParams,
 } from '@bunny.net/optimizer-core';
 import type { ExternalImageService, ImageTransform } from 'astro';
 import { baseService } from 'astro/assets';
@@ -71,7 +70,7 @@ const service: ExternalImageService<BunnyServiceConfig> = {
 
     const original = isESMImportedImage(options.src) ? options.src : undefined;
     const imageParams = { ...getResizeParams(options, original), ...getEncodeParams(options.format, options.quality) };
-    const defaults = withoutParams(getDefaultParams(config.params, source), Object.keys(imageParams));
+    const defaults = getDefaultParams(config.params, source, imageParams);
 
     return buildBunnyUrl(source, mergeParams(imageParams, defaults, options.bunny));
   },

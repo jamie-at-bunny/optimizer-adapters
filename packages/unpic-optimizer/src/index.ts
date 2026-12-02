@@ -11,7 +11,6 @@ import {
   normalizeZones,
   parseSize,
   resolveSourceUrl,
-  withoutParams,
 } from '@bunny.net/optimizer-core';
 
 export type { BunnyFormat, BunnyGravity, BunnyParams, BunnyParamValue } from '@bunny.net/optimizer-core';
@@ -77,7 +76,7 @@ export function createBunnyTransformer({
       ...getResizeParams({ width: parseSize(width), height: parseSize(height), fit, position }),
       ...getEncodeParams(format, quality),
     };
-    const defaults = withoutParams(getDefaultParams(params, source), Object.keys(imageParams));
+    const defaults = getDefaultParams(params, source, imageParams);
 
     return buildBunnyUrl(source, mergeParams(defaults, imageParams, bunny as BunnyParams));
   };
