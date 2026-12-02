@@ -2,6 +2,8 @@
 
 Serve [Docusaurus](https://docusaurus.io/) images through [Bunny Optimizer](https://bunny.net/optimizer/). Images in your docs, blog and MDX pages get a `srcset` resized at the edge, including the ones Docusaurus bundles from relative paths like `./team.jpg`.
 
+**[Live demo](https://sites-bunny-optimizer-docusaurus-9xmdpf.b-cdn.net/)**
+
 > [!WARNING]
 > Experimental and a work in progress. Pin an exact version.
 

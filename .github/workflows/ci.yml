@@ -319,6 +319,12 @@ jobs:
         env:
           BUNNY_DOMAIN: ${{ vars.ELEVENTY_PLAYGROUND_HOST }}
           BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
+      - name: Build the Docusaurus playground
+        if: vars.DOCUSAURUS_PLAYGROUND_HOST != ''
+        run: pnpm --filter docusaurus-playground build
+        env:
+          BUNNY_DOMAIN: ${{ vars.DOCUSAURUS_PLAYGROUND_HOST }}
+          BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
       - name: Build the Unpic playground
         if: vars.UNPIC_PLAYGROUND_HOST != ''
         run: pnpm --filter unpic-playground build
@@ -404,6 +410,15 @@ jobs:
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: unpic-playground
           cli_version: "0.22.0"
+      - name: Deploy the Docusaurus playground
+        if: vars.DOCUSAURUS_PLAYGROUND_HOST != ''
+        uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
+        with:
+          site: bunny-optimizer-docusaurus
+          directory: playgrounds/docusaurus/build
+          api_key: ${{ secrets.BUNNYNET_API_KEY }}
+          environment: docusaurus-playground
+          cli_version: "0.22.0"
       - name: Prune old deploys
         env:
           ANGULAR_PLAYGROUND_HOST: ${{ vars.ANGULAR_PLAYGROUND_HOST }}
@@ -413,6 +428,7 @@ jobs:
           ELEVENTY_PLAYGROUND_HOST: ${{ vars.ELEVENTY_PLAYGROUND_HOST }}
           MARKDOWN_IT_PLAYGROUND_HOST: ${{ vars.MARKDOWN_IT_PLAYGROUND_HOST }}
           UNPIC_PLAYGROUND_HOST: ${{ vars.UNPIC_PLAYGROUND_HOST }}
+          DOCUSAURUS_PLAYGROUND_HOST: ${{ vars.DOCUSAURUS_PLAYGROUND_HOST }}
         run: |
           npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-astro --keep 5 --force
           npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-next --keep 5 --force
@@ -436,6 +452,9 @@ jobs:
           fi
           if [ -n "$UNPIC_PLAYGROUND_HOST" ]; then
             npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-unpic --keep 5 --force
+          fi
+          if [ -n "$DOCUSAURUS_PLAYGROUND_HOST" ]; then
+            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-docusaurus --keep 5 --force
           fi
 
   release:
