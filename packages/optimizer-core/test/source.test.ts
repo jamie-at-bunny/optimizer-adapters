@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import {
   getZoneHosts,
@@ -112,6 +112,26 @@ describe('resolveSourceUrl', () => {
       'https://demo.b-cdn.net/uploads/a.jpg',
     );
     expect(resolveSourceUrl('HTTP://demo.b-cdn.net/a.jpg', zones())?.href).toBe('https://demo.b-cdn.net/a.jpg');
+  });
+
+  test("http URL is upgraded without setting protocol, which React Native's URL can't do", () => {
+    class ReadOnlyProtocolURL extends URL {
+      override get protocol(): string {
+        return super.protocol;
+      }
+
+      override set protocol(_value: string) {
+        throw new TypeError('Cannot set property protocol, which has only a getter');
+      }
+    }
+
+    vi.stubGlobal('URL', ReadOnlyProtocolURL);
+
+    try {
+      expect(resolveSourceUrl('http://demo.b-cdn.net/a.jpg', zones())?.href).toBe('https://demo.b-cdn.net/a.jpg');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test('http URL with an explicit port is kept as it is', () => {

@@ -64,9 +64,10 @@ export function resolveSourceUrl(src: string, zones: BunnyZones): URL | undefine
     return undefined;
   }
 
-  // Pull Zones serve HTTPS, and an `http://` image would be blocked as mixed content on an HTTPS page.
+  // Pull Zones serve HTTPS, and an `http://` image would be blocked as mixed content on an HTTPS page. The URL is
+  // parsed again rather than setting `protocol`, which React Native's `URL` can't do.
   if (url.protocol === 'http:' && !url.port) {
-    url.protocol = 'https:';
+    return new URL(`https://${src.slice('http://'.length)}`);
   }
 
   return url;
