@@ -40,14 +40,6 @@ const service: ExternalImageService<BunnyServiceConfig> = {
   },
   getSrcSet: base.getSrcSet,
 
-  // Astro 7 makes a remote image's format, from `inferSize`, its output format. Bunny serves the best format each
-  // browser accepts when the URL doesn't name one, so it's dropped. SVGs keep theirs, so they're served as they are.
-  async getRemoteSize(url, imageConfig, logger) {
-    const size = await base.getRemoteSize(url, imageConfig, logger);
-
-    return size.format === 'svg' ? size : { ...size, format: undefined as unknown as typeof size.format };
-  },
-
   getHTMLAttributes(options: BunnyImageTransform, imageConfig, logger) {
     const { bunny, ...rest } = options;
 
@@ -82,6 +74,17 @@ const service: ExternalImageService<BunnyServiceConfig> = {
     return buildBunnyUrl(source, mergeParams(imageParams, defaults, options.bunny));
   },
 };
+
+// Astro 7 makes a remote image's format, from `inferSize`, its output format. Bunny serves the best format each browser
+// accepts when the URL doesn't name one, so it's dropped. SVGs keep theirs, so they're served as they are. Astro 5's
+// base service has no `getRemoteSize`, and Astro 5 never calls one.
+if (baseService.getRemoteSize) {
+  service.getRemoteSize = async (url, imageConfig, logger) => {
+    const size = await base.getRemoteSize(url, imageConfig, logger);
+
+    return size.format === 'svg' ? size : { ...size, format: undefined as unknown as typeof size.format };
+  };
+}
 
 export default service;
 

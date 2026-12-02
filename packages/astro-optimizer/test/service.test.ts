@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
 import type { ExternalImageService, ImageMetadata, ImageTransform } from 'astro';
+import { baseService } from 'astro/assets';
 import { afterEach, beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
 
 import service from '../src/service.js';
@@ -268,7 +269,8 @@ describe('validateOptions', () => {
   });
 });
 
-describe('getRemoteSize', () => {
+// Astro 5's base service has no `getRemoteSize`, and Astro 5 never calls a service's own.
+describe.skipIf(!baseService.getRemoteSize)('getRemoteSize', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
