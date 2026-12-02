@@ -26,9 +26,9 @@ export function normalizeDomain(domain?: string, option = 'domain'): string | un
 
   const host = String(domain)
     .trim()
+    .toLowerCase()
     .replace(/^https?:\/\//, '')
-    .replace(/\/+$/, '')
-    .toLowerCase();
+    .replace(/\/+$/, '');
 
   if (!host || /[/?#*\s]/.test(host)) {
     throw new Error(

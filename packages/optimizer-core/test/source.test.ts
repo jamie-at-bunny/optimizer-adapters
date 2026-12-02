@@ -22,6 +22,7 @@ describe('normalizeDomain', () => {
     ['  cdn.example.com  ', 'cdn.example.com'],
     ['cdn.example.com:8443', 'cdn.example.com:8443'],
     ['My-Zone.B-CDN.net', 'my-zone.b-cdn.net'],
+    ['HTTPS://My-Zone.b-cdn.net/', 'my-zone.b-cdn.net'],
   ])('%p -> %p', (input, expected) => {
     expect(normalizeDomain(input)).toBe(expected);
   });
