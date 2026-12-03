@@ -117,5 +117,5 @@ eleventyConfig.addPlugin(eleventyBunnyOptimizer, { domain: 'my-zone.b-cdn.net', 
 - `eleventy --serve` and `--watch` serve your original local images, since Bunny can't reach your machine. Remote images on your Pull Zones still go through Bunny.
 - The plugin can't see the original image size, so crops are centered and widths larger than the original are served at the original size.
 - SVGs are moved to the Pull Zone without parameters.
-- If you also use Eleventy Image's HTML transform, it outputs `<picture>` elements, which this plugin leaves alone.
+- If you also use Eleventy Image's HTML transform, this plugin leaves the `<picture>` elements it outputs alone.
 - Requires Eleventy 3.
