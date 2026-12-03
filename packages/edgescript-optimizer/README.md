@@ -15,7 +15,7 @@ Serve any site's images through [Bunny Optimizer](https://bunny.net/optimizer/) 
 4. Create a middleware Edge Script, connect it to the Pull Zone, and add the middleware:
 
 ```ts
-import * as BunnySDK from '@bunny.net/edgescript-sdk';
+import * as BunnySDK from 'npm:@bunny.net/edgescript-sdk';
 import { bunnyOptimizer } from 'npm:@bunny.net/edgescript-optimizer';
 
 BunnySDK.net.http.servePullZone().onOriginResponse(bunnyOptimizer());
