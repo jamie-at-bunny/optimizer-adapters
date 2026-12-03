@@ -509,6 +509,21 @@ jobs:
           if [ -n "$EDGESCRIPT_PLAYGROUND_HOST" ]; then
             npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-edgescript --keep 5 --force
           fi
+      # deploy-site records production deployments, which GitHub never marks inactive, so the list grows with every
+      # merge. Keep the newest deployment in each playground environment and delete the rest.
+      - name: Prune old GitHub deployments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          environments=$(gh api "repos/$GITHUB_REPOSITORY/environments" --paginate --jq '.environments[].name' | grep -- '-playground$' || true)
+          for environment in $environments; do
+            gh api "repos/$GITHUB_REPOSITORY/deployments?environment=$environment&per_page=100" --paginate --jq '.[].id' |
+              tail -n +2 |
+              while read -r id; do
+                gh api -X POST "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" -f state=inactive --silent
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/deployments/$id" --silent
+              done
+          done
 
   release:
     needs:
