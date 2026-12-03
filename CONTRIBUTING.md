@@ -27,6 +27,7 @@ pnpm test
 | `packages/unpic-optimizer`                                                                                            | The Unpic transformer, for SolidJS, Qwik, Lit and more |
 | `packages/react-native-optimizer`                                                                                     | Image sources for React Native and expo-image          |
 | `packages/docusaurus-optimizer`                                                                                       | The Docusaurus plugin and rehype plugin                |
+| `packages/edgescript-optimizer`                                                                                       | The Edge Scripting middleware, for any site            |
 | `playgrounds/astro`, `next`, `angular`, `nuxt`, `sveltekit`, `rehype`, `vitepress`, `eleventy`, `unpic`, `docusaurus` | One example per feature. The build tests use them too. |
 | `playgrounds/react-native`                                                                                            | An Expo app, for the iOS simulator, Expo Go or the web |
 
