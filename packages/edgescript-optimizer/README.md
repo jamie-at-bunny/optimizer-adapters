@@ -2,6 +2,8 @@
 
 Serve any site's images through [Bunny Optimizer](https://bunny.net/optimizer/) with a [Bunny Edge Scripting](https://bunny.net/edge-scripting/) middleware. Every `<img>` in the HTML that passes through your Pull Zone gets a `srcset` resized at the edge, whatever the site is built with. Nothing changes on your origin.
 
+**[Live demo](https://sites-bunny-optimizer-edgescript-eji3sa.b-cdn.net/)**
+
 > [!WARNING]
 > Experimental and a work in progress. Pin an exact version.
 
@@ -113,7 +115,7 @@ bunnyOptimizer({ remoteZones: ['uploads.b-cdn.net'] });
 - The middleware runs when a page comes from your origin, so the rewritten HTML is what your Pull Zone caches. Purge the cache after changing the options.
 - Only whole `text/html` pages with a 200 status are rewritten. Everything else, including the 206 slices a Pull Zone with cache slicing fetches, is returned as it is.
 - It uses Edge Scripting's `HTMLRewriter`, which rewrites the page as it streams, so the page isn't held in memory.
-- The middleware can't see the original image size, so crops are centred and widths larger than the original are served at the original size.
+- The middleware can't see the original image size, so crops are centered and widths larger than the original are served at the original size.
 - Only `<img>` elements in the HTML are rewritten. Images added by JavaScript in the browser, lazy-loading attributes like `data-src`, and CSS backgrounds aren't.
 - SVGs are left as they are.
 - With `domain` set, relative paths are left as they are, since only the browser knows the page's path. In a middleware, `request.url` is the origin's path, which on Bunny Storage starts with the storage zone's own folders.

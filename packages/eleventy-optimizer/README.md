@@ -84,7 +84,7 @@ In Liquid, that's `{{ '/hero.jpg' | bunnyUrl: 1600 }}`. Root paths get your `pat
 Add any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) to an image's `src` query:
 
 ```md
-![Greyscale](/team.jpg?saturation=-100)
+![Grayscale](/team.jpg?saturation=-100)
 ```
 
 Set defaults for every image with `params`. Parameters in the `src` query win over them. Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params` for `<img>` elements.
@@ -115,7 +115,7 @@ eleventyConfig.addPlugin(eleventyBunnyOptimizer, { domain: 'my-zone.b-cdn.net', 
 
 - The plugin runs as a transform after Eleventy's own HTML transforms, so it sees the final URLs, including the `pathPrefix` added by the HTML `<base>` plugin. Only `.html` output is changed.
 - `eleventy --serve` and `--watch` serve your original local images, since Bunny can't reach your machine. Remote images on your Pull Zones still go through Bunny.
-- The plugin can't see the original image size, so crops are centred and widths larger than the original are served at the original size.
+- The plugin can't see the original image size, so crops are centered and widths larger than the original are served at the original size.
 - SVGs are moved to the Pull Zone without parameters.
 - If you also use Eleventy Image's HTML transform, it outputs `<picture>` elements, which this plugin leaves alone.
 - Requires Eleventy 3.

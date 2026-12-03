@@ -1,6 +1,6 @@
 # @bunny.net/rehype-optimizer
 
-Serve Markdown and HTML images through [Bunny Optimizer](https://bunny.net/optimizer/). A [rehype](https://github.com/rehypejs/rehype) plugin that gives every `<img>` a `srcset` resized at the edge. It works with unified pipelines, MDX, and anything else that takes rehype plugins.
+Serve Markdown and HTML images through [Bunny Optimizer](https://bunny.net/optimizer/). This [rehype](https://github.com/rehypejs/rehype) plugin gives every `<img>` a `srcset` resized at the edge, and works with unified pipelines, MDX, and anything else that takes rehype plugins.
 
 **[Live demo](https://sites-bunny-optimizer-rehype-c5a5v0.b-cdn.net/)**
 
@@ -65,7 +65,7 @@ Images that already have a `srcset` are left as they are, and so are images insi
 Add any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) to an image's `src` query:
 
 ```md
-![Greyscale](/team.jpg?saturation=-100)
+![Grayscale](/team.jpg?saturation=-100)
 ```
 
 Set defaults for every image with `params`. Parameters in the `src` query win over them. Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params`.
@@ -105,7 +105,7 @@ Markdown images are optimized. `<img>` written as JSX is not, because it isn't a
 ## Good to know
 
 - Only root-relative paths (`/team.jpg`) and URLs on your Pull Zones are rewritten. Relative paths like `./team.jpg` are left alone, because your bundler hasn't decided their final URL yet when rehype runs.
-- The plugin can't see the original image size, so crops are centred and widths larger than the original are served at the original size.
+- The plugin can't see the original image size, so crops are centered and widths larger than the original are served at the original size.
 - SVGs are moved to the Pull Zone without parameters.
 - Bunny picks the output format from your Pull Zone settings unless you set `format` in `params` or the `src` query.
 - On Astro, use `@bunny.net/astro-optimizer` instead. It already covers Markdown images, and knows their original size.

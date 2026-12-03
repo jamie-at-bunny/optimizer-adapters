@@ -85,7 +85,7 @@ In MDX, an `<img>` with a `width` gets a 1x and 2x `srcset` instead. With a `hei
 Add any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) to an image's query:
 
 ```md
-![Greyscale](./team.jpg?saturation=-100)
+![Grayscale](./team.jpg?saturation=-100)
 ```
 
 Set defaults for every image with `params`. Parameters in the query win over them. Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params`.
@@ -116,5 +116,5 @@ bunnyOptimizer({ domain: 'my-zone.b-cdn.net', remoteZones: ['uploads.b-cdn.net']
 
 - `docusaurus start` serves your original images, since Bunny can't reach your machine. Images on a Pull Zone still load through Bunny.
 - An `<img>` with a literal root path, like `src="/img/team.jpg"`, is used as written, the way Docusaurus itself leaves it, so include your `baseUrl` in it. Markdown images and `require()` don't need to.
-- Images under 10 KB, which Docusaurus inlines as data URLs, SVGs, and images inside a `<picture>` are left as they are.
+- SVGs, images inside a `<picture>`, and images under 10 KB, which Docusaurus inlines as data URLs, are left as they are.
 - React pages, the navbar logo and the social card image aren't rewritten. Only MDX content is.

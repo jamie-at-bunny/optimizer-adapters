@@ -17,8 +17,8 @@ Serve your framework's images through [Bunny Optimizer](https://bunny.net/optimi
 | [`@bunny.net/eleventy-optimizer`](./packages/eleventy-optimizer)         | Eleventy                   | [Live demo](https://sites-bunny-optimizer-eleventy-498wtu.b-cdn.net/)    |
 | [`@bunny.net/docusaurus-optimizer`](./packages/docusaurus-optimizer)     | Docusaurus                 | [Live demo](https://sites-bunny-optimizer-docusaurus-9xmdpf.b-cdn.net/)  |
 | [`@bunny.net/edgescript-optimizer`](./packages/edgescript-optimizer)     | Any site, at the edge      | [Live demo](https://sites-bunny-optimizer-edgescript-eji3sa.b-cdn.net/)  |
-| [`@bunny.net/unpic-optimizer`](./packages/unpic-optimizer)               | Unpic: React Router, Qwik… | [Live demo](https://sites-bunny-optimizer-unpic-bnje2u.b-cdn.net/)       |
+| [`@bunny.net/unpic-optimizer`](./packages/unpic-optimizer)               | Any Unpic framework        | [Live demo](https://sites-bunny-optimizer-unpic-bnje2u.b-cdn.net/)       |
 | [`@bunny.net/react-native-optimizer`](./packages/react-native-optimizer) | React Native and Expo      |                                                                          |
 | [`@bunny.net/optimizer-core`](./packages/optimizer-core)                 | Building your own          |                                                                          |
 
-Each package README starts with a quickstart. Want to help? See [CONTRIBUTING.md](./CONTRIBUTING.md).
+Each package README starts with a quickstart. To work on the packages, see [CONTRIBUTING.md](./CONTRIBUTING.md).

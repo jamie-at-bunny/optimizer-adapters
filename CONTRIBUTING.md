@@ -79,7 +79,7 @@ BUNNY_DOMAIN=my-zone.b-cdn.net pnpm markdown-it:build
 BUNNY_DOMAIN=my-zone.b-cdn.net pnpm unpic:build
 ```
 
-The test images have labelled corners, so you can check crops by eye.
+The test images have labeled corners, so you can check crops by eye.
 
 To check the Astro URLs against a live zone automatically:
 
@@ -89,7 +89,7 @@ BUNNY_LIVE_IMAGE=https://my-zone.b-cdn.net/photo.jpg pnpm --filter @bunny.net/as
 
 ## Live playgrounds
 
-Every merge to `main` deploys the playgrounds to bunny.net static sites, once CI passes: [Astro](https://sites-bunny-optimizer-astro-cz7464.b-cdn.net/), [Next.js](https://sites-bunny-optimizer-next-22ybic.b-cdn.net/) and [Angular](https://sites-bunny-optimizer-angular-2hml44.b-cdn.net/). Each site's own Pull Zone optimizes its images. The Astro and Next.js "other Pull Zone" examples load from each other, and Angular's loads from the Astro site.
+Once CI passes, every merge to `main` deploys the playgrounds, apart from React Native, to bunny.net static sites. The [README](./README.md) links each one. Each site's own Pull Zone optimizes its images. The Astro and Next.js "other Pull Zone" examples load from each other, and the rest load from the Astro site.
 
 The sites already exist. To recreate them:
 
@@ -103,6 +103,8 @@ bunny sites create bunny-optimizer-rehype --no-link
 bunny sites create bunny-optimizer-eleventy --no-link
 bunny sites create bunny-optimizer-markdown-it --no-link
 bunny sites create bunny-optimizer-unpic --no-link
+bunny sites create bunny-optimizer-docusaurus --no-link
+bunny sites create bunny-optimizer-edgescript --no-link
 ```
 
 Turn on Optimizer and the Dynamic Image API in each site's Pull Zone. Then give CI the API key and each site's hostname, from `bunny sites show <site>`:
@@ -118,9 +120,13 @@ gh variable set REHYPE_PLAYGROUND_HOST --body sites-bunny-optimizer-rehype-c5a5v
 gh variable set ELEVENTY_PLAYGROUND_HOST --body sites-bunny-optimizer-eleventy-498wtu.b-cdn.net
 gh variable set MARKDOWN_IT_PLAYGROUND_HOST --body sites-bunny-optimizer-markdown-it-6qqk2y.b-cdn.net
 gh variable set UNPIC_PLAYGROUND_HOST --body sites-bunny-optimizer-unpic-bnje2u.b-cdn.net
+gh variable set DOCUSAURUS_PLAYGROUND_HOST --body sites-bunny-optimizer-docusaurus-9xmdpf.b-cdn.net
+gh variable set EDGESCRIPT_PLAYGROUND_HOST --body sites-bunny-optimizer-edgescript-eji3sa.b-cdn.net
 ```
 
-The deploy job skips itself until the Astro and Next.js variables are set, and the Angular, Nuxt, SvelteKit, rehype, markdown-it, Eleventy and Unpic steps until their own variable is.
+The Edge Scripting playground also needs a middleware Edge Script connected to its site's Pull Zone, with cache slicing turned off, as in the [edgescript-optimizer quickstart](./packages/edgescript-optimizer#quickstart). Give CI the script's ID with `gh variable set EDGESCRIPT_PLAYGROUND_SCRIPT_ID`.
+
+The deploy job skips itself until the Astro and Next.js variables are set, and each other playground's steps until its own variable is.
 
 ## Releasing
 

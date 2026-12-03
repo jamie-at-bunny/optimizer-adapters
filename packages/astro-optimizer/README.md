@@ -55,7 +55,7 @@ import hero from '../assets/hero.jpg';
 
 ### Bunny parameters
 
-Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) with the `bunny` prop. It's fully typed.
+Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) with the `bunny` prop, which is typed.
 
 ```astro
 <Image src={hero} width={600} bunny={{ blur: 20, sharpen: true }} alt="" />
@@ -67,7 +67,7 @@ Set defaults for every image with `params`. An image's own options, and paramete
 bunnyOptimizer({ domain: 'my-zone.b-cdn.net', params: { quality: 75 } });
 ```
 
-Unlike Astro's own image services, images don't default to WebP. Without a `format`, Bunny serves each browser the best format it accepts, as set in your Pull Zone's Optimizer settings. Set `format` on an image, or `params: { format: 'webp' }` for every image, to force one.
+Images don't default to WebP, as they do with Astro's own image services. Without a `format`, Bunny serves each browser the best format it accepts, as set in your Pull Zone's Optimizer settings. Set `format` on an image, or `params: { format: 'webp' }` for every image, to force one.
 
 Bunny only outputs AVIF up to 4 megapixels, about 2667×1500. Larger images with `format: 'avif'` fall back to WebP or JPEG.
 
@@ -101,7 +101,7 @@ export default defineConfig({
 });
 ```
 
-Images in your docs, `<Image>` and the splash page's `hero.image` are served through Bunny. In Markdown, use relative paths like `![](../../assets/team.jpg)` rather than `public/` paths, which Astro leaves as they are. Starlight renders `logo` as a plain `<img>`, so use an SVG, which Bunny serves as it is anyway.
+Images in your docs, `<Image>` and the splash page's `hero.image` are served through Bunny. In Markdown, use relative paths like `![](../../assets/team.jpg)`, since Astro leaves `public/` paths as they are. Starlight renders `logo` as a plain `<img>`, so use an SVG, which Bunny serves as it is.
 
 ## Options
 
@@ -115,6 +115,6 @@ Images in your docs, `<Image>` and the splash page's `hero.image` are served thr
 
 - `astro dev` uses Astro's own image service, since Bunny can't reach your machine.
 - `fit="fill"`, `"outside"` and `"none"` fall back to `cover`.
-- Astro doesn't know the size of remote images, so they're cropped with `aspect_ratio`. Keyword positions like `top` still apply, but percentages don't.
+- Astro doesn't know the size of remote images, so they're cropped with `aspect_ratio`. Keyword positions like `top` still apply, and percentages are ignored.
 - SVGs are served as they are.
 - Bunny doesn't upscale unless you pass `bunny={{ upscaling: 'resampling' }}`.

@@ -1,6 +1,6 @@
 # @bunny.net/react-native-optimizer
 
-Serve images in React Native and Expo through [Bunny Optimizer](https://bunny.net/optimizer/), at the size each screen needs. Works with [expo-image](https://docs.expo.dev/versions/latest/sdk/image/) and React Native's own `<Image>`, on iOS, Android and the web, in Expo Go and bare apps.
+Serve images in React Native and Expo through [Bunny Optimizer](https://bunny.net/optimizer/), at the size each screen needs. It works with [expo-image](https://docs.expo.dev/versions/latest/sdk/image/) and React Native's own `<Image>`, on iOS, Android and the web, in Expo Go and bare apps.
 
 > [!WARNING]
 > Experimental and a work in progress. Pin an exact version.
@@ -36,7 +36,7 @@ import { bunny } from './bunny';
 [
   { uri: 'https://my-zone.b-cdn.net/hero.jpg?aspect_ratio=16:9&width=320', width: 320, height: 180 },
   { uri: 'https://my-zone.b-cdn.net/hero.jpg?aspect_ratio=16:9&width=640', width: 640, height: 360 },
-  // …960, 1280, 1920 and 2560
+  // ...960, 1280, 1920 and 2560
 ];
 ```
 
@@ -53,7 +53,7 @@ Every image needs its shape, as an `aspectRatio` (width / height) or the `width`
 | Option        | Description                                                                                          |
 | ------------- | ---------------------------------------------------------------------------------------------------- |
 | `aspectRatio` | The box's width / height, e.g. `16 / 9`.                                                             |
-| `width`       | With `height`, the box's size, instead of `aspectRatio`.                                             |
+| `width`       | With `height`, the box's size. Use these or `aspectRatio`.                                           |
 | `position`    | Anchors the crop. `top`, `left`, `bottom right` and other keywords, like CSS `object-position`.      |
 | `fit`         | `cover` (the default) crops. `contain`, `inside` and `scale-down` fit the image inside the box.      |
 | `quality`     | 1 to 100, or `low`, `mid`, `high` or `max`. Without it, Bunny uses your Pull Zone's setting.         |
@@ -116,7 +116,7 @@ bunnySource('/hero.jpg', { domain: 'my-zone.b-cdn.net', aspectRatio: 16 / 9 });
 
 ## Good to know
 
-- Widths and sizes are in pixels, not points: a 300pt image is 900 pixels wide on a 3x screen.
+- Widths and sizes are in pixels. A 300pt image is 900 pixels wide on a 3x screen.
 - An image's own options and parameters in its URL's query win over `params`.
 - Size parameters (`width`, `height`, `aspect_ratio`, `crop`, `crop_gravity`) are set per image, so they're ignored in `params`.
 - SVGs are served from the Pull Zone without parameters.

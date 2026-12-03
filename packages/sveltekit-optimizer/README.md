@@ -1,6 +1,6 @@
 # @bunny.net/sveltekit-optimizer
 
-Serve SvelteKit images through [Bunny Optimizer](https://bunny.net/optimizer/). An `<Image>` component that resizes, crops and converts images at the edge, with exact crops for images imported from your project. Works with prerendered, server-rendered and client-rendered pages.
+Serve SvelteKit images through [Bunny Optimizer](https://bunny.net/optimizer/). The `<Image>` component resizes, crops and converts images at the edge, and crops images imported from your project exactly. It works with prerendered, server-rendered and client-rendered pages.
 
 **[Live demo](https://sites-bunny-optimizer-sveltekit-tw9vtx.b-cdn.net/)**
 
@@ -67,9 +67,9 @@ If the site itself is served through the Pull Zone, leave out `domain`.
 <Image src="https://my-zone.b-cdn.net/uploads/team.jpg" width={400} alt="" />
 ```
 
-A `?bunny` import gives the component the image's original size. It fills in a missing `width` or `height` from the aspect ratio, so the browser reserves space for the image. It stops the `srcset` at the original width, and makes crops exact. Without it, crops are made with `aspect_ratio` and are always centred unless you set a keyword `position`.
+A `?bunny` import gives the component the image's original size. With that size, the component crops exactly, stops the `srcset` at the original width, and fills in a missing `width` or `height` so the browser reserves space for the image. Without a `?bunny` import, crops are made with `aspect_ratio` and are always centered unless you set a keyword `position`.
 
-On SvelteKit 2, import from `$lib` instead of `#lib`.
+On SvelteKit 2, write the import as `$lib/assets/hero.jpg?bunny`.
 
 ### Sizes
 

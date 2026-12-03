@@ -50,7 +50,7 @@ Without `format`, Bunny picks the output format from your Pull Zone settings. Bu
 
 ### Bunny parameters
 
-Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) as a modifier. They're fully typed.
+Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) as a modifier. Modifiers are typed.
 
 ```vue
 <NuxtImg src="/hero.jpg" width="600" :modifiers="{ blur: 20, sharpen: true }" />
@@ -101,7 +101,7 @@ Without a key, nothing is checked and `class` accepts any string.
 
 - `nuxt dev` serves your original local images, since Bunny can't reach your machine. Remote images on your Pull Zones still go through Bunny.
 - Bunny picks the output format from your Pull Zone settings unless you set `format`.
-- Nuxt Image doesn't know the original image's size, so crops are centred unless you set a keyword `position`. Percentage positions are ignored.
+- Nuxt Image doesn't know the original image's size, so crops are centered unless you set a keyword `position`. Percentage positions are ignored.
 - `background` has no Bunny equivalent and is dropped.
 - `useImage()` works in server routes too, for Open Graph images or JSON APIs.
 - The provider is registered as `bunnyOptimizer`. Set `image.provider` to use another provider by default.
