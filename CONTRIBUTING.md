@@ -2,7 +2,7 @@
 
 ## Setup
 
-You need the Node version in `.nvmrc` (`nvm use`), which CI uses too, and the pnpm version in `packageManager`. `pnpm install` refuses other Node majors.
+Use the Node version in `.nvmrc` (`nvm use`) and the pnpm version in `packageManager`. CI runs the same Node version, and `pnpm install` refuses other Node majors.
 
 Dependencies are pinned to exact versions, and `pnpm add` saves them that way. Peer dependency ranges and the published packages' own `dependencies` stay as ranges, so they dedupe in your users' projects.
 

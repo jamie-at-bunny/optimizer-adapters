@@ -50,7 +50,7 @@ Without `format`, Bunny picks the output format from your Pull Zone settings. Bu
 
 ### Bunny parameters
 
-Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) as a modifier. Modifiers are typed.
+Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) as a modifier. Your editor completes the parameter names and shows the values each one accepts.
 
 ```vue
 <NuxtImg src="/hero.jpg" width="600" :modifiers="{ blur: 20, sharpen: true }" />

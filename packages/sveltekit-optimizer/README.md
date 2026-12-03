@@ -73,7 +73,7 @@ On SvelteKit 2, write the import as `$lib/assets/hero.jpg?bunny`.
 
 ### Sizes
 
-With a `width`, the `srcset` has 1x and 2x versions. Add `sizes` to make the image responsive. The `srcset` then covers `widths` instead, which default to `640, 750, 828, 1080, 1200, 1920, 2048, 3840`, the same as `next/image`, since a full-width image on a large screen needs the bigger sizes. Images without a `width` get the same `srcset`:
+With a `width`, the `srcset` has 1x and 2x versions. Add `sizes` to make the image responsive. The `srcset` then covers `widths`. They default to `640, 750, 828, 1080, 1200, 1920, 2048, 3840`, the same as `next/image`, so a full-width image on a large screen gets the bigger sizes. Images without a `width` get the same `srcset`:
 
 ```svelte
 <Image src={hero} width={800} alt="" />

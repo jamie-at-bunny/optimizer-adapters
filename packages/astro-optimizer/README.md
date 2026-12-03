@@ -55,7 +55,7 @@ import hero from '../assets/hero.jpg';
 
 ### Bunny parameters
 
-Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) with the `bunny` prop, which is typed.
+Pass any [Bunny Optimizer parameter](https://bunny.net/docs/optimizer/dynamic-images) with the `bunny` prop. Your editor completes the parameter names and shows the values each one accepts.
 
 ```astro
 <Image src={hero} width={600} bunny={{ blur: 20, sharpen: true }} alt="" />
@@ -101,7 +101,7 @@ export default defineConfig({
 });
 ```
 
-Images in your docs, `<Image>` and the splash page's `hero.image` are served through Bunny. In Markdown, use relative paths like `![](../../assets/team.jpg)`, since Astro leaves `public/` paths as they are. Starlight renders `logo` as a plain `<img>`, so use an SVG, which Bunny serves as it is.
+Images in your docs, `<Image>` and the splash page's `hero.image` are served through Bunny. In Markdown, use relative paths like `![](../../assets/team.jpg)`, since Astro leaves `public/` paths as they are. Starlight renders `logo` as a plain `<img>` that skips the integration, so use an SVG.
 
 ## Options
 
