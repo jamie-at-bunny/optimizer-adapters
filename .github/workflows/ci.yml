@@ -373,7 +373,7 @@ jobs:
           directory: playgrounds/astro/dist
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: astro-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the Next.js playground
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
         with:
@@ -381,7 +381,7 @@ jobs:
           directory: playgrounds/next/out
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: next-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the Angular playground
         if: vars.ANGULAR_PLAYGROUND_HOST != ''
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
@@ -390,7 +390,7 @@ jobs:
           directory: playgrounds/angular/dist/browser
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: angular-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the Nuxt playground
         if: vars.NUXT_PLAYGROUND_HOST != ''
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
@@ -399,7 +399,7 @@ jobs:
           directory: playgrounds/nuxt/.output/public
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: nuxt-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the SvelteKit playground
         if: vars.SVELTEKIT_PLAYGROUND_HOST != ''
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
@@ -408,7 +408,7 @@ jobs:
           directory: playgrounds/sveltekit/build
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: sveltekit-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the rehype playground
         if: vars.REHYPE_PLAYGROUND_HOST != ''
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
@@ -417,7 +417,7 @@ jobs:
           directory: playgrounds/rehype/dist
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: rehype-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the markdown-it playground
         if: vars.MARKDOWN_IT_PLAYGROUND_HOST != ''
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
@@ -426,7 +426,7 @@ jobs:
           directory: playgrounds/vitepress/.vitepress/dist
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: vitepress-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the Eleventy playground
         if: vars.ELEVENTY_PLAYGROUND_HOST != ''
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
@@ -435,7 +435,7 @@ jobs:
           directory: playgrounds/eleventy/_site
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: eleventy-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the Unpic playground
         if: vars.UNPIC_PLAYGROUND_HOST != ''
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
@@ -444,7 +444,7 @@ jobs:
           directory: playgrounds/unpic/dist
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: unpic-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the Docusaurus playground
         if: vars.DOCUSAURUS_PLAYGROUND_HOST != ''
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
@@ -453,7 +453,7 @@ jobs:
           directory: playgrounds/docusaurus/build
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: docusaurus-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the Edge Scripting playground's origin
         if: vars.EDGESCRIPT_PLAYGROUND_HOST != ''
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
@@ -462,12 +462,12 @@ jobs:
           directory: playgrounds/edgescript/dist/site
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: edgescript-playground
-          cli_version: "0.22.0"
+          cli_version: "0.24.0"
       - name: Deploy the Edge Scripting playground's middleware
         if: vars.EDGESCRIPT_PLAYGROUND_HOST != '' && vars.EDGESCRIPT_PLAYGROUND_SCRIPT_ID != ''
         env:
           SCRIPT_ID: ${{ vars.EDGESCRIPT_PLAYGROUND_SCRIPT_ID }}
-        run: npx -y @bunny.net/cli@0.22.0 scripts deploy playgrounds/edgescript/dist/script.js "$SCRIPT_ID"
+        run: npx -y @bunny.net/cli@0.24.0 scripts deploy playgrounds/edgescript/dist/script.js "$SCRIPT_ID"
       - name: Prune old deploys
         env:
           ANGULAR_PLAYGROUND_HOST: ${{ vars.ANGULAR_PLAYGROUND_HOST }}
@@ -480,34 +480,34 @@ jobs:
           DOCUSAURUS_PLAYGROUND_HOST: ${{ vars.DOCUSAURUS_PLAYGROUND_HOST }}
           EDGESCRIPT_PLAYGROUND_HOST: ${{ vars.EDGESCRIPT_PLAYGROUND_HOST }}
         run: |
-          npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-astro --keep 5 --force
-          npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-next --keep 5 --force
+          npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-astro --keep 5 --force
+          npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-next --keep 5 --force
           if [ -n "$ANGULAR_PLAYGROUND_HOST" ]; then
-            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-angular --keep 5 --force
+            npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-angular --keep 5 --force
           fi
           if [ -n "$NUXT_PLAYGROUND_HOST" ]; then
-            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-nuxt --keep 5 --force
+            npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-nuxt --keep 5 --force
           fi
           if [ -n "$SVELTEKIT_PLAYGROUND_HOST" ]; then
-            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-sveltekit --keep 5 --force
+            npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-sveltekit --keep 5 --force
           fi
           if [ -n "$REHYPE_PLAYGROUND_HOST" ]; then
-            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-rehype --keep 5 --force
+            npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-rehype --keep 5 --force
           fi
           if [ -n "$ELEVENTY_PLAYGROUND_HOST" ]; then
-            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-eleventy --keep 5 --force
+            npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-eleventy --keep 5 --force
           fi
           if [ -n "$MARKDOWN_IT_PLAYGROUND_HOST" ]; then
-            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-markdown-it --keep 5 --force
+            npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-markdown-it --keep 5 --force
           fi
           if [ -n "$UNPIC_PLAYGROUND_HOST" ]; then
-            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-unpic --keep 5 --force
+            npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-unpic --keep 5 --force
           fi
           if [ -n "$DOCUSAURUS_PLAYGROUND_HOST" ]; then
-            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-docusaurus --keep 5 --force
+            npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-docusaurus --keep 5 --force
           fi
           if [ -n "$EDGESCRIPT_PLAYGROUND_HOST" ]; then
-            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-edgescript --keep 5 --force
+            npx -y @bunny.net/cli@0.24.0 sites deployments prune bunny-optimizer-edgescript --keep 5 --force
           fi
       # deploy-site records production deployments, which GitHub never marks inactive, so the list grows with every
       # merge. Keep the newest deployment in each playground environment and delete the rest.
