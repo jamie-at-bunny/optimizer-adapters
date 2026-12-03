@@ -13,23 +13,23 @@ pnpm test
 
 ## Layout
 
-| Path                                                                                                                  | What's there                                           |
-| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `packages/optimizer-core`                                                                                             | URL building shared by every integration               |
-| `packages/astro-optimizer`                                                                                            | The Astro image service                                |
-| `packages/next-optimizer`                                                                                             | The Next.js image loader                               |
-| `packages/angular-optimizer`                                                                                          | The Angular image loader                               |
-| `packages/nuxt-optimizer`                                                                                             | The Nuxt Image module                                  |
-| `packages/sveltekit-optimizer`                                                                                        | The SvelteKit image component and Vite plugin          |
-| `packages/markdown-it-optimizer`                                                                                      | The markdown-it plugin, for VitePress                  |
-| `packages/eleventy-optimizer`                                                                                         | The Eleventy plugin                                    |
-| `packages/rehype-optimizer`                                                                                           | The rehype plugin for Markdown, MDX and HTML           |
-| `packages/unpic-optimizer`                                                                                            | The Unpic transformer, for SolidJS, Qwik, Lit and more |
-| `packages/react-native-optimizer`                                                                                     | Image sources for React Native and expo-image          |
-| `packages/docusaurus-optimizer`                                                                                       | The Docusaurus plugin and rehype plugin                |
-| `packages/edgescript-optimizer`                                                                                       | The Edge Scripting middleware, for any site            |
-| `playgrounds/astro`, `next`, `angular`, `nuxt`, `sveltekit`, `rehype`, `vitepress`, `eleventy`, `unpic`, `docusaurus` | One example per feature. The build tests use them too. |
-| `playgrounds/react-native`                                                                                            | An Expo app, for the iOS simulator, Expo Go or the web |
+| Path                                                                                                                                | What's there                                           |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `packages/optimizer-core`                                                                                                           | URL building shared by every integration               |
+| `packages/astro-optimizer`                                                                                                          | The Astro image service                                |
+| `packages/next-optimizer`                                                                                                           | The Next.js image loader                               |
+| `packages/angular-optimizer`                                                                                                        | The Angular image loader                               |
+| `packages/nuxt-optimizer`                                                                                                           | The Nuxt Image module                                  |
+| `packages/sveltekit-optimizer`                                                                                                      | The SvelteKit image component and Vite plugin          |
+| `packages/markdown-it-optimizer`                                                                                                    | The markdown-it plugin, for VitePress                  |
+| `packages/eleventy-optimizer`                                                                                                       | The Eleventy plugin                                    |
+| `packages/rehype-optimizer`                                                                                                         | The rehype plugin for Markdown, MDX and HTML           |
+| `packages/unpic-optimizer`                                                                                                          | The Unpic transformer, for SolidJS, Qwik, Lit and more |
+| `packages/react-native-optimizer`                                                                                                   | Image sources for React Native and expo-image          |
+| `packages/docusaurus-optimizer`                                                                                                     | The Docusaurus plugin and rehype plugin                |
+| `packages/edgescript-optimizer`                                                                                                     | The Edge Scripting middleware, for any site            |
+| `playgrounds/astro`, `next`, `angular`, `nuxt`, `sveltekit`, `rehype`, `vitepress`, `eleventy`, `unpic`, `docusaurus`, `edgescript` | One example per feature. The build tests use them too. |
+| `playgrounds/react-native`                                                                                                          | An Expo app, for the iOS simulator, Expo Go or the web |
 
 ## Commands
 

@@ -513,6 +513,19 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  playgrounds/edgescript:
+    dependencies:
+      '@bunny.net/edgescript-optimizer':
+        specifier: workspace:*
+        version: link:../../packages/edgescript-optimizer
+      '@bunny.net/edgescript-sdk':
+        specifier: 0.12.1
+        version: 0.12.1
+    devDependencies:
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+
   playgrounds/eleventy:
     devDependencies:
       '@11ty/eleventy':

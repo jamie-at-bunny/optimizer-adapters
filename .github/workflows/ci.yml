@@ -264,6 +264,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm --filter @bunny.net/edgescript-optimizer test
+      - run: pnpm --filter edgescript-playground build
 
   playgrounds:
     needs:
@@ -359,6 +360,12 @@ jobs:
         env:
           BUNNY_DOMAIN: ${{ vars.UNPIC_PLAYGROUND_HOST }}
           BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
+      - name: Build the Edge Scripting playground
+        if: vars.EDGESCRIPT_PLAYGROUND_HOST != ''
+        run: pnpm --filter edgescript-playground build
+        env:
+          BUNNY_DOMAIN: ${{ vars.EDGESCRIPT_PLAYGROUND_HOST }}
+          BUNNY_OTHER_ZONE: ${{ vars.ASTRO_PLAYGROUND_HOST }}
       - name: Deploy the Astro playground
         uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
         with:
@@ -447,6 +454,20 @@ jobs:
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
           environment: docusaurus-playground
           cli_version: "0.22.0"
+      - name: Deploy the Edge Scripting playground's origin
+        if: vars.EDGESCRIPT_PLAYGROUND_HOST != ''
+        uses: BunnyWay/actions/deploy-site@931a74b9c45ea9f9f01435fbbf1649830e67d3b3 # deploy-site_0.1.2
+        with:
+          site: bunny-optimizer-edgescript
+          directory: playgrounds/edgescript/dist/site
+          api_key: ${{ secrets.BUNNYNET_API_KEY }}
+          environment: edgescript-playground
+          cli_version: "0.22.0"
+      - name: Deploy the Edge Scripting playground's middleware
+        if: vars.EDGESCRIPT_PLAYGROUND_HOST != '' && vars.EDGESCRIPT_PLAYGROUND_SCRIPT_ID != ''
+        env:
+          SCRIPT_ID: ${{ vars.EDGESCRIPT_PLAYGROUND_SCRIPT_ID }}
+        run: npx -y @bunny.net/cli@0.22.0 scripts deploy playgrounds/edgescript/dist/script.js "$SCRIPT_ID"
       - name: Prune old deploys
         env:
           ANGULAR_PLAYGROUND_HOST: ${{ vars.ANGULAR_PLAYGROUND_HOST }}
@@ -457,6 +478,7 @@ jobs:
           MARKDOWN_IT_PLAYGROUND_HOST: ${{ vars.MARKDOWN_IT_PLAYGROUND_HOST }}
           UNPIC_PLAYGROUND_HOST: ${{ vars.UNPIC_PLAYGROUND_HOST }}
           DOCUSAURUS_PLAYGROUND_HOST: ${{ vars.DOCUSAURUS_PLAYGROUND_HOST }}
+          EDGESCRIPT_PLAYGROUND_HOST: ${{ vars.EDGESCRIPT_PLAYGROUND_HOST }}
         run: |
           npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-astro --keep 5 --force
           npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-next --keep 5 --force
@@ -483,6 +505,9 @@ jobs:
           fi
           if [ -n "$DOCUSAURUS_PLAYGROUND_HOST" ]; then
             npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-docusaurus --keep 5 --force
+          fi
+          if [ -n "$EDGESCRIPT_PLAYGROUND_HOST" ]; then
+            npx -y @bunny.net/cli@0.22.0 sites deployments prune bunny-optimizer-edgescript --keep 5 --force
           fi
 
   release:
