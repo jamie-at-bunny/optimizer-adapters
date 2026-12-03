@@ -102,8 +102,12 @@ function rewriteImages(rewriter: Rewriter, host: string, optimize: Optimize): Re
   return rewriter
     .on('base', {
       element(element) {
-        // Browsers use the first <base> with an href.
-        base ??= resolve(element.getAttribute('href') ?? '', new URL(`https://${host}/`));
+        const href = element.getAttribute('href');
+
+        // Browsers use the first <base> with an href, so a <base target> before it doesn't count.
+        if (href !== null) {
+          base ??= resolve(decodeEntities(href), new URL(`https://${host}/`));
+        }
       },
     })
     .on('picture', {
@@ -164,14 +168,31 @@ function toSource(src: string | null, base: URL | undefined, host: string): stri
     return undefined;
   }
 
-  // HTMLRewriter returns attribute values as written, with their entities.
-  const decoded = src.replaceAll('&amp;', '&');
+  const decoded = decodeEntities(src);
 
   if (base && base.host !== host && (isRelativePath(decoded) || isRootRelative(decoded))) {
     return resolve(decoded, base)?.href ?? decoded;
   }
 
   return decoded;
+}
+
+const NAMED_ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
+
+/**
+ * HTMLRewriter returns attribute values as written, with their entities. WordPress writes `&` in URLs as `&#038;`,
+ * so numeric entities are decoded as well as the named ones a URL can hold.
+ */
+function decodeEntities(value: string): string {
+  return value.replace(/&(?:#(\d+)|#x([\da-f]+)|(amp|quot|apos|lt|gt));/gi, (entity, decimal, hex, name) => {
+    if (name) {
+      return NAMED_ENTITIES[name.toLowerCase()] ?? entity;
+    }
+
+    const codePoint = decimal ? Number(decimal) : Number.parseInt(hex, 16);
+
+    return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : entity;
+  });
 }
 
 function resolve(href: string, base: URL): URL | undefined {

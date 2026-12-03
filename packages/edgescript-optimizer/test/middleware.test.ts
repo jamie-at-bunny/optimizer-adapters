@@ -88,6 +88,22 @@ describe('images', () => {
     );
   });
 
+  test('a <base> without an href does not hide the <base href> after it', async () => {
+    const options = { widths, remoteZones: ['uploads.b-cdn.net'] };
+
+    expect(
+      await page('<base target="_blank"><base href="https://uploads.b-cdn.net/img/"><img src="a.jpg" width="100">', {
+        options,
+      }),
+    ).toContain('<img src="https://uploads.b-cdn.net/img/a.jpg?width=100"');
+  });
+
+  test('numeric entities in the src query are decoded, as WordPress writes them', async () => {
+    expect(await page('<img src="/a.jpg?blur=5&#038;sharpen=true&#x26;quality=75" width="400">')).toContain(
+      '<img src="/a.jpg?blur=5&sharpen=true&quality=75&width=400"',
+    );
+  });
+
   test('parameters in the src query are kept, and win over params', async () => {
     const options = { widths, params: { quality: 75, blur: 5 } };
 
