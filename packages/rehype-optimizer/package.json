@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/rehype-optimizer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "rehype plugin that serves Markdown and HTML images through Bunny Optimizer",
   "license": "MIT",
   "type": "module",

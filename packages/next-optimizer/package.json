@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/next-optimizer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Next.js image loader that serves next/image through Bunny Optimizer",
   "license": "MIT",
   "type": "module",
