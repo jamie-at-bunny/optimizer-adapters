@@ -1,0 +1,28 @@
+version: 2
+updates:
+  # Bumps the SHA pins in ci.yml and keeps the version comment next to each one.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Matches minimumReleaseAge in pnpm-workspace.yaml, so pnpm never refuses a version Dependabot proposes.
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+    # The SvelteKit 2 fixture pins older versions on purpose, to test against them.
+    exclude-paths:
+      - packages/sveltekit-optimizer/test/fixtures/**
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 10

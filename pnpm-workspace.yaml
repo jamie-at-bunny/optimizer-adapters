@@ -10,6 +10,9 @@ savePrefix: ""
 # Install only on the Node version in .nvmrc's major, which CI uses too.
 engineStrict: true
 
+# Refuse to resolve any version published less than three days ago, so a compromised release has time to be pulled.
+minimumReleaseAge: 4320
+
 onlyBuiltDependencies:
   - esbuild
   - sharp
