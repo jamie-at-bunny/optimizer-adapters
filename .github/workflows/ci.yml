@@ -291,8 +291,7 @@ jobs:
     permissions:
       contents: read
       deployments: write
-    env:
-      BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
+    # BUNNYNET_API_KEY is set only on the steps that call the bunny.net CLI, so install and the playground builds never see it.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -466,10 +465,12 @@ jobs:
       - name: Deploy the Edge Scripting playground's middleware
         if: vars.EDGESCRIPT_PLAYGROUND_HOST != '' && vars.EDGESCRIPT_PLAYGROUND_SCRIPT_ID != ''
         env:
+          BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
           SCRIPT_ID: ${{ vars.EDGESCRIPT_PLAYGROUND_SCRIPT_ID }}
         run: npx -y @bunny.net/cli@0.24.0 scripts deploy playgrounds/edgescript/dist/script.js "$SCRIPT_ID"
       - name: Prune old deploys
         env:
+          BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
           ANGULAR_PLAYGROUND_HOST: ${{ vars.ANGULAR_PLAYGROUND_HOST }}
           NUXT_PLAYGROUND_HOST: ${{ vars.NUXT_PLAYGROUND_HOST }}
           SVELTEKIT_PLAYGROUND_HOST: ${{ vars.SVELTEKIT_PLAYGROUND_HOST }}
