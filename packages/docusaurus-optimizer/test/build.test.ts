@@ -95,7 +95,7 @@ describe('docusaurus build with Rspack', () => {
 
   test('remote images', () => {
     expect(attr(image(html, 'remote-zone'), 'src')).toBe(`${zone}/img/public.jpg?width=1920`);
-    expect(attr(image(html, 'remote-other-zone'), 'src')).toBe('https://uploads.b-cdn.net/img/public.jpg?width=1920');
+    expect(attr(image(html, 'remote-other-zone'), 'src')).toBe('https://uploads.b-cdn.net/public.jpg?width=1920');
     expect(attr(image(html, 'remote-passthrough'), 'src')).toBe('https://picsum.photos/id/1015/600/400');
     expect(attr(image(html, 'remote-passthrough'), 'srcset')).toBeUndefined();
   });
