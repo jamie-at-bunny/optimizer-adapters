@@ -1,0 +1,221 @@
+# default
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=1568
+  width: 1568
+  height: 822
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# width
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800
+  width: 800
+  height: 419
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# crop-center
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?crop=822,822&width=400
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# crop-top
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?crop=1568,523&crop_gravity=north&width=600
+  width: 600
+  height: 200
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# crop-bottom-right
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?crop=822,822&crop_gravity=east&width=400
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# crop-percent
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?crop=822,822,560,0&width=400
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# contain
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=400&height=400
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# quality-format
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800&quality=25&format=avif
+  width: 800
+  height: 419
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# png
+img
+  src: https://demo.b-cdn.net/_astro/desk.[hash].png?width=450
+  width: 450
+  height: 236
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# constrained
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800
+  srcset: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=640 640w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=750 750w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800 800w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=828 828w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=960 960w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=1080 1080w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=1280 1280w
+  sizes: (min-width: 800px) 800px, 100vw
+  width: 800
+  height: 419
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# full-width
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=1568
+  srcset: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=640 640w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=750 750w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=828 828w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=960 960w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=1080 1080w
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=1280 1280w
+  sizes: 100vw
+  width: 1568
+  height: 822
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# fixed
+img
+  src: https://demo.b-cdn.net/_astro/desk.[hash].png?crop=1233,822&width=300
+  srcset: https://demo.b-cdn.net/_astro/desk.[hash].png?crop=1233,822&width=300 300w
+          https://demo.b-cdn.net/_astro/desk.[hash].png?crop=1233,822&width=600 600w
+  sizes: 300px
+  width: 300
+  height: 200
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# densities
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=400
+  srcset: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=600 1.5x
+          https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800 2x
+  width: 400
+  height: 210
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# picture
+source
+  srcset: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800&format=avif
+  type: image/avif
+
+source
+  srcset: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800&format=webp
+  type: image/webp
+
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800&format=jpeg
+  width: 800
+  height: 419
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# bunny-prop
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=600&blur=20&sharpen=true
+  width: 600
+  height: 315
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# svg
+img
+  src: https://demo.b-cdn.net/_astro/logo.[hash].svg
+  width: 160
+  height: 48
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# public
+img
+  src: https://demo.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# remote-zone
+img
+  src: https://demo.b-cdn.net/public.jpg?aspect_ratio=3:1&width=600
+  width: 600
+  height: 200
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# remote-other-zone
+img
+  src: https://other-zone.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# remote-allowed
+img
+  src: https://images.unsplash.com/photo-1506905925346-21bda4d32df4
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# remote-passthrough
+img
+  src: https://picsum.photos/id/1015/600/400
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+# get-image
+div
+  data-background: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?crop=1568,392&crop_gravity=south&width=1200&format=avif
+  style: background-image: url('https://demo.b-cdn.net/_astro/landscape.[hash].jpg?crop=1568,392&crop_gravity=south&width=1200&format=avif'); background-size: cover; aspect-ratio: 4 / 1;

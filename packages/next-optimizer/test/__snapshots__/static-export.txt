@@ -1,0 +1,102 @@
+# static
+img
+  src: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=3840
+  srcset: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1920 1x
+          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=3840 2x
+  width: 1568
+  height: 822
+  loading: lazy
+  decoding: async
+
+# sized
+img
+  src: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1920
+  srcset: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=828 1x
+          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1920 2x
+  width: 800
+  height: 419
+  loading: lazy
+  decoding: async
+
+# responsive
+img
+  src: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=3840
+  srcset: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=640 640w
+          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=750 750w
+          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=828 828w
+          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1080 1080w
+          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1200 1200w
+          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1920 1920w
+          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=2048 2048w
+          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=3840 3840w
+  sizes: 100vw
+  width: 1568
+  height: 822
+  loading: lazy
+  decoding: async
+
+# quality
+img
+  src: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1920&quality=50
+  srcset: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=640&quality=50 1x
+          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1920&quality=50 2x
+  width: 640
+  height: 336
+  loading: lazy
+  decoding: async
+
+# public
+img
+  src: https://demo.b-cdn.net/public.jpg?width=1200
+  srcset: https://demo.b-cdn.net/public.jpg?width=640 1x
+          https://demo.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+
+# params
+img
+  src: https://demo.b-cdn.net/public.jpg?blur=20&sharpen=true&width=1200
+  srcset: https://demo.b-cdn.net/public.jpg?blur=20&sharpen=true&width=640 1x
+          https://demo.b-cdn.net/public.jpg?blur=20&sharpen=true&width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+
+# remote-zone
+img
+  src: https://demo.b-cdn.net/public.jpg?width=1200
+  srcset: https://demo.b-cdn.net/public.jpg?width=640 1x
+          https://demo.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+
+# remote-other-zone
+img
+  src: https://other-zone.b-cdn.net/public.jpg?width=1200
+  srcset: https://other-zone.b-cdn.net/public.jpg?width=640 1x
+          https://other-zone.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+
+# remote-passthrough
+img
+  src: https://picsum.photos/id/1015/600/400
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+
+# svg
+img
+  src: /_next/static/media/logo.[hash].svg
+  width: 160
+  height: 48
+  loading: lazy
+  decoding: async

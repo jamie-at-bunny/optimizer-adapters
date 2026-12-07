@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 
+import { imageSnapshot, snapshotFile } from '../../optimizer-core/test/image-snapshot.js';
+
 /** SvelteKit 2 on Vite 7, with `svelte.config.js`, `$lib` and a base path. The playground covers SvelteKit 3. */
 const fixture = resolve(import.meta.dirname, 'fixtures/kit2');
 const vite = join(fixture, 'node_modules/vite/bin/vite.js');
@@ -41,6 +43,10 @@ describe('SvelteKit 2', () => {
       file.startsWith('landscape.'),
     );
     asset = `${zone}/docs/_app/immutable/assets/${name}`;
+  });
+
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('kit2'));
   });
 
   test('imported images keep the base path and their original size', () => {

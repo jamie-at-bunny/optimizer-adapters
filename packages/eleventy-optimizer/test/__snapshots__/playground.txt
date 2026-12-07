@@ -1,0 +1,75 @@
+# markdown
+img
+  src: https://my-zone.b-cdn.net/landscape.jpg?width=1920
+  srcset: https://my-zone.b-cdn.net/landscape.jpg?width=640 640w
+          https://my-zone.b-cdn.net/landscape.jpg?width=960 960w
+          https://my-zone.b-cdn.net/landscape.jpg?width=1280 1280w
+          https://my-zone.b-cdn.net/landscape.jpg?width=1920 1920w
+  sizes: (min-width: 400px) 400px, 100vw
+
+# html-width
+img
+  src: https://my-zone.b-cdn.net/landscape.jpg?width=400
+  srcset: https://my-zone.b-cdn.net/landscape.jpg?width=400 1x
+          https://my-zone.b-cdn.net/landscape.jpg?width=800 2x
+  width: 400
+
+# crop
+img
+  src: https://my-zone.b-cdn.net/landscape.jpg?aspect_ratio=1:1&width=400
+  srcset: https://my-zone.b-cdn.net/landscape.jpg?aspect_ratio=1:1&width=400 1x
+          https://my-zone.b-cdn.net/landscape.jpg?aspect_ratio=1:1&width=800 2x
+  width: 400
+  height: 400
+
+# relative
+img
+  src: https://my-zone.b-cdn.net/blog/photo.jpg?width=400
+  srcset: https://my-zone.b-cdn.net/blog/photo.jpg?width=400 1x
+          https://my-zone.b-cdn.net/blog/photo.jpg?width=800 2x
+  width: 400
+
+# query-params
+img
+  src: https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1920
+  srcset: https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=640 640w
+          https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=960 960w
+          https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1280 1280w
+          https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1920 1920w
+  sizes: (min-width: 400px) 400px, 100vw
+
+# remote-zone
+img
+  src: https://my-zone.b-cdn.net/public.jpg?width=1920
+  srcset: https://my-zone.b-cdn.net/public.jpg?width=640 640w
+          https://my-zone.b-cdn.net/public.jpg?width=960 960w
+          https://my-zone.b-cdn.net/public.jpg?width=1280 1280w
+          https://my-zone.b-cdn.net/public.jpg?width=1920 1920w
+  sizes: (min-width: 400px) 400px, 100vw
+
+# remote-other-zone
+img
+  src: https://uploads.b-cdn.net/public.jpg?width=1920
+  srcset: https://uploads.b-cdn.net/public.jpg?width=640 640w
+          https://uploads.b-cdn.net/public.jpg?width=960 960w
+          https://uploads.b-cdn.net/public.jpg?width=1280 1280w
+          https://uploads.b-cdn.net/public.jpg?width=1920 1920w
+  sizes: (min-width: 400px) 400px, 100vw
+
+# remote-passthrough
+img
+  src: https://picsum.photos/id/1015/600/400
+
+# ignore
+img
+  src: /public.jpg
+  width: 400
+
+# svg
+img
+  src: https://my-zone.b-cdn.net/logo.svg
+
+# filter
+div
+  data-src: https://my-zone.b-cdn.net/landscape.jpg?width=1200
+  style: background-image: url(https://my-zone.b-cdn.net/landscape.jpg?width=1200)

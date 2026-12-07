@@ -1,0 +1,137 @@
+# fixed
+img
+  src: https://demo.b-cdn.net/landscape.jpg
+  srcset: https://demo.b-cdn.net/landscape.jpg?width=800 1x
+          https://demo.b-cdn.net/landscape.jpg?width=1600 2x
+  width: 800
+  height: 419
+  loading: eager
+  decoding: sync
+  fetchpriority: high
+
+# responsive
+img
+  src: https://demo.b-cdn.net/landscape.jpg
+  srcset: https://demo.b-cdn.net/landscape.jpg?width=640 640w
+          https://demo.b-cdn.net/landscape.jpg?width=750 750w
+          https://demo.b-cdn.net/landscape.jpg?width=828 828w
+          https://demo.b-cdn.net/landscape.jpg?width=1080 1080w
+          https://demo.b-cdn.net/landscape.jpg?width=1200 1200w
+          https://demo.b-cdn.net/landscape.jpg?width=1920 1920w
+          https://demo.b-cdn.net/landscape.jpg?width=2048 2048w
+          https://demo.b-cdn.net/landscape.jpg?width=3840 3840w
+  sizes: auto, 100vw
+  width: 1568
+  height: 822
+  loading: lazy
+  decoding: auto
+  fetchpriority: auto
+
+# fill
+img
+  src: https://demo.b-cdn.net/landscape.jpg
+  srcset: https://demo.b-cdn.net/landscape.jpg?width=16 16w
+          https://demo.b-cdn.net/landscape.jpg?width=32 32w
+          https://demo.b-cdn.net/landscape.jpg?width=48 48w
+          https://demo.b-cdn.net/landscape.jpg?width=64 64w
+          https://demo.b-cdn.net/landscape.jpg?width=96 96w
+          https://demo.b-cdn.net/landscape.jpg?width=128 128w
+          https://demo.b-cdn.net/landscape.jpg?width=256 256w
+          https://demo.b-cdn.net/landscape.jpg?width=384 384w
+          https://demo.b-cdn.net/landscape.jpg?width=640 640w
+          https://demo.b-cdn.net/landscape.jpg?width=750 750w
+          https://demo.b-cdn.net/landscape.jpg?width=828 828w
+          https://demo.b-cdn.net/landscape.jpg?width=1080 1080w
+          https://demo.b-cdn.net/landscape.jpg?width=1200 1200w
+          https://demo.b-cdn.net/landscape.jpg?width=1920 1920w
+          https://demo.b-cdn.net/landscape.jpg?width=2048 2048w
+          https://demo.b-cdn.net/landscape.jpg?width=3840 3840w
+  sizes: auto, (min-width: 800px) 33vw, 100vw
+  loading: lazy
+  decoding: auto
+  fetchpriority: auto
+
+# relative
+img
+  src: https://demo.b-cdn.net/public.jpg
+  srcset: https://demo.b-cdn.net/public.jpg?width=600 1x
+          https://demo.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: auto
+  fetchpriority: auto
+
+# loader-params
+img
+  src: https://demo.b-cdn.net/public.jpg?blur=20&sharpen=true
+  srcset: https://demo.b-cdn.net/public.jpg?blur=20&sharpen=true&width=600 1x
+          https://demo.b-cdn.net/public.jpg?blur=20&sharpen=true&width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: auto
+  fetchpriority: auto
+
+# query-params
+img
+  src: https://demo.b-cdn.net/public.jpg?saturation=-100
+  srcset: https://demo.b-cdn.net/public.jpg?saturation=-100&width=600 1x
+          https://demo.b-cdn.net/public.jpg?saturation=-100&width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: auto
+  fetchpriority: auto
+
+# placeholder
+img
+  src: https://demo.b-cdn.net/landscape.jpg
+  srcset: https://demo.b-cdn.net/landscape.jpg?width=800 1x
+          https://demo.b-cdn.net/landscape.jpg?width=1600 2x
+  width: 800
+  height: 419
+  loading: lazy
+  decoding: auto
+  fetchpriority: auto
+  style: background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; background-image: url("https://demo.b-cdn.net/landscape.jpg?width=30&quality=20"); filter: blur(15px);
+
+# remote-zone
+img
+  src: https://demo.b-cdn.net/public.jpg
+  srcset: https://demo.b-cdn.net/public.jpg?width=600 1x
+          https://demo.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: auto
+  fetchpriority: auto
+
+# remote-other-zone
+img
+  src: https://other-zone.b-cdn.net/public.jpg
+  srcset: https://other-zone.b-cdn.net/public.jpg?width=600 1x
+          https://other-zone.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: auto
+  fetchpriority: auto
+
+# remote-passthrough
+img
+  src: https://picsum.photos/id/1015/600/400
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: auto
+  fetchpriority: auto
+
+# svg
+img
+  src: https://demo.b-cdn.net/logo.svg
+  width: 160
+  height: 48
+  loading: lazy
+  decoding: auto
+  fetchpriority: auto

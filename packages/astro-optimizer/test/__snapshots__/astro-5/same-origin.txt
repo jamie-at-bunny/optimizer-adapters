@@ -1,0 +1,23 @@
+img
+  src: /_astro/landscape.[hash].jpg?crop=1067,1067,133,0&width=400
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+img
+  src: /public.jpg?aspect_ratio=3:2&width=600
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto
+
+img
+  src: https://demo.b-cdn.net/remote.jpg
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+  fetchpriority: auto

@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 
+import { imageSnapshot, snapshotFile } from '../../optimizer-core/test/image-snapshot.js';
+
 const playground = resolve(import.meta.dirname, '../../../playgrounds/rehype');
 
 function image(html: string, id: string): string {
@@ -32,6 +34,10 @@ describe('playground build', () => {
 
     expect(result.status, result.stderr).toBe(0);
     html = readFileSync(join(playground, 'dist/index.html'), 'utf8');
+  });
+
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('playground'));
   });
 
   test('Markdown images get a responsive srcset', () => {

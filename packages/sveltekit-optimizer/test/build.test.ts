@@ -4,6 +4,8 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 
+import { imageSnapshot, snapshotFile } from '../../optimizer-core/test/image-snapshot.js';
+
 const playground = resolve(import.meta.dirname, '../../../playgrounds/sveltekit');
 const vite = join(dirname(createRequire(join(playground, 'package.json')).resolve('vite/package.json')), 'bin/vite.js');
 const zone = 'https://my-zone.b-cdn.net';
@@ -48,6 +50,10 @@ describe('vite build', () => {
       file.startsWith('landscape.'),
     );
     asset = `${zone}/_app/immutable/assets/${name}`;
+  });
+
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('build'));
   });
 
   test('imported images use their original size, without a 2x larger than the original', () => {

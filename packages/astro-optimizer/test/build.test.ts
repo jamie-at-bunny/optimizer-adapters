@@ -7,6 +7,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
+import { imageSnapshot, snapshotFile } from '../../optimizer-core/test/image-snapshot.js';
+
 const playground = resolve(import.meta.dirname, '../../../playgrounds/astro');
 const basePathFixture = resolve(import.meta.dirname, 'fixtures/base-path');
 const ssrFixture = resolve(import.meta.dirname, 'fixtures/ssr');
@@ -83,6 +85,14 @@ describe('playground build', () => {
     html = readFileSync(join(playground, 'dist/index.html'), 'utf8');
     markdown = decodeAmpersands(readFileSync(join(playground, 'dist/markdown/index.html'), 'utf8'));
     assets = readdirSync(join(playground, 'dist/_astro'));
+  });
+
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('playground'));
+  });
+
+  test('renders the same Markdown images as the snapshot', async () => {
+    await expect(imageSnapshot(markdown)).toMatchFileSnapshot(snapshotFile('playground-markdown'));
   });
 
   test('keeps the original images in the output so the Pull Zone can fetch them', () => {
@@ -237,6 +247,14 @@ describe('base path, global params and global layout', () => {
     markdown = decodeAmpersands(readFileSync(join(basePathFixture, 'dist/post/index.html'), 'utf8'));
   });
 
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('base-path'));
+  });
+
+  test('renders the same Markdown images as the snapshot', async () => {
+    await expect(imageSnapshot(markdown)).toMatchFileSnapshot(snapshotFile('base-path-markdown'));
+  });
+
   test('keeps the base path and normalises the domain', () => {
     expect(attr(html, 'src')).toMatch(
       /^https:\/\/cdn\.example\.com\/docs\/_astro\/landscape\.[\w-]+\.jpg\?width=800&sharpen=true$/,
@@ -271,6 +289,10 @@ describe('same-origin, no domain', () => {
   beforeAll(() => {
     astro('build', sameOriginFixture);
     html = decodeAmpersands(readFileSync(join(sameOriginFixture, 'dist/index.html'), 'utf8'));
+  });
+
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('same-origin'));
   });
 
   function src(alt: string): string | undefined {

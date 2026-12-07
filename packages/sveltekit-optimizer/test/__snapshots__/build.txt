@@ -1,0 +1,140 @@
+# imported
+img
+  src: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=800
+  srcset: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=800 1x
+  width: 800
+  height: 419
+  loading: eager
+  decoding: async
+  fetchpriority: high
+
+# responsive
+img
+  src: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=1568
+  srcset: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=640 640w
+          https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=750 750w
+          https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=828 828w
+          https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=1080 1080w
+          https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=1200 1200w
+          https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=1568 1568w
+  sizes: (min-width: 400px) 400px, 100vw
+  width: 1568
+  height: 822
+  loading: lazy
+  decoding: async
+
+# crop
+img
+  src: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?crop=822,822&width=400
+  srcset: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?crop=822,822&width=400 1x
+          https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?crop=822,822&width=800 2x
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+
+# crop-right
+img
+  src: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?crop=822,822&crop_gravity=east&width=400
+  srcset: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?crop=822,822&crop_gravity=east&width=400 1x
+          https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?crop=822,822&crop_gravity=east&width=800 2x
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+
+# crop-percentage
+img
+  src: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?crop=822,822,187,0&width=400
+  srcset: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?crop=822,822,187,0&width=400 1x
+          https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?crop=822,822,187,0&width=800 2x
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+
+# contain
+img
+  src: https://my-zone.b-cdn.net/landscape.jpg?width=400&height=400
+  srcset: https://my-zone.b-cdn.net/landscape.jpg?width=400&height=400 1x
+          https://my-zone.b-cdn.net/landscape.jpg?width=800&height=800 2x
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+
+# static
+img
+  src: https://my-zone.b-cdn.net/landscape.jpg?aspect_ratio=4:3&width=400
+  srcset: https://my-zone.b-cdn.net/landscape.jpg?aspect_ratio=4:3&width=400 1x
+          https://my-zone.b-cdn.net/landscape.jpg?aspect_ratio=4:3&width=800 2x
+  width: 400
+  height: 300
+  loading: lazy
+  decoding: async
+
+# format
+img
+  src: https://my-zone.b-cdn.net/landscape.jpg?width=640&quality=50&format=webp
+  srcset: https://my-zone.b-cdn.net/landscape.jpg?width=640&quality=50&format=webp 1x
+          https://my-zone.b-cdn.net/landscape.jpg?width=1280&quality=50&format=webp 2x
+  width: 640
+  loading: lazy
+  decoding: async
+
+# params
+img
+  src: https://my-zone.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600&blur=20&sharpen=true
+  srcset: https://my-zone.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600&blur=20&sharpen=true 1x
+          https://my-zone.b-cdn.net/public.jpg?aspect_ratio=3:2&width=1200&blur=20&sharpen=true 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+
+# query-params
+img
+  src: https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=600
+  srcset: https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=600 1x
+          https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1200 2x
+  width: 600
+  loading: lazy
+  decoding: async
+
+# remote-zone
+img
+  src: https://my-zone.b-cdn.net/public.jpg?width=600
+  srcset: https://my-zone.b-cdn.net/public.jpg?width=600 1x
+          https://my-zone.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  loading: lazy
+  decoding: async
+
+# remote-other-zone
+img
+  src: https://uploads.b-cdn.net/public.jpg?width=600
+  srcset: https://uploads.b-cdn.net/public.jpg?width=600 1x
+          https://uploads.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  loading: lazy
+  decoding: async
+
+# remote-passthrough
+img
+  src: https://picsum.photos/id/1015/600/400
+  width: 600
+  loading: lazy
+  decoding: async
+
+# svg
+img
+  src: https://my-zone.b-cdn.net/logo.svg
+  width: 160
+  height: 48
+  loading: lazy
+  decoding: async
+
+# helper
+div
+  data-src: https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=1200
+  style: background-image: url(https://my-zone.b-cdn.net/_app/immutable/assets/landscape.[hash].jpg?width=1200);

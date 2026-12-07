@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 
+import { imageSnapshot, snapshotFile } from '../../optimizer-core/test/image-snapshot.js';
+
 const playground = resolve(import.meta.dirname, '../../../playgrounds/eleventy');
 // Eleventy doesn't export its package.json, so resolve its binary through the playground's own install.
 const eleventy = join(playground, 'node_modules/@11ty/eleventy/cmd.cjs');
@@ -36,6 +38,10 @@ describe('eleventy build', () => {
 
     expect(result.status, result.stderr || result.stdout).toBe(0);
     html = readFileSync(join(playground, '_site/index.html'), 'utf8');
+  });
+
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('playground'));
   });
 
   test('Markdown images get a responsive srcset', () => {

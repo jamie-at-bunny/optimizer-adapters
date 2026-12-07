@@ -61,6 +61,18 @@ pnpm docusaurus:build
 
 The tests build real Astro, Next.js, Angular, Nuxt and SvelteKit projects, so they take a minute. CI also runs them against Astro 5.16.6, 6 and 7, Next.js 15 and 16, Angular 20, 21 and 22, and Nuxt 4.4 with Nuxt Image 2.0.
 
+### Snapshots
+
+Each build test also records every image the playground renders in `test/__snapshots__/*.txt`, using `packages/optimizer-core/test/image-snapshot.ts`: its URLs, one `srcset` candidate per line, and its sizes and loading hints, case by case. Hashed file names read `[hash]`, and nothing else the framework renders is kept, so the snapshot only changes when an image does. A change to an integration, or a framework release that renders images differently, fails the test until the snapshot is updated:
+
+```sh
+pnpm --filter @bunny.net/astro-optimizer exec vitest run -u
+```
+
+Read the diff before committing it. CI never writes snapshots, so a missing one fails there too.
+
+A matrix job on an older framework version that renders images differently sets `SNAPSHOT_VARIANT`, and keeps its snapshots in `__snapshots__/<variant>/`. Astro 5 and Nuxt Image 2.0.0 have one; every other version must match the main snapshots. To update a variant, install that version as the job in `ci.yml` does and run the tests with the variable set.
+
 ## Testing on a real Pull Zone
 
 1. Deploy a playground's build output anywhere public.

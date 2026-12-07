@@ -4,6 +4,8 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 
+import { imageSnapshot, snapshotFile } from '../../optimizer-core/test/image-snapshot.js';
+
 const playground = resolve(import.meta.dirname, '../../../playgrounds/docusaurus');
 const docusaurus = join(
   dirname(createRequire(join(playground, 'package.json')).resolve('@docusaurus/core/package.json')),
@@ -57,6 +59,10 @@ describe('docusaurus build with Rspack', () => {
     run(['build']);
     html = readFileSync(join(playground, 'build/index.html'), 'utf8');
     asset = `${zone}/assets/images/${readdirSync(join(playground, 'build/assets/images')).find((file) => file.startsWith('desk-'))}`;
+  });
+
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('rspack'));
   });
 
   test('Markdown images with relative paths get a srcset up to the original width', () => {
@@ -131,6 +137,10 @@ describe('docusaurus build with webpack and a base URL', () => {
     // `out` keeps the Rspack build's output, and is ignored like `build`.
     run(['build', '--out-dir', 'out'], { DOCUSAURUS_BUNDLER: 'webpack', BASE_URL: '/docs/' });
     html = readFileSync(join(playground, 'out/index.html'), 'utf8');
+  });
+
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('webpack-base-url'));
   });
 
   test('bundled images keep the base URL', () => {

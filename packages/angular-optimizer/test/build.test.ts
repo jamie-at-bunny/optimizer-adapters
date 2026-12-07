@@ -6,6 +6,8 @@ import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
+import { imageSnapshot, snapshotFile } from '../../optimizer-core/test/image-snapshot.js';
+
 const playground = resolve(import.meta.dirname, '../../../playgrounds/angular');
 const ng = createRequire(join(playground, 'package.json')).resolve('@angular/cli/bin/ng.js');
 
@@ -56,6 +58,10 @@ describe('prerendered build', () => {
     }
 
     html = readFileSync(join(playground, 'dist/browser/index.html'), 'utf8');
+  });
+
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('prerendered'));
   });
 
   test('fixed images get 1x and 2x widths from the Pull Zone', () => {

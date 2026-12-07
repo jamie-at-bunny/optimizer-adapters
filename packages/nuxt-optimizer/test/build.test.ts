@@ -7,6 +7,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
+import { imageSnapshot, snapshotFile } from '../../optimizer-core/test/image-snapshot.js';
+
 const playground = resolve(import.meta.dirname, '../../../playgrounds/nuxt');
 const nuxt = join(
   dirname(createRequire(join(playground, 'package.json')).resolve('nuxt/package.json')),
@@ -66,6 +68,10 @@ describe('nuxt generate', () => {
     }
 
     html = readFileSync(join(playground, '.output/public/index.html'), 'utf8');
+  });
+
+  test('renders the same images as the snapshot', async () => {
+    await expect(imageSnapshot(html)).toMatchFileSnapshot(snapshotFile('generate'));
   });
 
   test('fixed images get 1x and 2x widths, cropped to their aspect ratio', () => {

@@ -34,6 +34,8 @@ jobs:
         include:
           - astro: "5.16.6"
             adapter: "9.5.5"
+            # Astro 5 adds fetchpriority="auto" to every image, so it has snapshots of its own.
+            snapshots: astro-5
           - astro: "6.4.8"
             adapter: "10.1.4"
           - astro: "7"
@@ -59,6 +61,8 @@ jobs:
           pnpm --filter @bunny.net/astro-optimizer add -D astro@${{ matrix.astro }} @astrojs/node@${{ matrix.adapter }}
           pnpm --filter astro-playground add astro@${{ matrix.astro }}
       - run: pnpm --filter @bunny.net/astro-optimizer test
+        env:
+          SNAPSHOT_VARIANT: ${{ matrix.snapshots }}
 
   next:
     runs-on: ubuntu-latest
@@ -131,6 +135,8 @@ jobs:
         include:
           - nuxt: "4.4.8"
             image: "2.0.0"
+            # Nuxt Image 2.0.0 ends its sizes breakpoints a pixel lower, so it has snapshots of its own.
+            snapshots: nuxt-image-2.0
           - nuxt: "4"
             image: "2"
     name: Nuxt ${{ matrix.nuxt }}, Nuxt Image ${{ matrix.image }}
@@ -150,6 +156,8 @@ jobs:
           pnpm --filter @bunny.net/nuxt-optimizer add -D nuxt@${{ matrix.nuxt }} @nuxt/image@${{ matrix.image }}
           pnpm --filter nuxt-playground add nuxt@${{ matrix.nuxt }} @nuxt/image@${{ matrix.image }}
       - run: pnpm --filter @bunny.net/nuxt-optimizer test
+        env:
+          SNAPSHOT_VARIANT: ${{ matrix.snapshots }}
 
   sveltekit:
     runs-on: ubuntu-latest

@@ -1,0 +1,140 @@
+# fixed
+img
+  src: https://demo.b-cdn.net/landscape.jpg?aspect_ratio=800:419&width=800
+  srcset: https://demo.b-cdn.net/landscape.jpg?aspect_ratio=800:419&width=800 1x
+          https://demo.b-cdn.net/landscape.jpg?aspect_ratio=800:419&width=1600 2x
+  width: 800
+  height: 419
+
+# responsive
+img
+  src: https://demo.b-cdn.net/landscape.jpg?aspect_ratio=40:21&width=1280
+  srcset: https://demo.b-cdn.net/landscape.jpg?aspect_ratio=128:67&width=384 384w
+          https://demo.b-cdn.net/landscape.jpg?aspect_ratio=40:21&width=400 400w
+          https://demo.b-cdn.net/landscape.jpg?aspect_ratio=40:21&width=640 640w
+          https://demo.b-cdn.net/landscape.jpg?aspect_ratio=128:67&width=768 768w
+          https://demo.b-cdn.net/landscape.jpg?aspect_ratio=40:21&width=800 800w
+          https://demo.b-cdn.net/landscape.jpg?aspect_ratio=40:21&width=1280 1280w
+  sizes: (max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px
+  width: 1568
+  height: 822
+
+# crop
+img
+  src: https://demo.b-cdn.net/landscape.jpg?aspect_ratio=1:1&width=400
+  srcset: https://demo.b-cdn.net/landscape.jpg?aspect_ratio=1:1&width=400 1x
+          https://demo.b-cdn.net/landscape.jpg?aspect_ratio=1:1&width=800 2x
+  width: 400
+  height: 400
+
+# crop-right
+img
+  src: https://demo.b-cdn.net/landscape.jpg?aspect_ratio=1:1&crop_gravity=east&width=400
+  srcset: https://demo.b-cdn.net/landscape.jpg?aspect_ratio=1:1&crop_gravity=east&width=400 1x
+          https://demo.b-cdn.net/landscape.jpg?aspect_ratio=1:1&crop_gravity=east&width=800 2x
+  width: 400
+  height: 400
+
+# contain
+img
+  src: https://demo.b-cdn.net/landscape.jpg?width=400&height=400
+  srcset: https://demo.b-cdn.net/landscape.jpg?width=400&height=400 1x
+          https://demo.b-cdn.net/landscape.jpg?width=800&height=800 2x
+  width: 400
+  height: 400
+
+# format
+img
+  src: https://demo.b-cdn.net/landscape.jpg?width=640&quality=50&format=webp
+  srcset: https://demo.b-cdn.net/landscape.jpg?width=640&quality=50&format=webp 1x
+          https://demo.b-cdn.net/landscape.jpg?width=1280&quality=50&format=webp 2x
+  width: 640
+
+# picture
+source
+  srcset: https://demo.b-cdn.net/landscape.jpg?width=640&format=avif 640w
+          https://demo.b-cdn.net/landscape.jpg?width=768&format=avif 768w
+          https://demo.b-cdn.net/landscape.jpg?width=1024&format=avif 1024w
+          https://demo.b-cdn.net/landscape.jpg?width=1280&format=avif 1280w
+          https://demo.b-cdn.net/landscape.jpg?width=1536&format=avif 1536w
+          https://demo.b-cdn.net/landscape.jpg?width=2048&format=avif 2048w
+          https://demo.b-cdn.net/landscape.jpg?width=2560&format=avif 2560w
+          https://demo.b-cdn.net/landscape.jpg?width=3072&format=avif 3072w
+  sizes: (max-width: 768px) 640px, (max-width: 1024px) 768px, (max-width: 1280px) 1024px, (max-width: 1536px) 1280px, 1536px
+  type: image/avif
+
+source
+  srcset: https://demo.b-cdn.net/landscape.jpg?width=640&format=webp 640w
+          https://demo.b-cdn.net/landscape.jpg?width=768&format=webp 768w
+          https://demo.b-cdn.net/landscape.jpg?width=1024&format=webp 1024w
+          https://demo.b-cdn.net/landscape.jpg?width=1280&format=webp 1280w
+          https://demo.b-cdn.net/landscape.jpg?width=1536&format=webp 1536w
+          https://demo.b-cdn.net/landscape.jpg?width=2048&format=webp 2048w
+          https://demo.b-cdn.net/landscape.jpg?width=2560&format=webp 2560w
+          https://demo.b-cdn.net/landscape.jpg?width=3072&format=webp 3072w
+  sizes: (max-width: 768px) 640px, (max-width: 1024px) 768px, (max-width: 1280px) 1024px, (max-width: 1536px) 1280px, 1536px
+  type: image/webp
+
+img
+  src: https://demo.b-cdn.net/landscape.jpg?width=3072&format=jpeg
+  srcset: https://demo.b-cdn.net/landscape.jpg?width=640&format=jpeg 640w
+          https://demo.b-cdn.net/landscape.jpg?width=768&format=jpeg 768w
+          https://demo.b-cdn.net/landscape.jpg?width=1024&format=jpeg 1024w
+          https://demo.b-cdn.net/landscape.jpg?width=1280&format=jpeg 1280w
+          https://demo.b-cdn.net/landscape.jpg?width=1536&format=jpeg 1536w
+          https://demo.b-cdn.net/landscape.jpg?width=2048&format=jpeg 2048w
+          https://demo.b-cdn.net/landscape.jpg?width=2560&format=jpeg 2560w
+          https://demo.b-cdn.net/landscape.jpg?width=3072&format=jpeg 3072w
+  sizes: (max-width: 768px) 640px, (max-width: 1024px) 768px, (max-width: 1280px) 1024px, (max-width: 1536px) 1280px, 1536px
+  width: 640
+
+# modifiers
+img
+  src: https://demo.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600&blur=20&sharpen=true
+  srcset: https://demo.b-cdn.net/public.jpg?aspect_ratio=3:2&width=600&blur=20&sharpen=true 1x
+          https://demo.b-cdn.net/public.jpg?aspect_ratio=3:2&width=1200&blur=20&sharpen=true 2x
+  width: 600
+  height: 400
+
+# query-params
+img
+  src: https://demo.b-cdn.net/public.jpg?saturation=-100&width=600
+  srcset: https://demo.b-cdn.net/public.jpg?saturation=-100&width=600 1x
+          https://demo.b-cdn.net/public.jpg?saturation=-100&width=1200 2x
+  width: 600
+
+# remote-zone
+img
+  src: https://demo.b-cdn.net/public.jpg?width=600
+  srcset: https://demo.b-cdn.net/public.jpg?width=600 1x
+          https://demo.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+
+# remote-other-zone
+img
+  src: https://other-zone.b-cdn.net/public.jpg?width=600
+  srcset: https://other-zone.b-cdn.net/public.jpg?width=600 1x
+          https://other-zone.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+
+# remote-passthrough
+img
+  src: https://picsum.photos/id/1015/600/400
+  srcset: https://picsum.photos/id/1015/600/400 1x
+          https://picsum.photos/id/1015/600/400 2x
+  width: 600
+
+# deferred
+(no images)
+
+# after-await
+img
+  src: https://demo.b-cdn.net/landscape.jpg?width=200
+
+# svg
+img
+  src: https://demo.b-cdn.net/logo.svg
+  srcset: https://demo.b-cdn.net/logo.svg 1x
+          https://demo.b-cdn.net/logo.svg 2x
+  width: 160
+  height: 48

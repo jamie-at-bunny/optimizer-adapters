@@ -1,0 +1,88 @@
+# relative
+img
+  src: https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?width=1568
+  srcset: https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?width=640 640w
+          https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?width=960 960w
+          https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?width=1280 1280w
+          https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?width=1568 1568w
+  sizes: (min-width: 400px) 400px, 100vw
+  width: 1568
+  height: 822
+  loading: lazy
+  decoding: async
+
+# static
+img
+  src: https://my-zone.b-cdn.net/assets/images/public-[hash].jpg?width=1200
+  srcset: https://my-zone.b-cdn.net/assets/images/public-[hash].jpg?width=640 640w
+          https://my-zone.b-cdn.net/assets/images/public-[hash].jpg?width=960 960w
+          https://my-zone.b-cdn.net/assets/images/public-[hash].jpg?width=1200 1200w
+  sizes: (min-width: 400px) 400px, 100vw
+  width: 1200
+  height: 629
+  loading: lazy
+  decoding: async
+
+# relative-params
+img
+  src: https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?saturation=-100&width=1568
+  srcset: https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?saturation=-100&width=640 640w
+          https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?saturation=-100&width=960 960w
+          https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?saturation=-100&width=1280 1280w
+          https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?saturation=-100&width=1568 1568w
+  sizes: (min-width: 400px) 400px, 100vw
+  width: 1568
+  height: 822
+  loading: lazy
+  decoding: async
+
+# require-crop
+img
+  src: https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?crop=822,822&width=400
+  srcset: https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?crop=822,822&width=400 1x
+          https://my-zone.b-cdn.net/assets/images/desk-[hash].jpg?crop=822,822&width=800 2x
+  width: 400
+  height: 400
+
+# literal-width
+img
+  src: https://my-zone.b-cdn.net/img/public.jpg?width=400
+  srcset: https://my-zone.b-cdn.net/img/public.jpg?width=400 1x
+          https://my-zone.b-cdn.net/img/public.jpg?width=800 2x
+  width: 400
+
+# remote-zone
+img
+  src: https://my-zone.b-cdn.net/img/public.jpg?width=1920
+  srcset: https://my-zone.b-cdn.net/img/public.jpg?width=640 640w
+          https://my-zone.b-cdn.net/img/public.jpg?width=960 960w
+          https://my-zone.b-cdn.net/img/public.jpg?width=1280 1280w
+          https://my-zone.b-cdn.net/img/public.jpg?width=1920 1920w
+  sizes: (min-width: 400px) 400px, 100vw
+  loading: lazy
+  decoding: async
+
+# remote-other-zone
+img
+  src: https://uploads.b-cdn.net/public.jpg?width=1920
+  srcset: https://uploads.b-cdn.net/public.jpg?width=640 640w
+          https://uploads.b-cdn.net/public.jpg?width=960 960w
+          https://uploads.b-cdn.net/public.jpg?width=1280 1280w
+          https://uploads.b-cdn.net/public.jpg?width=1920 1920w
+  sizes: (min-width: 400px) 400px, 100vw
+  loading: lazy
+  decoding: async
+
+# remote-passthrough
+img
+  src: https://picsum.photos/id/1015/600/400
+  loading: lazy
+  decoding: async
+
+# svg
+img
+  src: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCAxNjAgNDgiPjx0aXRsZT5idW5ueS5uZXQ8L3RpdGxlPjxyZWN0IHdpZHRoPSIxNjAiIGhlaWdodD0iNDgiIHJ4PSIxMCIgZmlsbD0iI2ZmN2ExOCIvPjx0ZXh0IHg9IjgwIiB5PSIzMSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmJ1bm55Lm5ldDwvdGV4dD48L3N2Zz4K
+  width: 160
+  height: 48
+  loading: lazy
+  decoding: async
