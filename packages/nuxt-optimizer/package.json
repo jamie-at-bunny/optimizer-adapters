@@ -59,7 +59,7 @@
     }
   },
   "devDependencies": {
-    "@bunny.net/api-client-zod-core": "1.5.202611301050",
+    "@bunny.net/api-client-zod-core": "1.6.202612030613",
     "@bunny.net/api-client-zod-runtime": "1.2.0",
     "@nuxt/image": "2.2.1",
     "@types/node": "24.19.4",
