@@ -45,7 +45,7 @@
   },
   "devDependencies": {
     "@babel/core": "7.29.16",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "flow-remove-types": "2.343.0",
     "react": "19.3.0",
     "react-native": "0.88.1",
