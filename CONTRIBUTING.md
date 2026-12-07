@@ -140,6 +140,12 @@ The Edge Scripting playground also needs a middleware Edge Script connected to i
 
 The deploy job skips itself until the Astro and Next.js variables are set, and each other playground's steps until its own variable is.
 
+After deploying, CI loads each playground and fetches every image on it through its Pull Zone, failing on anything but a `200` image of the format asked for, or a page without Optimizer URLs. The [Live workflow](./.github/workflows/live.yml) runs the same check and `live.test.ts` every morning, so a change on the Optimizer side shows up without a push, and opens an issue when either fails. To run the check yourself:
+
+```sh
+ASTRO_PLAYGROUND_HOST=sites-bunny-optimizer-astro-cz7464.b-cdn.net node scripts/check-playgrounds.mjs
+```
+
 ## Releasing
 
 Run `pnpm changeset` in any pull request that changes a package. Merging to `main` opens a "Version packages" pull request, and merging that publishes to npm once CI passes.
