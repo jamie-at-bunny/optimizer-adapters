@@ -47,8 +47,8 @@
     "next": ">=15.0.0"
   },
   "devDependencies": {
-    "@types/node": "24.19.4",
-    "next": "16.4.6",
+    "@types/node": "26.6.11",
+    "next": "16.5.0",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   }

@@ -10,6 +10,6 @@
     "@bunny.net/markdown-it-optimizer": "workspace:*",
     "markdown-it-attrs": "5.0.1",
     "vitepress": "1.6.4",
-    "vue": "3.5.46"
+    "vue": "3.5.47"
   }
 }

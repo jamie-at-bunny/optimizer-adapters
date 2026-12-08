@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "@bunny.net/edgescript-optimizer": "workspace:*",
-    "@bunny.net/edgescript-sdk": "0.12.1"
+    "@bunny.net/edgescript-sdk": "0.13.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
