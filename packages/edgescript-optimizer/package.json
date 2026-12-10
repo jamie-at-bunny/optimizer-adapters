@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/edgescript-optimizer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Bunny Edge Scripting middleware that serves every image in your HTML through Bunny Optimizer",
   "license": "MIT",
   "type": "module",
