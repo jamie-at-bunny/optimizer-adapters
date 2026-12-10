@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Bumps the SHA pins in ci.yml and keeps the version comment next to each one.
+  # Bumps the SHA pins in the workflows and keeps the version comment next to each one.
   - package-ecosystem: github-actions
     directory: /
     schedule:
