@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/eleventy-optimizer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Eleventy plugin that serves every image through Bunny Optimizer",
   "license": "MIT",
   "type": "module",

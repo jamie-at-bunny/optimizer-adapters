@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/optimizer-core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Framework-agnostic URL building for Bunny Optimizer, shared by the bunny.net image integrations",
   "license": "MIT",
   "type": "module",

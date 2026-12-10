@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/angular-optimizer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Angular image loader that serves NgOptimizedImage through Bunny Optimizer",
   "license": "MIT",
   "type": "module",
