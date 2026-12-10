@@ -44,9 +44,9 @@
     "@bunny.net/optimizer-core": "workspace:^"
   },
   "devDependencies": {
-    "@babel/core": "8.1.4",
+    "@babel/core": "8.1.5",
     "@types/node": "26.6.11",
-    "flow-remove-types": "2.344.0",
+    "flow-remove-types": "2.346.0",
     "react": "19.3.1",
     "react-native": "0.88.1",
     "typescript": "5.9.3",
