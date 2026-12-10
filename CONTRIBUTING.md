@@ -6,6 +6,8 @@ Use the Node version in `.nvmrc` (`nvm use`) and the pnpm version in `packageMan
 
 Dependencies are pinned to exact versions, and `pnpm add` saves them that way. Peer dependency ranges and the published packages' own `dependencies` stay as ranges, so they dedupe in your users' projects.
 
+`pnpm-workspace.yaml` also holds back versions younger than three days, refuses a version with less provenance than an earlier release of the same package, and fails on any new dependency with an install script until it's added to `onlyBuiltDependencies` or `ignoredBuiltDependencies`. If `pnpm install` fails with `ERR_PNPM_IGNORED_BUILDS` for a package that's already listed, your `node_modules` predates the setting: run `pnpm install --force` once.
+
 ```sh
 pnpm install
 pnpm test

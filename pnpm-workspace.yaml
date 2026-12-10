@@ -13,6 +13,36 @@ engineStrict: true
 # Refuse to resolve any version published less than three days ago, so a compromised release has time to be pulled.
 minimumReleaseAge: 4320
 
+# Refuse a version that has less trust evidence than an earlier release of the same package, such as a release without
+# provenance after releases with it, which is how a hijacked maintainer account tends to show.
+trustPolicy: no-downgrade
+
+# Versions already in the lockfile that fail the check, mostly releases on an older major line published without the
+# provenance the newer line has. Each entry names an exact version, so the next release is checked again.
+trustPolicyExclude:
+  - "@docsearch/core@4.7.1"
+  - "@docsearch/css@4.7.1"
+  - "@docsearch/react@4.7.1"
+  - chokidar@4.0.3
+  - rxjs@7.8.2
+  - solid-js@1.9.20
+  - ua-parser-js@1.0.41
+  - vite@5.4.21
+  - webpack-dev-middleware@7.4.6
+
+# Fail the install when a new dependency wants to run an install script, instead of skipping it with a warning, so
+# every script is either allowed or ignored on purpose below.
+strictDepBuilds: true
+
 onlyBuiltDependencies:
   - esbuild
   - sharp
+
+# These were already skipped. Each install script only builds or fetches a native binary that pnpm installs as an
+# optional dependency, or, for core-js, prints a funding message.
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+  - "@swc/core"
+  - core-js
+  - lmdb
+  - msgpackr-extract
