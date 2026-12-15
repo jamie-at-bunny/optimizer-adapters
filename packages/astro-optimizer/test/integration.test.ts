@@ -13,7 +13,10 @@ async function setup(command: 'build' | 'dev', domains: string[] = []) {
 
   await hook({
     command,
-    config: { image: { domains, service: { entrypoint: 'astro/assets/services/sharp', config: {} } } },
+    config: {
+      root: new URL('../', import.meta.url),
+      image: { domains, service: { entrypoint: 'astro/assets/services/sharp', config: {} } },
+    },
     updateConfig,
     logger,
   } as unknown as Parameters<Setup>[0]);

@@ -73,26 +73,28 @@ Bunny only outputs AVIF up to 4 megapixels, about 2667×1500. Larger images with
 
 ### Placeholders
 
-Add `bunnyPlaceholder` to an `<Image>` or `<Picture>` to show a blurred copy of the image while it loads. Bunny makes it from the image's own crop and parameters, so nothing is processed at build time.
+Add `bunnyPlaceholder` to an `<Image>` or `<Picture>` to show a blurred copy of the image while it loads. It's inlined in the page as a data URL, so it shows at once and adds no requests.
 
 ```astro
 <Image src={hero} width={800} height={400} bunnyPlaceholder alt="" />
 <Picture src={hero} width={800} formats={['avif', 'webp']} bunnyPlaceholder="color" alt="" />
-<Image src={hero} width={800} bunnyPlaceholder={{ width: 16, blur: 20 }} alt="" />
+<Image src={hero} width={800} bunnyPlaceholder={{ width: 24, blur: 20 }} alt="" />
 ```
 
-The placeholder is a 24px wide image set as the `<img>`'s `background-image`, sized and positioned like the image, and the image paints over it once it loads. `"color"` uses a single pixel of the image's average colour instead. `width`, `blur` and `quality` tune the blurred one.
+The placeholder is a 16px wide copy of the image, blurred again the way Next.js blurs its own, and set as the `<img>`'s `background-image`. It follows the image's crop, and with `fit="contain"` it only covers where the image will be. `"color"` uses a single pixel of the image's average colour instead. `width`, `blur` and `quality` tune the blurred one.
 
-It's an inline `style`, so a strict Content Security Policy needs to allow inline styles. A transparent image shows the placeholder through it. In `astro dev` there's no placeholder, since Bunny can't reach your machine.
+Where it comes from:
 
-To use a placeholder elsewhere, such as behind a `<div>`, `getImage` gives you the URL:
+- Imported images aren't on your Pull Zone until you deploy, so the build makes their placeholders from the files with sharp, as Next.js does. Install `sharp` if your project doesn't have it.
+- Remote images, and imported images on pages rendered on demand, ask Bunny for theirs, about 200 bytes each. Each request gives up after 5 seconds.
+- When neither works, the image has no placeholder, and the build carries on.
 
-```astro
----
-const placeholder = await getImage({ src: hero, width: 24, quality: 50, bunny: { blur: 5 } });
----
-<div style={`background-image: url(${placeholder.src})`}>...</div>
-```
+Good to know:
+
+- The image paints over the placeholder once it loads. Without JavaScript the background stays, so a transparent image shows it through. Leave `bunnyPlaceholder` off transparent images.
+- It's an inline `style`, so a strict Content Security Policy needs to allow inline styles.
+- In `astro dev` there's no placeholder.
+- Placeholders made from files keep the image's size and crop position, but not other parameters in the `bunny` prop, such as filters.
 
 ### Remote images
 

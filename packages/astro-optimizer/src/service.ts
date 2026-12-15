@@ -3,7 +3,6 @@ import {
   buildBunnyUrl,
   getDefaultParams,
   getEncodeParams,
-  getPlaceholderUrl,
   getResizeParams,
   isSupportedFit,
   isSupportedFormat,
@@ -17,6 +16,7 @@ import type { ExternalImageService, ImageTransform } from 'astro';
 import { baseService } from 'astro/assets';
 import { isESMImportedImage } from 'astro/assets/utils';
 
+import { getPlaceholderStyle } from './placeholder.js';
 import type { BunnyPlaceholderProp, BunnyServiceConfig } from './types.js';
 
 type BunnyImageTransform = ImageTransform & { bunny?: BunnyParams; bunnyPlaceholder?: BunnyPlaceholderProp };
@@ -42,11 +42,12 @@ const service: ExternalImageService<BunnyServiceConfig> = {
   },
   getSrcSet: base.getSrcSet,
 
-  getHTMLAttributes(options: BunnyImageTransform, imageConfig, logger) {
+  // Every Astro version we support awaits getHTMLAttributes.
+  async getHTMLAttributes(options: BunnyImageTransform, imageConfig, logger) {
     const { bunny, bunnyPlaceholder, ...rest } = options;
     const attributes = base.getHTMLAttributes(rest, imageConfig, logger) as Record<string, unknown>;
     const placeholder = bunnyPlaceholder
-      ? getPlaceholder(options, imageConfig.service.config, bunnyPlaceholder)
+      ? await getPlaceholder(options, attributes, imageConfig.service.config, bunnyPlaceholder)
       : undefined;
 
     return placeholder ? { ...attributes, style: withStyle(attributes.style, placeholder) } : attributes;
@@ -98,15 +99,13 @@ function getImageParams(options: BunnyImageTransform, config: BunnyServiceConfig
   return mergeParams(imageParams, defaults, options.bunny);
 }
 
-/**
- * CSS for a placeholder behind the image, made by Bunny from the image's own crop and parameters. It sizes and
- * positions like the image, so it lines up when the image paints over it.
- */
+/** A placeholder from the image's own crop and parameters, for images on a Pull Zone. */
 function getPlaceholder(
   options: BunnyImageTransform,
+  attributes: Record<string, unknown>,
   config: BunnyServiceConfig,
   prop: BunnyPlaceholderProp,
-): Record<string, string> | undefined {
+): Promise<Record<string, string> | undefined> | undefined {
   const source = resolveImageSource(options.src, config);
 
   if (!source || options.format === 'svg' || isSvg(options.src)) {
@@ -115,15 +114,21 @@ function getPlaceholder(
 
   const placeholderOptions: PlaceholderOptions =
     typeof prop === 'string' ? { type: prop } : typeof prop === 'object' ? prop : {};
-  const url = getPlaceholderUrl(source, getImageParams(options, config, source), placeholderOptions);
-  const contain = options.fit && options.fit !== 'cover' && isSupportedFit(options.fit);
+  const original = isESMImportedImage(options.src) ? options.src : undefined;
 
-  return {
-    'background-image': `url("${url}")`,
-    'background-size': contain ? 'contain' : 'cover',
-    'background-position': options.position ?? 'center',
-    'background-repeat': 'no-repeat',
-  };
+  return getPlaceholderStyle(
+    {
+      source,
+      params: getImageParams(options, config, source),
+      file: original && (original as { fsPath?: string }).fsPath,
+      width: Number(attributes.width),
+      height: Number(attributes.height),
+      original,
+      fit: options.fit,
+      position: options.position,
+    },
+    placeholderOptions,
+  );
 }
 
 /** Adds declarations to a `style` attribute, given as a string or an object like Astro accepts. */

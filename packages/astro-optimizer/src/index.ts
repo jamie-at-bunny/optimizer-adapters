@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { getZoneHosts, normalizeZones } from '@bunny.net/optimizer-core';
 import {
   API_CLIENT,
@@ -8,6 +10,7 @@ import {
 import type { AstroIntegration } from 'astro';
 
 import { devServicePlugin, toDevService } from './dev.js';
+import { assetFilesPlugin, setUpLocalPlaceholders } from './local-placeholders.js';
 import type { BunnyOptimizerOptions, BunnyServiceConfig } from './types.js';
 
 export type {
@@ -53,11 +56,14 @@ export default function bunnyOptimizer({ params = {}, ...zones }: BunnyOptimizer
           return;
         }
 
+        const { files } = setUpLocalPlaceholders(fileURLToPath(config.root));
+
         updateConfig({
           image: {
             service: { entrypoint: `${NAME}/service`, config: serviceConfig },
             domains,
           },
+          vite: { plugins: [assetFilesPlugin(NAME, files)] },
         });
       },
       'astro:config:done': ({ injectTypes }) => {

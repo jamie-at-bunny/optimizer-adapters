@@ -126,14 +126,19 @@ describe('playground build', () => {
     expect(attr(figure(html, 'default'), 'height')).toBe('822');
   });
 
-  test("placeholders are a Bunny background with the image's crop, on Image and Picture", () => {
+  test('placeholders are inlined behind Image and Picture, made from the files before a deploy', () => {
     // Astro 5 escapes the quotes as `&#34;`, later versions as `&quot;`.
-    const style = (id: string) => attr(figure(html, id), 'style')?.replace(/&(quot|#34);/g, '"');
+    const style = (id: string) =>
+      (attr(figure(html, id), 'style') ?? '')
+        .replace(/&(quot|#34);/g, '"')
+        .replace(/url\("([^"]*)"\)/, (_, url) => `url("${decodeURIComponent(url)}")`);
 
     expect(style('placeholder')).toMatch(
-      /^background-image:url\("https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?crop=822,822&width=24&blur=5&quality=50"\);background-size:cover/,
+      /^background-image:url\("data:image\/svg\+xml;charset=utf-8,<svg [^"]*viewBox='0 0 400 400'>.*<image [^"]*href='data:image\/webp;base64,[\w+/=]+'\/><\/svg>"\);background-size:100% 100%;background-repeat:no-repeat$/,
     );
-    expect(style('placeholder-color')).toMatch(/landscape\.[\w-]+\.jpg\?format=jpeg&width=1&height=1"/);
+    expect(style('placeholder-color')).toMatch(
+      /viewBox='0 0 800 419'><image [^"]*href='data:image\/png;base64,[\w+/=]+'/,
+    );
     expect(attr(figure(html, 'placeholder'), 'bunnyplaceholder')).toBeUndefined();
   });
 
