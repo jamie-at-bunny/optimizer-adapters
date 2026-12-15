@@ -101,6 +101,13 @@ describe('static export', () => {
   test('unoptimized SVGs keep their own URL', () => {
     expect(attr(image(html, 'svg'), 'src')).toMatch(/^\/_next\/static\/media\/logo\.[\w-]+\.svg$/);
   });
+
+  test('placeholders are a Bunny background behind the image', () => {
+    expect(attr(image(html, 'placeholder'), 'style')).toMatch(
+      /background-image:url\(&quot;https:\/\/demo\.b-cdn\.net\/_next\/static\/media\/landscape\.[\w-]+\.jpg\?width=24&blur=5&quality=50&quot;\)/,
+    );
+    expect(attr(image(html, 'placeholder-color'), 'style')).toMatch(/landscape\.[\w-]+\.jpg\?width=1&height=1&quot;/);
+  });
 });
 
 describe('next dev', () => {

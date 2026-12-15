@@ -63,6 +63,35 @@ Add other [Bunny parameters](https://bunny.net/docs/optimizer/dynamic-images) to
 
 Remote images are optimized when they're on `domain` or a Pull Zone listed in `remoteZones`. Mark any other remote image `unoptimized`.
 
+## Placeholders
+
+`createBunnyPlaceholder` takes the loader's options and returns a blurred placeholder for any image, made by Bunny. Nothing is processed at build time. Export it next to your loader:
+
+```ts
+// bunny-loader.ts
+import { createBunnyLoader, createBunnyPlaceholder } from '@bunny.net/next-optimizer';
+
+const options = { domain: 'my-zone.b-cdn.net' };
+
+export default createBunnyLoader(options);
+export const bunnyPlaceholder = createBunnyPlaceholder(options);
+```
+
+Then pass it to the image's `style`:
+
+```tsx
+import { bunnyPlaceholder } from '../bunny-loader';
+
+<Image src={hero} alt="" style={bunnyPlaceholder(hero)} />
+<Image src="/team.jpg" width={600} height={400} alt="" style={bunnyPlaceholder('/team.jpg', { type: 'color' })} />
+```
+
+It sets a `background-image` of a 24px wide, blurred copy of the image, and the image paints over it once it loads. `{ type: 'color' }` uses a single pixel of the image's average colour instead. `width`, `blur` and `quality` tune the blurred one, per image or for every image with `createBunnyPlaceholder({ ...options, placeholder: { blur: 10 } })`.
+
+It's a style rather than `placeholder="blur"` because Next.js only accepts a data URL there. `blurDataURL` is drawn inside an SVG, and an SVG used as an image can't load a remote URL. Making a data URL means fetching each placeholder at build time, and your imported images aren't on the Pull Zone until you deploy.
+
+It returns `undefined` for images Bunny can't optimize, for SVGs, and in `next dev`. A transparent image shows the placeholder through it.
+
 ## Options
 
 | Option        | Description                                                                                             |

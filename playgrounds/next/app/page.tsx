@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import landscape from '../assets/landscape.jpg';
 import logo from '../assets/logo.svg';
-import { domain, otherZone } from '../bunny-loader';
+import { bunnyPlaceholder, domain, otherZone } from '../bunny-loader';
 
 function Case({ id, title, code, children }: { id: string; title: string; code: string; children: ReactNode }) {
   return (
@@ -49,6 +49,22 @@ export default function Page() {
 
       <Case id="quality" title="Quality" code="<Image src={landscape} width={640} quality={50} alt='' />">
         <Image src={landscape} width={640} quality={50} alt="Landscape" style={fill} />
+      </Case>
+
+      <Case
+        id="placeholder"
+        title="Blurred placeholder from Bunny"
+        code="<Image src={landscape} style={bunnyPlaceholder(landscape)} alt='' />"
+      >
+        <Image src={landscape} alt="Landscape" style={{ ...fill, ...bunnyPlaceholder(landscape) }} />
+      </Case>
+
+      <Case
+        id="placeholder-color"
+        title="Average colour placeholder from Bunny"
+        code="<Image src={landscape} style={bunnyPlaceholder(landscape, { type: 'color' })} alt='' />"
+      >
+        <Image src={landscape} alt="Landscape" style={{ ...fill, ...bunnyPlaceholder(landscape, { type: 'color' }) }} />
       </Case>
 
       <Case id="public" title="public/ folder image" code="<Image src='/public.jpg' width={600} height={400} alt='' />">
