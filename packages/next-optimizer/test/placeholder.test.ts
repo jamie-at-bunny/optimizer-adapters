@@ -78,6 +78,27 @@ describe('createBunnyPlaceholder', () => {
     expect(fetch.mock.calls[0][0]).toMatch(/^https:\/\/demo\.b-cdn\.net\/_next\/static\/media\/hero\.a1b2c3\.jpg\?/);
   });
 
+  test('keeps the placeholder Next.js made for a statically imported image, without fetching', async () => {
+    const fetch = image();
+    const hero = { src: '/_next/static/media/hero.a1b2c3.jpg', blurDataURL: 'data:image/jpeg;base64,AAAA' };
+
+    expect(await createBunnyPlaceholder({ domain: 'demo.b-cdn.net', fetch })(hero)).toEqual({
+      placeholder: 'blur',
+      blurDataURL: 'data:image/jpeg;base64,AAAA',
+    });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('fetches each placeholder once, however often it is asked for', async () => {
+    const fetch = image();
+    const placeholder = createBunnyPlaceholder({ domain: 'demo.b-cdn.net', fetch });
+
+    await Promise.all([placeholder('/a.jpg'), placeholder('/a.jpg'), placeholder('/a.jpg', { type: 'color' })]);
+    await placeholder('/a.jpg');
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   test.each(['https://example.com/a.jpg', '/logo.svg'])(
     'nothing for %s, which Bunny does not optimize, without fetching',
     async (src) => {
@@ -101,5 +122,15 @@ describe('createBunnyPlaceholder', () => {
 
     expect(await placeholder('/a.jpg')).toEqual({});
     expect(await placeholder('https://demo.b-cdn.net/uploads/a.jpg')).toHaveProperty('placeholder', 'blur');
+  });
+
+  test('remembers a failed fetch, so a slow Pull Zone only costs one timeout per image', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response('Bad gateway', { status: 502 }));
+    const placeholder = createBunnyPlaceholder({ domain: 'demo.b-cdn.net', fetch });
+
+    await placeholder('/a.jpg');
+    await placeholder('/a.jpg');
+
+    expect(fetch).toHaveBeenCalledOnce();
   });
 });

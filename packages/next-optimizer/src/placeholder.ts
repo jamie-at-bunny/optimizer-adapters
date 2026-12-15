@@ -1,4 +1,5 @@
 import {
+  createPlaceholderCache,
   type FetchPlaceholderOptions,
   fetchPlaceholderDataUrl,
   getDefaultParams,
@@ -17,14 +18,19 @@ export interface BunnyPlaceholderOptions extends BunnyLoaderOptions, FetchPlaceh
 /** Props to spread on `next/image`. Empty when there's no placeholder, so the image renders without one. */
 export type BunnyPlaceholderProps = { placeholder: 'blur'; blurDataURL: string } | { placeholder?: never };
 
+/** A URL, or a statically imported image. */
+export type BunnyPlaceholderSource = string | { src: string; blurDataURL?: string };
+
 export type BunnyPlaceholder = (
-  src: string | { src: string },
+  src: BunnyPlaceholderSource,
   options?: PlaceholderOptions,
 ) => Promise<BunnyPlaceholderProps>;
 
 /**
  * Placeholders for `next/image` made by Bunny, fetched on the server and inlined as data URLs. Pass it the same
- * options as `createBunnyLoader`. Images Bunny can't optimize, SVGs, and failed fetches get no placeholder.
+ * options as `createBunnyLoader`, from a server-only module rather than your `loaderFile`, which Next.js bundles for
+ * the browser. Statically imported images keep the placeholder Next.js made for them. Images Bunny can't optimize,
+ * SVGs, and failed fetches get no placeholder.
  */
 export function createBunnyPlaceholder({
   params = {},
@@ -34,8 +40,13 @@ export function createBunnyPlaceholder({
   ...sourceOptions
 }: BunnyPlaceholderOptions = {}): BunnyPlaceholder {
   const resolveSource = createSourceResolver(sourceOptions);
+  const cached = createPlaceholderCache();
 
   return async function bunnyPlaceholder(src, options) {
+    if (typeof src === 'object' && src.blurDataURL) {
+      return { placeholder: 'blur', blurDataURL: src.blurDataURL };
+    }
+
     const source = resolveSource(typeof src === 'string' ? src : src.src);
 
     if (!source || isSvg(source.pathname)) {
@@ -43,7 +54,7 @@ export function createBunnyPlaceholder({
     }
 
     const url = getPlaceholderUrl(source, getDefaultParams(params, source), { ...defaults, ...options });
-    const blurDataURL = await fetchPlaceholderDataUrl(url, { fetch, timeout });
+    const blurDataURL = await cached(url, () => fetchPlaceholderDataUrl(url, { fetch, timeout }));
 
     return blurDataURL ? { placeholder: 'blur', blurDataURL } : {};
   };

@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 
 import landscape from '../assets/landscape.jpg';
 import logo from '../assets/logo.svg';
-import { bunnyPlaceholder, domain, otherZone } from '../bunny-loader';
+import { domain, otherZone } from '../bunny-loader';
+import { bunnyPlaceholder } from '../bunny-placeholder';
 
 function Case({ id, title, code, children }: { id: string; title: string; code: string; children: ReactNode }) {
   return (

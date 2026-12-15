@@ -11,5 +11,6 @@ export {
   type BunnyPlaceholder,
   type BunnyPlaceholderOptions,
   type BunnyPlaceholderProps,
+  type BunnyPlaceholderSource,
   createBunnyPlaceholder,
 } from './placeholder.js';
