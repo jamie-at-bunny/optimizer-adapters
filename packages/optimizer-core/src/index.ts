@@ -8,6 +8,13 @@ export {
   type HtmlImageSize,
 } from './html.js';
 export { getImageImportQuery, IMAGE_IMPORT_QUERY, isImageImport, toImageImport } from './image-import.js';
+export {
+  getPlaceholderParams,
+  getPlaceholderUrl,
+  PLACEHOLDER_DEFAULTS,
+  type PlaceholderOptions,
+  type PlaceholderType,
+} from './placeholder.js';
 export { type Anchor, CENTER, parsePosition } from './position.js';
 export { clampQuality, resolveQuality } from './quality.js';
 export {

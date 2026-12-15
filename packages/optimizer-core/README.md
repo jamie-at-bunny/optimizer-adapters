@@ -39,6 +39,22 @@ getResizeParams({ width: 1200, height: 675 });
 // { aspect_ratio: '16:9', width: 1200 }
 ```
 
+## Placeholders
+
+`getPlaceholderUrl` returns a tiny, blurred copy of an image for a low-quality image placeholder (LQIP). Bunny makes it, so there's no build-time image processing. Pass the image's own parameters to keep its crop, filters and format.
+
+```ts
+import { getPlaceholderUrl } from '@bunny.net/optimizer-core';
+
+getPlaceholderUrl(source, { crop: '1000,1000', width: 800 });
+// https://my-zone.b-cdn.net/team.jpg?crop=1000,1000&width=24&blur=5&quality=50
+
+getPlaceholderUrl(source, {}, { type: 'color' });
+// https://my-zone.b-cdn.net/team.jpg?width=1&height=1
+```
+
+`type: 'color'` asks for one pixel, and Bunny averages the image into it. Use either as a CSS `background-image` with `background-size: cover`. `width`, `blur` and `quality` change the blurred placeholder.
+
 ## Rewriting `<img>` elements
 
 `createHtmlImageOptimizer` is for plugins that work on HTML or Markdown. Give it an image's attributes as written, and it returns the `src`, `srcset` and `sizes` to set. Images without a `width` get a `srcset` across `widths`, images with one get 1x and 2x, and a `height` crops them. It returns `undefined` for images to leave alone.
