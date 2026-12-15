@@ -1,16 +1,27 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
-import { getPlaceholderParams, getPlaceholderUrl } from '../src/placeholder.js';
+import {
+  fetchPlaceholderDataUrl,
+  getPlaceholderParams,
+  getPlaceholderUrl,
+  MAX_PLACEHOLDER_BYTES,
+  toDataUrl,
+} from '../src/placeholder.js';
 
 const source = new URL('https://demo.b-cdn.net/a.jpg');
 
 describe('getPlaceholderParams', () => {
-  test('defaults to a small, blurred, low quality image', () => {
-    expect(getPlaceholderParams()).toEqual({ width: 24, blur: 5, quality: 50 });
+  test('defaults to a small, blurred, low quality WebP', () => {
+    expect(getPlaceholderParams()).toEqual({ width: 16, blur: 5, quality: 50, format: 'webp' });
   });
 
   test('takes its own width, blur and quality', () => {
-    expect(getPlaceholderParams({ width: 16, blur: 20, quality: 30 })).toEqual({ width: 16, blur: 20, quality: 30 });
+    expect(getPlaceholderParams({ width: 24, blur: 20, quality: 30 })).toEqual({
+      width: 24,
+      blur: 20,
+      quality: 30,
+      format: 'webp',
+    });
   });
 
   test.each([
@@ -24,17 +35,17 @@ describe('getPlaceholderParams', () => {
     expect(getPlaceholderParams(options)).toMatchObject(expected);
   });
 
-  test('color is a single pixel', () => {
-    expect(getPlaceholderParams({ type: 'color' })).toEqual({ width: 1, height: 1 });
+  test('color is a single PNG pixel', () => {
+    expect(getPlaceholderParams({ type: 'color' })).toEqual({ width: 1, height: 1, format: 'png' });
   });
 });
 
 describe('getPlaceholderUrl', () => {
   test('builds a placeholder URL', () => {
-    expect(getPlaceholderUrl(source)).toBe('https://demo.b-cdn.net/a.jpg?width=24&blur=5&quality=50');
+    expect(getPlaceholderUrl(source)).toBe('https://demo.b-cdn.net/a.jpg?width=16&blur=5&quality=50&format=webp');
   });
 
-  test("keeps the image's crop, filters and format, and replaces its size, quality and blur", () => {
+  test("keeps the image's crop and filters, and replaces its size, quality, blur and format", () => {
     const params = {
       crop: '822,822',
       crop_gravity: 'east',
@@ -44,17 +55,79 @@ describe('getPlaceholderUrl', () => {
       blur: 1,
       upscaling: 'resampling',
       saturation: -100,
-      format: 'webp',
+      format: 'avif',
     } as const;
 
     expect(getPlaceholderUrl(source, params)).toBe(
-      'https://demo.b-cdn.net/a.jpg?crop=822,822&crop_gravity=east&saturation=-100&format=webp&width=24&blur=5&quality=50',
+      'https://demo.b-cdn.net/a.jpg?crop=822,822&crop_gravity=east&saturation=-100&width=16&blur=5&quality=50&format=webp',
     );
   });
 
   test("overrides the size in the image's own query", () => {
     expect(getPlaceholderUrl(new URL('https://demo.b-cdn.net/a.jpg?v=2&width=800'), {}, { type: 'color' })).toBe(
-      'https://demo.b-cdn.net/a.jpg?v=2&width=1&height=1',
+      'https://demo.b-cdn.net/a.jpg?v=2&width=1&height=1&format=png',
     );
+  });
+});
+
+describe('toDataUrl', () => {
+  test('base64-encodes every byte value', () => {
+    const bytes = Uint8Array.from({ length: 256 }, (_, index) => index);
+
+    const [prefix, base64] = toDataUrl('image/png', bytes).split(',');
+
+    expect(prefix).toBe('data:image/png;base64');
+    expect(Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))).toEqual(bytes);
+  });
+});
+
+describe('fetchPlaceholderDataUrl', () => {
+  const webp = new Uint8Array([82, 73, 70, 70, 1, 2, 3]);
+
+  function respond(body: BodyInit | null, init: ResponseInit = {}) {
+    return vi.fn<typeof fetch>(async () => new Response(body, init));
+  }
+
+  test('returns the image as a data URL', async () => {
+    const fetch = respond(webp, { headers: { 'content-type': 'image/webp' } });
+
+    expect(await fetchPlaceholderDataUrl('https://demo.b-cdn.net/a.jpg?width=16', { fetch })).toBe(
+      'data:image/webp;base64,UklGRgECAw==',
+    );
+    expect(fetch).toHaveBeenCalledWith('https://demo.b-cdn.net/a.jpg?width=16', { signal: expect.any(AbortSignal) });
+  });
+
+  test('keeps only the media type of the content type', async () => {
+    const fetch = respond(webp, { headers: { 'content-type': 'Image/PNG; charset=binary' } });
+
+    expect(await fetchPlaceholderDataUrl('https://demo.b-cdn.net/a.png', { fetch })).toMatch(
+      /^data:image\/png;base64,/,
+    );
+  });
+
+  test.each([
+    ['an error status', respond(webp, { status: 404, headers: { 'content-type': 'image/webp' } })],
+    ['a page instead of an image', respond('<html></html>', { headers: { 'content-type': 'text/html' } })],
+    ['no content type', respond(webp)],
+    ['an empty image', respond(new Uint8Array(), { headers: { 'content-type': 'image/webp' } })],
+    [
+      'an image too big to inline',
+      respond(new Uint8Array(MAX_PLACEHOLDER_BYTES + 1), { headers: { 'content-type': 'image/jpeg' } }),
+    ],
+    [
+      'a network error',
+      vi.fn<typeof fetch>(async () => {
+        throw new TypeError('fetch failed');
+      }),
+    ],
+  ])('returns undefined for %s', async (_, fetch) => {
+    expect(await fetchPlaceholderDataUrl('https://demo.b-cdn.net/a.jpg', { fetch })).toBeUndefined();
+  });
+
+  test('gives up after the timeout', async () => {
+    const hang: typeof fetch = (_, init) =>
+      new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason)));
+
+    expect(await fetchPlaceholderDataUrl('https://demo.b-cdn.net/a.jpg', { fetch: hang, timeout: 10 })).toBeUndefined();
   });
 });

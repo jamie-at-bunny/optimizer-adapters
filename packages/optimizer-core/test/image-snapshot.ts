@@ -42,6 +42,13 @@ function normaliseHashes(value: string): string {
   );
 }
 
+/** Raster placeholders inlined as data URLs. Their bytes depend on the encoder's version, so only the type is kept. */
+const RASTER_DATA_URL = /\bdata:image\/(png|webp|jpeg|avif|gif);base64,[A-Za-z0-9+/=]+/g;
+
+function normaliseDataUrls(value: string): string {
+  return value.replace(RASTER_DATA_URL, 'data:image/$1;base64,[data]');
+}
+
 function parseAttributes(source: string): Map<string, string> {
   const attributes = new Map<string, string>();
 
@@ -68,7 +75,7 @@ function describeElement(name: string, attributes: Map<string, string>): string 
 
     hasUrl ||= URL_ATTRIBUTES.has(attribute);
 
-    const value = normaliseHashes(decodeEntities(raw));
+    const value = normaliseHashes(normaliseDataUrls(decodeEntities(raw)));
 
     if (attribute === 'srcset') {
       const [first, ...rest] = value.split(/,\s+/);

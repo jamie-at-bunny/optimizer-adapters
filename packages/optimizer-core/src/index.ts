@@ -9,11 +9,15 @@ export {
 } from './html.js';
 export { getImageImportQuery, IMAGE_IMPORT_QUERY, isImageImport, toImageImport } from './image-import.js';
 export {
+  type FetchPlaceholderOptions,
+  fetchPlaceholderDataUrl,
   getPlaceholderParams,
   getPlaceholderUrl,
+  MAX_PLACEHOLDER_BYTES,
   PLACEHOLDER_DEFAULTS,
   type PlaceholderOptions,
   type PlaceholderType,
+  toDataUrl,
 } from './placeholder.js';
 export { type Anchor, CENTER, parsePosition } from './position.js';
 export { clampQuality, resolveQuality } from './quality.js';
