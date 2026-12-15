@@ -1,12 +1,11 @@
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 
 import type { ExternalImageService, ImageMetadata, ImageTransform } from 'astro';
 import { baseService } from 'astro/assets';
 import { afterEach, beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
-
-import { setLocalPlaceholders } from '../src/asset-files.js';
 import { setUpLocalPlaceholders } from '../src/local-placeholders.js';
+import { setLocalPlaceholders } from '../src/local-registry.js';
 import service from '../src/service.js';
 import type { BunnyServiceConfig } from '../src/types.js';
 
@@ -323,10 +322,16 @@ describe('bunnyPlaceholder', () => {
       expect(color).toMatch(/href='data:image\/png;base64,[\w+/=]+'/);
     });
 
-    test('or from the copy the build wrote, on Astro 5 and 6', async () => {
-      setUpLocalPlaceholders(resolve(import.meta.dirname, '..')).files.set('written.Bx1.jpg', file);
+    test('or from the copy the build wrote, on Astro 5 and 6, after Astro moves it', async () => {
+      const { plugin } = setUpLocalPlaceholders(resolve(import.meta.dirname, '..'), [dirname(file)]);
 
-      const blur = svg(await style({ src: imported('written'), width: 400, height: 400, bunnyPlaceholder: true }));
+      plugin('test').writeBundle(
+        { dir: '/moved' },
+        { 'landscape.jpg': { type: 'asset' }, 'entry.mjs': { type: 'chunk' } },
+      );
+
+      const src = { ...hero, src: '/_astro/landscape.jpg' };
+      const blur = svg(await style({ src, width: 400, height: 400, bunnyPlaceholder: true }));
 
       expect(fetch).not.toHaveBeenCalled();
       expect(blur).toMatch(/href='data:image\/webp;base64,[\w+/=]+'/);

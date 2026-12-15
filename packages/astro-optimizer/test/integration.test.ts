@@ -15,6 +15,8 @@ async function setup(command: 'build' | 'dev', domains: string[] = []) {
     command,
     config: {
       root: new URL('../', import.meta.url),
+      outDir: new URL('../dist/', import.meta.url),
+      build: { client: new URL('../dist/client/', import.meta.url) },
       image: { domains, service: { entrypoint: 'astro/assets/services/sharp', config: {} } },
     },
     updateConfig,

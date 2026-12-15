@@ -16,8 +16,8 @@ export interface LocalImage {
  * server code. On-demand pages, e.g. in an Edge Script, don't have it, and fetch their placeholders from Bunny.
  */
 export interface LocalPlaceholders {
-  /** Imported images the build has written, by file name, like `landscape.Cb0OMae8.jpg`. */
-  files: Map<string, string>;
+  /** An imported image the build has written, by its file name, like `landscape.Cb0OMae8.jpg`. */
+  findFile(name: string): string | undefined;
   /** Renders a placeholder from a file, as a data URL. */
   render(image: LocalImage, options: PlaceholderOptions): Promise<string | undefined>;
 }

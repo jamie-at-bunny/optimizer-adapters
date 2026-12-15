@@ -10,7 +10,7 @@ import {
 import type { AstroIntegration } from 'astro';
 
 import { devServicePlugin, toDevService } from './dev.js';
-import { assetFilesPlugin, setUpLocalPlaceholders } from './local-placeholders.js';
+import { setUpLocalPlaceholders } from './local-placeholders.js';
 import type { BunnyOptimizerOptions, BunnyServiceConfig } from './types.js';
 
 export type {
@@ -56,14 +56,17 @@ export default function bunnyOptimizer({ params = {}, ...zones }: BunnyOptimizer
           return;
         }
 
-        const { files } = setUpLocalPlaceholders(fileURLToPath(config.root));
+        const local = setUpLocalPlaceholders(fileURLToPath(config.root), [
+          fileURLToPath(config.outDir),
+          fileURLToPath(config.build.client),
+        ]);
 
         updateConfig({
           image: {
             service: { entrypoint: `${NAME}/service`, config: serviceConfig },
             domains,
           },
-          vite: { plugins: [assetFilesPlugin(NAME, files)] },
+          vite: { plugins: [local.plugin(NAME)] },
         });
       },
       'astro:config:done': ({ injectTypes }) => {

@@ -9,7 +9,7 @@ import {
   parsePosition,
 } from '@bunny.net/optimizer-core';
 
-import { getLocalPlaceholders } from './asset-files.js';
+import { getLocalPlaceholders } from './local-registry.js';
 
 export interface PlaceholderImage {
   /** The image on the Pull Zone. */
@@ -60,7 +60,7 @@ export async function getPlaceholderStyle(
 function getPlaceholderDataUrl(image: PlaceholderImage, options: PlaceholderOptions): Promise<string | undefined> {
   const url = getPlaceholderUrl(image.source, image.params, options);
   const local = getLocalPlaceholders();
-  const file = image.file ?? local?.files.get(image.source.pathname.split('/').pop() as string);
+  const file = image.file ?? local?.findFile(image.source.pathname.split('/').pop() as string);
   const key = file ? `${file}|${url}` : url;
   const cached = cache.get(key);
 

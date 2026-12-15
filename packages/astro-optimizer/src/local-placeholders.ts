@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -10,7 +11,7 @@ import {
   toDataUrl,
 } from '@bunny.net/optimizer-core';
 
-import { type LocalImage, type LocalPlaceholders, setLocalPlaceholders } from './asset-files.js';
+import { type LocalImage, type LocalPlaceholders, setLocalPlaceholders } from './local-registry.js';
 import { toSharpPosition } from './position.js';
 
 type Pipeline = {
@@ -28,11 +29,20 @@ const IMAGE_FILE = /\.(jpe?g|png|webp|avif|gif|tiff?)$/i;
 /**
  * Imported images aren't on the Pull Zone until the site is deployed, so the build makes their placeholders from the
  * files with sharp, as Next.js does for its own. Without sharp, they're fetched from Bunny like any other.
+ *
+ * Astro 7 gives the image service each image's source file. Astro 5 and 6 don't, so the returned Vite plugin records
+ * the copies the build writes. Astro moves them to `outDirs` before rendering pages, so those are searched too.
  */
-export function setUpLocalPlaceholders(root: string): LocalPlaceholders {
+export function setUpLocalPlaceholders(root: string, outDirs: string[] = []) {
+  const written = new Map<string, { dir: string; fileName: string }>();
   let sharp: Promise<Sharp | undefined> | undefined;
+
   const placeholders: LocalPlaceholders = {
-    files: new Map(),
+    findFile(name) {
+      const entry = written.get(name);
+
+      return entry && [entry.dir, ...outDirs].map((dir) => join(dir, entry.fileName)).find((file) => existsSync(file));
+    },
     async render(image, options) {
       sharp ??= loadSharp(root);
 
@@ -44,20 +54,18 @@ export function setUpLocalPlaceholders(root: string): LocalPlaceholders {
 
   setLocalPlaceholders(placeholders);
 
-  return placeholders;
-}
-
-/** A Vite plugin that records where the build writes imported images, for Astro 5 and 6. Astro 7 gives their paths. */
-export function assetFilesPlugin(name: string, files: Map<string, string>) {
   return {
-    name: `${name}:asset-files`,
-    writeBundle(options: { dir?: string }, bundle: Record<string, { type: string }>) {
-      for (const [fileName, output] of Object.entries(bundle)) {
-        if (options.dir && output.type === 'asset' && IMAGE_FILE.test(fileName)) {
-          files.set(fileName.split('/').pop() as string, join(options.dir, fileName));
+    placeholders,
+    plugin: (name: string) => ({
+      name: `${name}:asset-files`,
+      writeBundle(options: { dir?: string }, bundle: Record<string, { type: string }>) {
+        for (const [fileName, output] of Object.entries(bundle)) {
+          if (options.dir && output.type === 'asset' && IMAGE_FILE.test(fileName)) {
+            written.set(fileName.split('/').pop() as string, { dir: options.dir, fileName });
+          }
         }
-      }
-    },
+      },
+    }),
   };
 }
 
