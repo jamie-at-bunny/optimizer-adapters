@@ -127,12 +127,13 @@ describe('playground build', () => {
   });
 
   test("placeholders are a Bunny background with the image's crop, on Image and Picture", () => {
-    expect(attr(figure(html, 'placeholder'), 'style')).toMatch(
-      /^background-image:url\(&quot;https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?crop=822,822&width=24&blur=5&quality=50&quot;\);background-size:cover/,
+    // Astro 5 escapes the quotes as `&#34;`, later versions as `&quot;`.
+    const style = (id: string) => attr(figure(html, id), 'style')?.replace(/&(quot|#34);/g, '"');
+
+    expect(style('placeholder')).toMatch(
+      /^background-image:url\("https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?crop=822,822&width=24&blur=5&quality=50"\);background-size:cover/,
     );
-    expect(attr(figure(html, 'placeholder-color'), 'style')).toMatch(
-      /landscape\.[\w-]+\.jpg\?format=jpeg&width=1&height=1&quot;/,
-    );
+    expect(style('placeholder-color')).toMatch(/landscape\.[\w-]+\.jpg\?format=jpeg&width=1&height=1"/);
     expect(attr(figure(html, 'placeholder'), 'bunnyplaceholder')).toBeUndefined();
   });
 
