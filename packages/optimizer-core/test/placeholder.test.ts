@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 
 import {
+  createPlaceholderCache,
   fetchPlaceholderDataUrl,
   getPlaceholderParams,
   getPlaceholderUrl,
@@ -67,6 +68,29 @@ describe('getPlaceholderUrl', () => {
     expect(getPlaceholderUrl(new URL('https://demo.b-cdn.net/a.jpg?v=2&width=800'), {}, { type: 'color' })).toBe(
       'https://demo.b-cdn.net/a.jpg?v=2&width=1&height=1&format=png',
     );
+  });
+});
+
+describe('createPlaceholderCache', () => {
+  test('loads each key once, including while the first load is pending', async () => {
+    const cached = createPlaceholderCache();
+    const load = vi.fn(async () => 'data:image/webp;base64,AAAA');
+
+    const results = await Promise.all([cached('a', load), cached('a', load)]);
+
+    expect(results).toEqual(['data:image/webp;base64,AAAA', 'data:image/webp;base64,AAAA']);
+    expect(load).toHaveBeenCalledOnce();
+  });
+
+  test('drops the oldest key past its size', async () => {
+    const cached = createPlaceholderCache(2);
+    const load = vi.fn(async () => undefined);
+
+    for (const key of ['a', 'b', 'c', 'b', 'a']) {
+      await cached(key, load);
+    }
+
+    expect(load).toHaveBeenCalledTimes(4);
   });
 });
 

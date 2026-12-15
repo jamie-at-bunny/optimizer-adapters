@@ -89,6 +89,35 @@ export async function fetchPlaceholderDataUrl(
   }
 }
 
+export type PlaceholderCache = (key: string, load: () => Promise<string | undefined>) => Promise<string | undefined>;
+
+/**
+ * Remembers placeholders by key, so an image used on several pages, or rendered again by a long-running server, is
+ * only made once. Failures are remembered too, so a slow Pull Zone doesn't hold up every page. Past `max` entries,
+ * the oldest is dropped.
+ */
+export function createPlaceholderCache(max = 500): PlaceholderCache {
+  const cache = new Map<string, Promise<string | undefined>>();
+
+  return (key, load) => {
+    const cached = cache.get(key);
+
+    if (cached) {
+      return cached;
+    }
+
+    if (cache.size >= max) {
+      cache.delete(cache.keys().next().value as string);
+    }
+
+    const pending = load();
+
+    cache.set(key, pending);
+
+    return pending;
+  };
+}
+
 /** A base64 `data:` URL, with `btoa` so it runs in Node, browsers and edge runtimes alike. */
 export function toDataUrl(type: string, bytes: Uint8Array): string {
   let binary = '';

@@ -9,12 +9,14 @@ export {
 } from './html.js';
 export { getImageImportQuery, IMAGE_IMPORT_QUERY, isImageImport, toImageImport } from './image-import.js';
 export {
+  createPlaceholderCache,
   type FetchPlaceholderOptions,
   fetchPlaceholderDataUrl,
   getPlaceholderParams,
   getPlaceholderUrl,
   MAX_PLACEHOLDER_BYTES,
   PLACEHOLDER_DEFAULTS,
+  type PlaceholderCache,
   type PlaceholderOptions,
   type PlaceholderType,
   toDataUrl,

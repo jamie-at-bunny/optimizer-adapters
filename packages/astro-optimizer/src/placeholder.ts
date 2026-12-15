@@ -1,6 +1,7 @@
 import {
   type BunnyParams,
   CENTER,
+  createPlaceholderCache,
   type Dimensions,
   fetchPlaceholderDataUrl,
   getPlaceholderUrl,
@@ -28,8 +29,7 @@ export interface PlaceholderImage {
 }
 
 /** `getHTMLAttributes` runs once per `<source>` too, and on-demand pages run it on every request. */
-const MAX_CACHED = 500;
-const cache = new Map<string, Promise<string | undefined>>();
+const cached = createPlaceholderCache();
 
 /**
  * Inline CSS for a placeholder behind an `<img>`, or `undefined` when there's none. The placeholder is drawn in an
@@ -61,26 +61,11 @@ function getPlaceholderDataUrl(image: PlaceholderImage, options: PlaceholderOpti
   const url = getPlaceholderUrl(image.source, image.params, options);
   const local = getLocalPlaceholders();
   const file = image.file ?? local?.findFile(image.source.pathname.split('/').pop() as string);
-  const key = file ? `${file}|${url}` : url;
-  const cached = cache.get(key);
-
-  if (cached) {
-    return cached;
-  }
-
-  const pending = (async () => {
+  return cached(file ? `${file}|${url}` : url, async () => {
     const rendered = file && local ? await local.render({ ...image, file }, options) : undefined;
 
     return rendered ?? fetchPlaceholderDataUrl(url);
-  })();
-
-  if (cache.size >= MAX_CACHED) {
-    cache.delete(cache.keys().next().value as string);
-  }
-
-  cache.set(key, pending);
-
-  return pending;
+  });
 }
 
 /**
