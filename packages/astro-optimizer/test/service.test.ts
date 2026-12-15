@@ -1,9 +1,11 @@
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
 import type { ExternalImageService, ImageMetadata, ImageTransform } from 'astro';
 import { baseService } from 'astro/assets';
 import { afterEach, beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
-
+import { setUpLocalPlaceholders } from '../src/local-placeholders.js';
+import { setLocalPlaceholders } from '../src/local-registry.js';
 import service from '../src/service.js';
 import type { BunnyServiceConfig } from '../src/types.js';
 
@@ -197,6 +199,148 @@ describe('getHTMLAttributes', () => {
     );
 
     expect(attributes).toEqual({ alt: 'Hero', width: 800, height: 500, loading: 'lazy', decoding: 'async' });
+  });
+});
+
+describe('bunnyPlaceholder', () => {
+  const webp = new Uint8Array([82, 73, 70, 70]);
+  let fetch: Mock<typeof globalThis.fetch>;
+
+  beforeEach(() => {
+    fetch = vi.fn<typeof globalThis.fetch>(
+      async () => new Response(webp, { headers: { 'content-type': 'image/webp' } }),
+    );
+    vi.stubGlobal('fetch', fetch);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  async function style(options: ImageTransform & Record<string, unknown>, config = imageConfig()) {
+    const attributes = await service.getHTMLAttributes?.({ alt: '', ...options }, config, logger);
+
+    expect(attributes).not.toHaveProperty('bunnyPlaceholder');
+
+    return attributes?.style;
+  }
+
+  /** The SVG inside a placeholder's background, decoded. */
+  function svg(css: unknown): string {
+    const url = String(css).match(/background-image:url\("data:image\/svg\+xml;charset=utf-8,([^"]*)"\)/)?.[1];
+
+    return decodeURIComponent(url ?? '');
+  }
+
+  function imported(name: string, file?: string): ImageMetadata {
+    const image = { ...hero, src: `/_astro/${name}.Bx1.jpg` };
+
+    return file ? Object.defineProperty(image, 'fsPath', { value: file, enumerable: false }) : image;
+  }
+
+  test("inlines Bunny's blurred copy of the image, blurred again like Next.js", async () => {
+    const css = await style({
+      src: 'https://demo.b-cdn.net/blur.jpg',
+      width: 800,
+      height: 500,
+      bunnyPlaceholder: true,
+    });
+
+    expect(fetch).toHaveBeenCalledWith(
+      'https://demo.b-cdn.net/blur.jpg?aspect_ratio=8:5&width=16&blur=5&quality=50&format=webp',
+      expect.anything(),
+    );
+    expect(css).toMatch(
+      /^background-image:url\("data:image\/svg\+xml;charset=utf-8,[^"]*"\);background-size:100% 100%;background-repeat:no-repeat$/,
+    );
+    expect(svg(css)).toBe(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'><filter id='b' color-interpolation-filters='sRGB'><feGaussianBlur stdDeviation='20'/><feColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 100 -1' result='s'/><feFlood x='0' y='0' width='100%' height='100%'/><feComposite operator='out' in='s'/><feComposite in2='SourceGraphic'/><feGaussianBlur stdDeviation='20'/></filter>" +
+        "<image x='0' y='0' width='800' height='500' preserveAspectRatio='none' style='filter: url(#b);' href='data:image/webp;base64,UklGRg=='/></svg>",
+    );
+  });
+
+  test("keeps the image's crop and bunny params, and a colour isn't blurred", async () => {
+    const css = await style({
+      src: imported('crop'),
+      width: 400,
+      height: 400,
+      position: 'right',
+      format: 'avif',
+      quality: 'high',
+      bunny: { saturation: -100 },
+      bunnyPlaceholder: 'color',
+    });
+
+    expect(fetch).toHaveBeenCalledWith(
+      'https://demo.b-cdn.net/_astro/crop.Bx1.jpg?crop=1000,1000&crop_gravity=east&saturation=-100&width=1&height=1&format=png',
+      expect.anything(),
+    );
+    expect(svg(css)).not.toContain('filter');
+  });
+
+  test('takes placeholder options, and covers only where a contained image will be', async () => {
+    const css = await style({
+      src: imported('contain'),
+      width: 800,
+      height: 800,
+      fit: 'contain',
+      bunnyPlaceholder: { width: 24, blur: 20 },
+    });
+
+    expect(fetch.mock.calls[0][0]).toBe(
+      'https://demo.b-cdn.net/_astro/contain.Bx1.jpg?width=24&blur=20&quality=50&format=webp',
+    );
+    expect(svg(css)).toContain("<image x='0' y='150' width='800' height='500'");
+  });
+
+  test('adds to an existing style string or object', async () => {
+    expect(
+      await style({ src: imported('string'), width: 800, style: 'border-radius: 8px;', bunnyPlaceholder: true }),
+    ).toMatch(/^border-radius: 8px;background-image:url\(/);
+    expect(
+      await style({ src: imported('object'), width: 800, style: { borderRadius: '8px' }, bunnyPlaceholder: true }),
+    ).toMatchObject({ borderRadius: '8px', 'background-repeat': 'no-repeat' });
+  });
+
+  describe('imported images, which are not on the Pull Zone before a deploy', () => {
+    const file = resolve(import.meta.dirname, '../../../playgrounds/astro/src/assets/landscape.jpg');
+
+    afterEach(() => {
+      setLocalPlaceholders(undefined);
+    });
+
+    test('the build renders them from the file Astro 7 gives', async () => {
+      setUpLocalPlaceholders(resolve(import.meta.dirname, '..'));
+
+      const blur = svg(await style({ src: imported('local', file), width: 400, height: 400, bunnyPlaceholder: true }));
+      const color = svg(
+        await style({ src: imported('local', file), width: 400, height: 400, bunnyPlaceholder: 'color' }),
+      );
+
+      expect(fetch).not.toHaveBeenCalled();
+      expect(blur).toMatch(/href='data:image\/webp;base64,[\w+/=]+'/);
+      expect(color).toMatch(/href='data:image\/png;base64,[\w+/=]+'/);
+    });
+
+    test('and fetches them from Bunny outside a build', async () => {
+      await style({ src: imported('outside', file), width: 400, height: 400, bunnyPlaceholder: true });
+
+      expect(fetch).toHaveBeenCalledOnce();
+    });
+  });
+
+  test('none when Bunny has no placeholder', async () => {
+    fetch.mockResolvedValue(new Response('Bad gateway', { status: 502 }));
+
+    expect(await style({ src: imported('missing'), width: 800, bunnyPlaceholder: true })).toBeUndefined();
+  });
+
+  test.each([
+    ['remote images outside the Pull Zone', 'https://images.example.com/a.jpg'],
+    ['SVGs', 'https://demo.b-cdn.net/logo.svg'],
+  ])('none for %s, without fetching', async (_, src) => {
+    expect(await style({ src, width: 400, height: 300, bunnyPlaceholder: true })).toBeUndefined();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 

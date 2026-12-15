@@ -1,0 +1,7 @@
+# markdown
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=1568
+  width: 1568
+  height: 822
+  loading: lazy
+  decoding: async

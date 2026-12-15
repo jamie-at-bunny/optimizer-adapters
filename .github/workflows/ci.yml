@@ -53,6 +53,8 @@ jobs:
             snapshots: astro-5
           - astro: "6.4.8"
             adapter: "10.1.4"
+            # Astro 6 doesn't give the image service imported files, so they get no placeholder before a deploy.
+            snapshots: astro-6
           - astro: "7"
     name: Astro ${{ matrix.astro }}
     steps:

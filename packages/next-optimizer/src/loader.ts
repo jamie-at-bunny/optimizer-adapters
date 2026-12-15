@@ -30,18 +30,11 @@ export type BunnyLoader = (props: BunnyLoaderProps) => string;
 const NEXT_STATIC_MEDIA_PATH = '/_next/static/media/';
 
 /** A `next/image` loader. Export it as the default of your `images.loaderFile`. */
-export function createBunnyLoader({ params = {}, assetPrefix, ...zoneOptions }: BunnyLoaderOptions = {}): BunnyLoader {
-  const zones = normalizeZones(zoneOptions);
-  const assetHost = assetPrefix ? toHost(assetPrefix) : undefined;
+export function createBunnyLoader({ params = {}, ...sourceOptions }: BunnyLoaderOptions = {}): BunnyLoader {
+  const resolveSource = createSourceResolver(sourceOptions);
 
   return function bunnyLoader({ src, width, quality }) {
-    const staticImport = isStaticImport(src, assetHost);
-
-    if (isNextDev() && (staticImport || isRootRelative(src))) {
-      return src;
-    }
-
-    const source = staticImport ? resolveAssetUrl(src, zones) : resolveSourceUrl(src, zones);
+    const source = resolveSource(src);
 
     if (!source) {
       return src;
@@ -54,6 +47,28 @@ export function createBunnyLoader({ params = {}, assetPrefix, ...zoneOptions }: 
     const loaderParams = { width, quality: quality ? clampQuality(quality) : undefined };
 
     return buildBunnyUrl(source, mergeParams(getDefaultParams(params, source), loaderParams));
+  };
+}
+
+/**
+ * The Pull Zone URL for a `src`, or `undefined` when Bunny can't optimize it. In `next dev`, imported and public
+ * images are left alone, since Bunny can't reach your machine.
+ */
+export function createSourceResolver({
+  assetPrefix,
+  ...zoneOptions
+}: Omit<BunnyLoaderOptions, 'params'>): (src: string) => URL | undefined {
+  const zones = normalizeZones(zoneOptions);
+  const assetHost = assetPrefix ? toHost(assetPrefix) : undefined;
+
+  return (src) => {
+    const staticImport = isStaticImport(src, assetHost);
+
+    if (isNextDev() && (staticImport || isRootRelative(src))) {
+      return undefined;
+    }
+
+    return staticImport ? resolveAssetUrl(src, zones) : resolveSourceUrl(src, zones);
   };
 }
 

@@ -17,7 +17,7 @@ export function wrapDevService<T extends Service>(inner: T): T {
 
   if (getHTMLAttributes) {
     wrapped.getHTMLAttributes = function (this: T, options: ImageTransform, ...rest) {
-      const { bunny, ...attributes } = options;
+      const { bunny, bunnyPlaceholder, ...attributes } = options;
 
       return getHTMLAttributes.call(this, attributes, ...rest);
     } as T['getHTMLAttributes'];

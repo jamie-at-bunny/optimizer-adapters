@@ -63,6 +63,50 @@ Add other [Bunny parameters](https://bunny.net/docs/optimizer/dynamic-images) to
 
 Remote images are optimized when they're on `domain` or a Pull Zone listed in `remoteZones`. Mark any other remote image `unoptimized`.
 
+## Placeholders
+
+For statically imported images, use Next.js's own `placeholder="blur"`. It works with this loader, and Next.js makes the placeholder from the file at build time.
+
+```tsx
+<Image src={hero} placeholder="blur" alt="" />
+```
+
+For remote, CMS and `public/` images already on your Pull Zone, `createBunnyPlaceholder` asks Bunny for a 16px blurred copy and inlines it as a data URL, about 250 characters. It takes the loader's options. Create it in its own file, not in your `loaderFile`: Next.js bundles the loader for the browser too.
+
+```ts
+// bunny-loader.ts
+import { createBunnyLoader } from '@bunny.net/next-optimizer';
+
+export const options = { domain: 'my-zone.b-cdn.net' };
+
+export default createBunnyLoader(options);
+```
+
+```ts
+// bunny-placeholder.ts
+import { createBunnyPlaceholder } from '@bunny.net/next-optimizer';
+
+import { options } from './bunny-loader';
+
+export const bunnyPlaceholder = createBunnyPlaceholder(options);
+```
+
+Call it in a Server Component and spread the result on the image. It sets `placeholder="blur"` and `blurDataURL`, so Next.js blurs it further and removes it once the image loads:
+
+```tsx
+import { bunnyPlaceholder } from '../bunny-placeholder';
+
+export default async function Team() {
+  return <Image src="/team.jpg" width={600} height={400} {...await bunnyPlaceholder('/team.jpg')} alt="" />;
+}
+```
+
+Pass it a statically imported image and it returns the placeholder Next.js already made, so you can use it for every image.
+
+`bunnyPlaceholder(src, { type: 'color' })` uses a single pixel of the image's average colour instead, and `width`, `blur` and `quality` tune the blurred one. Set them for every image with `createBunnyPlaceholder({ ...options, placeholder: { type: 'color' } })`.
+
+The placeholder is fetched on the server, at build time for static pages and at render time for dynamic ones. Each placeholder is fetched once per server process and remembered. A fetch gives up after 5 seconds (`timeout`), and a failed one is tried again after a minute. The image renders without a placeholder when the fetch fails, when Bunny can't optimize the image, for SVGs, and for local images in `next dev`.
+
 ## Options
 
 | Option        | Description                                                                                             |

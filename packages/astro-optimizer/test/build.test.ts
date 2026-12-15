@@ -126,6 +126,32 @@ describe('playground build', () => {
     expect(attr(figure(html, 'default'), 'height')).toBe('822');
   });
 
+  test.runIf(astroMajor >= 7)(
+    'placeholders are inlined behind Image and Picture, made from the files before a deploy',
+    () => {
+      const style = (id: string) =>
+        (attr(figure(html, id), 'style') ?? '')
+          .replace(/&quot;/g, '"')
+          .replace(/url\("([^"]*)"\)/, (_, url) => `url("${decodeURIComponent(url)}")`);
+
+      expect(style('placeholder')).toMatch(
+        /^background-image:url\("data:image\/svg\+xml;charset=utf-8,<svg [^"]*viewBox='0 0 400 400'>.*<image [^"]*href='data:image\/webp;base64,[\w+/=]+'\/><\/svg>"\);background-size:100% 100%;background-repeat:no-repeat$/,
+      );
+      expect(style('placeholder-color')).toMatch(
+        /viewBox='0 0 800 419'><image [^"]*href='data:image\/png;base64,[\w+/=]+'/,
+      );
+      expect(attr(figure(html, 'placeholder'), 'bunnyplaceholder')).toBeUndefined();
+    },
+  );
+
+  test.runIf(astroMajor < 7)(
+    'Astro 5 and 6 fetch placeholders for imported images from Bunny, and build without them before a deploy',
+    () => {
+      expect(attr(figure(html, 'placeholder'), 'style')).toBeUndefined();
+      expect(attr(figure(html, 'placeholder'), 'bunnyplaceholder')).toBeUndefined();
+    },
+  );
+
   test('width only keeps the aspect ratio in the HTML', () => {
     const markup = figure(html, 'width');
 

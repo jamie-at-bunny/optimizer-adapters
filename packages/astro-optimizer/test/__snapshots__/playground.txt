@@ -146,6 +146,32 @@ img
   loading: lazy
   decoding: async
 
+# placeholder
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?crop=822,822&width=400
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+  style: background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cfilter id='b' color-interpolation-filters='sRGB'%3E%3CfeGaussianBlur stdDeviation='20'/%3E%3CfeColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 100 -1' result='s'/%3E%3CfeFlood x='0' y='0' width='100%25' height='100%25'/%3E%3CfeComposite operator='out' in='s'/%3E%3CfeComposite in2='SourceGraphic'/%3E%3CfeGaussianBlur stdDeviation='20'/%3E%3C/filter%3E%3Cimage x='0' y='0' width='400' height='400' preserveAspectRatio='none' style='filter: url(%23b);' href='data:image/webp;base64,[data]'/%3E%3C/svg%3E");background-size:100% 100%;background-repeat:no-repeat
+
+# placeholder-color
+source
+  srcset: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800&format=avif
+  type: image/avif
+
+source
+  srcset: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800&format=webp
+  type: image/webp
+
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800&format=jpeg
+  width: 800
+  height: 419
+  loading: lazy
+  decoding: async
+  style: background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 419'%3E%3Cimage x='0' y='0' width='800' height='419' preserveAspectRatio='none' href='data:image/png;base64,[data]'/%3E%3C/svg%3E");background-size:100% 100%;background-repeat:no-repeat
+
 # svg
 img
   src: https://demo.b-cdn.net/_astro/logo.[hash].svg
