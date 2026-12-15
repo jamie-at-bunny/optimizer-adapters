@@ -71,6 +71,29 @@ Images don't default to WebP, as they do with Astro's own image services. Withou
 
 Bunny only outputs AVIF up to 4 megapixels, about 2667×1500. Larger images with `format: 'avif'` fall back to WebP or JPEG.
 
+### Placeholders
+
+Add `bunnyPlaceholder` to an `<Image>` or `<Picture>` to show a blurred copy of the image while it loads. Bunny makes it from the image's own crop and parameters, so nothing is processed at build time.
+
+```astro
+<Image src={hero} width={800} height={400} bunnyPlaceholder alt="" />
+<Picture src={hero} width={800} formats={['avif', 'webp']} bunnyPlaceholder="color" alt="" />
+<Image src={hero} width={800} bunnyPlaceholder={{ width: 16, blur: 20 }} alt="" />
+```
+
+The placeholder is a 24px wide image set as the `<img>`'s `background-image`, sized and positioned like the image, and the image paints over it once it loads. `"color"` uses a single pixel of the image's average colour instead. `width`, `blur` and `quality` tune the blurred one.
+
+It's an inline `style`, so a strict Content Security Policy needs to allow inline styles. A transparent image shows the placeholder through it. In `astro dev` there's no placeholder, since Bunny can't reach your machine.
+
+To use a placeholder elsewhere, such as behind a `<div>`, `getImage` gives you the URL:
+
+```astro
+---
+const placeholder = await getImage({ src: hero, width: 24, quality: 50, bunny: { blur: 5 } });
+---
+<div style={`background-image: url(${placeholder.src})`}>...</div>
+```
+
 ### Remote images
 
 Remote images are optimized when they're on `domain` or a Pull Zone listed in `remoteZones`. Any other URL is left as it is.

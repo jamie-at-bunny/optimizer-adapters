@@ -10,8 +10,15 @@ import type { AstroIntegration } from 'astro';
 import { devServicePlugin, toDevService } from './dev.js';
 import type { BunnyOptimizerOptions, BunnyServiceConfig } from './types.js';
 
-export type { BunnyFormat, BunnyGravity, BunnyParams, BunnyParamValue } from '@bunny.net/optimizer-core';
-export type { BunnyOptimizerOptions } from './types.js';
+export type {
+  BunnyFormat,
+  BunnyGravity,
+  BunnyParams,
+  BunnyParamValue,
+  PlaceholderOptions,
+  PlaceholderType,
+} from '@bunny.net/optimizer-core';
+export type { BunnyOptimizerOptions, BunnyPlaceholderProp } from './types.js';
 
 const NAME = '@bunny.net/astro-optimizer';
 
@@ -60,6 +67,8 @@ export default function bunnyOptimizer({ params = {}, ...zones }: BunnyOptimizer
   interface CustomImageProps {
     /** Bunny Optimizer parameters for this image, e.g. \`{ sharpen: true }\`. */
     bunny?: ${bunnyPropType(NAME, zoneClasses)};
+    /** A placeholder behind the image, made by Bunny: \`true\` for a blurred one, \`'color'\` for its average colour. */
+    bunnyPlaceholder?: import('${NAME}').BunnyPlaceholderProp;
   }
 }
 `,

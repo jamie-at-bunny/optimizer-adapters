@@ -146,6 +146,32 @@ img
   loading: lazy
   decoding: async
 
+# placeholder
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?crop=822,822&width=400
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async
+  style: background-image:url("https://demo.b-cdn.net/_astro/landscape.[hash].jpg?crop=822,822&width=24&blur=5&quality=50");background-size:cover;background-position:center;background-repeat:no-repeat
+
+# placeholder-color
+source
+  srcset: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800&format=avif
+  type: image/avif
+
+source
+  srcset: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800&format=webp
+  type: image/webp
+
+img
+  src: https://demo.b-cdn.net/_astro/landscape.[hash].jpg?width=800&format=jpeg
+  width: 800
+  height: 419
+  loading: lazy
+  decoding: async
+  style: background-image:url("https://demo.b-cdn.net/_astro/landscape.[hash].jpg?format=jpeg&width=1&height=1");background-size:cover;background-position:center;background-repeat:no-repeat
+
 # svg
 img
   src: https://demo.b-cdn.net/_astro/logo.[hash].svg

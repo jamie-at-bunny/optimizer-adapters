@@ -200,6 +200,63 @@ describe('getHTMLAttributes', () => {
   });
 });
 
+describe('bunnyPlaceholder', () => {
+  async function style(options: ImageTransform & Record<string, unknown>, config = imageConfig()) {
+    const attributes = await service.getHTMLAttributes?.({ alt: '', ...options }, config, logger);
+
+    expect(attributes).not.toHaveProperty('bunnyPlaceholder');
+
+    return attributes?.style;
+  }
+
+  test('a blurred copy of the image as its background', async () => {
+    expect(await style({ src: hero, width: 800, height: 500, bunnyPlaceholder: true })).toBe(
+      'background-image:url("https://demo.b-cdn.net/_astro/hero.Bx1.jpg?width=24&blur=5&quality=50");' +
+        'background-size:cover;background-position:center;background-repeat:no-repeat',
+    );
+  });
+
+  test("keeps the image's crop, format and bunny params", async () => {
+    const options = {
+      src: hero,
+      width: 400,
+      height: 400,
+      position: 'right',
+      format: 'avif',
+      quality: 'high',
+      bunny: { saturation: -100 },
+      bunnyPlaceholder: 'color',
+    };
+
+    expect(await style(options)).toBe(
+      'background-image:url("https://demo.b-cdn.net/_astro/hero.Bx1.jpg?crop=1000,1000&crop_gravity=east&format=avif&saturation=-100&width=1&height=1");' +
+        'background-size:cover;background-position:right;background-repeat:no-repeat',
+    );
+  });
+
+  test('takes placeholder options and contains like the image', async () => {
+    expect(
+      await style({ src: hero, width: 800, height: 400, fit: 'contain', bunnyPlaceholder: { width: 16, blur: 20 } }),
+    ).toContain('hero.Bx1.jpg?width=16&blur=20&quality=50");background-size:contain');
+  });
+
+  test('adds to an existing style string or object', async () => {
+    expect(await style({ src: hero, width: 800, style: 'border-radius: 8px;', bunnyPlaceholder: true })).toMatch(
+      /^border-radius: 8px;background-image:url\(/,
+    );
+    expect(
+      await style({ src: hero, width: 800, style: { borderRadius: '8px' }, bunnyPlaceholder: true }),
+    ).toMatchObject({ borderRadius: '8px', 'background-repeat': 'no-repeat' });
+  });
+
+  test.each([
+    ['remote images outside the Pull Zone', 'https://images.example.com/a.jpg'],
+    ['SVGs', 'https://demo.b-cdn.net/logo.svg'],
+  ])('none for %s', async (_, src) => {
+    expect(await style({ src, width: 400, height: 300, bunnyPlaceholder: true })).toBeUndefined();
+  });
+});
+
 describe('getSrcSet', () => {
   test('keeps the bunny prop on every srcset transform', async () => {
     const srcSet = await service.getSrcSet?.(

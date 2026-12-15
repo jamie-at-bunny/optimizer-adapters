@@ -3,11 +3,13 @@ import {
   buildBunnyUrl,
   getDefaultParams,
   getEncodeParams,
+  getPlaceholderUrl,
   getResizeParams,
   isSupportedFit,
   isSupportedFormat,
   isSvg as isSvgPath,
   mergeParams,
+  type PlaceholderOptions,
   resolveAssetUrl,
   resolveSourceUrl,
 } from '@bunny.net/optimizer-core';
@@ -15,9 +17,9 @@ import type { ExternalImageService, ImageTransform } from 'astro';
 import { baseService } from 'astro/assets';
 import { isESMImportedImage } from 'astro/assets/utils';
 
-import type { BunnyServiceConfig } from './types.js';
+import type { BunnyPlaceholderProp, BunnyServiceConfig } from './types.js';
 
-type BunnyImageTransform = ImageTransform & { bunny?: BunnyParams };
+type BunnyImageTransform = ImageTransform & { bunny?: BunnyParams; bunnyPlaceholder?: BunnyPlaceholderProp };
 
 type Logger = Parameters<ExternalImageService['getURL']>[2];
 
@@ -41,9 +43,13 @@ const service: ExternalImageService<BunnyServiceConfig> = {
   getSrcSet: base.getSrcSet,
 
   getHTMLAttributes(options: BunnyImageTransform, imageConfig, logger) {
-    const { bunny, ...rest } = options;
+    const { bunny, bunnyPlaceholder, ...rest } = options;
+    const attributes = base.getHTMLAttributes(rest, imageConfig, logger) as Record<string, unknown>;
+    const placeholder = bunnyPlaceholder
+      ? getPlaceholder(options, imageConfig.service.config, bunnyPlaceholder)
+      : undefined;
 
-    return base.getHTMLAttributes(rest, imageConfig, logger);
+    return placeholder ? { ...attributes, style: withStyle(attributes.style, placeholder) } : attributes;
   },
 
   getURL(options: BunnyImageTransform, imageConfig, logger) {
@@ -67,11 +73,7 @@ const service: ExternalImageService<BunnyServiceConfig> = {
       warnOnce(logger, `Bunny Optimizer cannot output format="${options.format}", serving the format Bunny picks.`);
     }
 
-    const original = isESMImportedImage(options.src) ? options.src : undefined;
-    const imageParams = { ...getResizeParams(options, original), ...getEncodeParams(options.format, options.quality) };
-    const defaults = getDefaultParams(config.params, source, imageParams);
-
-    return buildBunnyUrl(source, mergeParams(imageParams, defaults, options.bunny));
+    return buildBunnyUrl(source, getImageParams(options, config, source));
   },
 };
 
@@ -87,6 +89,56 @@ if (baseService.getRemoteSize) {
 }
 
 export default service;
+
+function getImageParams(options: BunnyImageTransform, config: BunnyServiceConfig, source: URL): BunnyParams {
+  const original = isESMImportedImage(options.src) ? options.src : undefined;
+  const imageParams = { ...getResizeParams(options, original), ...getEncodeParams(options.format, options.quality) };
+  const defaults = getDefaultParams(config.params, source, imageParams);
+
+  return mergeParams(imageParams, defaults, options.bunny);
+}
+
+/**
+ * CSS for a placeholder behind the image, made by Bunny from the image's own crop and parameters. It sizes and
+ * positions like the image, so it lines up when the image paints over it.
+ */
+function getPlaceholder(
+  options: BunnyImageTransform,
+  config: BunnyServiceConfig,
+  prop: BunnyPlaceholderProp,
+): Record<string, string> | undefined {
+  const source = resolveImageSource(options.src, config);
+
+  if (!source || options.format === 'svg' || isSvg(options.src)) {
+    return undefined;
+  }
+
+  const placeholderOptions: PlaceholderOptions =
+    typeof prop === 'string' ? { type: prop } : typeof prop === 'object' ? prop : {};
+  const url = getPlaceholderUrl(source, getImageParams(options, config, source), placeholderOptions);
+  const contain = options.fit && options.fit !== 'cover' && isSupportedFit(options.fit);
+
+  return {
+    'background-image': `url("${url}")`,
+    'background-size': contain ? 'contain' : 'cover',
+    'background-position': options.position ?? 'center',
+    'background-repeat': 'no-repeat',
+  };
+}
+
+/** Adds declarations to a `style` attribute, given as a string or an object like Astro accepts. */
+function withStyle(style: unknown, declarations: Record<string, string>): string | Record<string, unknown> {
+  if (style && typeof style === 'object') {
+    return { ...style, ...declarations };
+  }
+
+  const css = Object.entries(declarations)
+    .map(([property, value]) => `${property}:${value}`)
+    .join(';');
+  const existing = typeof style === 'string' ? style.trim().replace(/;$/, '') : '';
+
+  return existing ? `${existing};${css}` : css;
+}
 
 function resolveImageSource(src: ImageTransform['src'], config: BunnyServiceConfig): URL | undefined {
   return typeof src === 'string' ? resolveSourceUrl(src, config) : resolveAssetUrl(src.src, config);

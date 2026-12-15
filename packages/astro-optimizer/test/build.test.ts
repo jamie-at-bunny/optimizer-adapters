@@ -126,6 +126,16 @@ describe('playground build', () => {
     expect(attr(figure(html, 'default'), 'height')).toBe('822');
   });
 
+  test("placeholders are a Bunny background with the image's crop, on Image and Picture", () => {
+    expect(attr(figure(html, 'placeholder'), 'style')).toMatch(
+      /^background-image:url\(&quot;https:\/\/demo\.b-cdn\.net\/_astro\/landscape\.[\w-]+\.jpg\?crop=822,822&width=24&blur=5&quality=50&quot;\);background-size:cover/,
+    );
+    expect(attr(figure(html, 'placeholder-color'), 'style')).toMatch(
+      /landscape\.[\w-]+\.jpg\?format=jpeg&width=1&height=1&quot;/,
+    );
+    expect(attr(figure(html, 'placeholder'), 'bunnyplaceholder')).toBeUndefined();
+  });
+
   test('width only keeps the aspect ratio in the HTML', () => {
     const markup = figure(html, 'width');
 
