@@ -83,14 +83,38 @@ describe('createPlaceholderCache', () => {
   });
 
   test('drops the oldest key past its size', async () => {
-    const cached = createPlaceholderCache(2);
-    const load = vi.fn(async () => undefined);
+    const cached = createPlaceholderCache({ max: 2 });
+    const load = vi.fn(async () => 'data:image/webp;base64,AAAA');
 
     for (const key of ['a', 'b', 'c', 'b', 'a']) {
       await cached(key, load);
     }
 
     expect(load).toHaveBeenCalledTimes(4);
+  });
+
+  test('tries a failure again once retryAfter has passed, and keeps successes', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const cached = createPlaceholderCache({ retryAfter: 1000 });
+      const fail = vi.fn(async () => undefined);
+      const succeed = vi.fn(async () => 'data:image/webp;base64,AAAA');
+
+      await cached('failed', fail);
+      await cached('ok', succeed);
+      await cached('failed', fail);
+      expect(fail).toHaveBeenCalledOnce();
+
+      vi.advanceTimersByTime(1001);
+      await cached('failed', fail);
+      await cached('ok', succeed);
+
+      expect(fail).toHaveBeenCalledTimes(2);
+      expect(succeed).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

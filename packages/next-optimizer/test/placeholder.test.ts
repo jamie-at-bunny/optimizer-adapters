@@ -124,7 +124,7 @@ describe('createBunnyPlaceholder', () => {
     expect(await placeholder('https://demo.b-cdn.net/uploads/a.jpg')).toHaveProperty('placeholder', 'blur');
   });
 
-  test('remembers a failed fetch, so a slow Pull Zone only costs one timeout per image', async () => {
+  test('remembers a failed fetch for a while, so a slow Pull Zone only costs one timeout per image', async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response('Bad gateway', { status: 502 }));
     const placeholder = createBunnyPlaceholder({ domain: 'demo.b-cdn.net', fetch });
 

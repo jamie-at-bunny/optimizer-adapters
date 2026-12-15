@@ -93,28 +93,35 @@ export type PlaceholderCache = (key: string, load: () => Promise<string | undefi
 
 /**
  * Remembers placeholders by key, so an image used on several pages, or rendered again by a long-running server, is
- * only made once. Failures are remembered too, so a slow Pull Zone doesn't hold up every page. Past `max` entries,
- * the oldest is dropped.
+ * only made once. A failure is remembered for `retryAfter` milliseconds, so a slow Pull Zone costs one timeout per
+ * image rather than one per page, and a server still tries again later. Past `max` entries, the oldest is dropped.
  */
-export function createPlaceholderCache(max = 500): PlaceholderCache {
-  const cache = new Map<string, Promise<string | undefined>>();
+export function createPlaceholderCache({ max = 500, retryAfter = 60_000 } = {}): PlaceholderCache {
+  const cache = new Map<string, { value: Promise<string | undefined>; expires?: number }>();
 
   return (key, load) => {
     const cached = cache.get(key);
 
-    if (cached) {
-      return cached;
+    if (cached && (cached.expires === undefined || cached.expires > Date.now())) {
+      return cached.value;
     }
+
+    cache.delete(key);
 
     if (cache.size >= max) {
       cache.delete(cache.keys().next().value as string);
     }
 
-    const pending = load();
+    const entry: { value: Promise<string | undefined>; expires?: number } = { value: load() };
 
-    cache.set(key, pending);
+    entry.value.then((value) => {
+      if (value === undefined) {
+        entry.expires = Date.now() + retryAfter;
+      }
+    });
+    cache.set(key, entry);
 
-    return pending;
+    return entry.value;
   };
 }
 
