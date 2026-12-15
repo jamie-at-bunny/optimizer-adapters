@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,25 +23,15 @@ type Pipeline = {
 
 type Sharp = (input: string) => Pipeline;
 
-const IMAGE_FILE = /\.(jpe?g|png|webp|avif|gif|tiff?)$/i;
-
 /**
  * Imported images aren't on the Pull Zone until the site is deployed, so the build makes their placeholders from the
- * files with sharp, as Next.js does for its own. Without sharp, they're fetched from Bunny like any other.
- *
- * Astro 7 gives the image service each image's source file. Astro 5 and 6 don't, so the returned Vite plugin records
- * the copies the build writes. Astro moves them to `outDirs` before rendering pages, so those are searched too.
+ * files with sharp, as Next.js does for its own. Astro 7 gives the image service each image's file. Astro 5 and 6
+ * don't, so their placeholders, like those without sharp, are fetched from Bunny.
  */
-export function setUpLocalPlaceholders(root: string, outDirs: string[] = []) {
-  const written = new Map<string, { dir: string; fileName: string }>();
+export function setUpLocalPlaceholders(root: string): LocalPlaceholders {
   let sharp: Promise<Sharp | undefined> | undefined;
 
   const placeholders: LocalPlaceholders = {
-    findFile(name) {
-      const entry = written.get(name);
-
-      return entry && [entry.dir, ...outDirs].map((dir) => join(dir, entry.fileName)).find((file) => existsSync(file));
-    },
     async render(image, options) {
       sharp ??= loadSharp(root);
 
@@ -54,19 +43,7 @@ export function setUpLocalPlaceholders(root: string, outDirs: string[] = []) {
 
   setLocalPlaceholders(placeholders);
 
-  return {
-    placeholders,
-    plugin: (name: string) => ({
-      name: `${name}:asset-files`,
-      writeBundle(options: { dir?: string }, bundle: Record<string, { type: string }>) {
-        for (const [fileName, output] of Object.entries(bundle)) {
-          if (options.dir && output.type === 'asset' && IMAGE_FILE.test(fileName)) {
-            written.set(fileName.split('/').pop() as string, { dir: options.dir, fileName });
-          }
-        }
-      },
-    }),
-  };
+  return placeholders;
 }
 
 /** The same placeholder Bunny makes, from the file. Bunny's own crop and filter parameters aren't applied. */

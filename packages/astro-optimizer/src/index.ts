@@ -56,17 +56,13 @@ export default function bunnyOptimizer({ params = {}, ...zones }: BunnyOptimizer
           return;
         }
 
-        const local = setUpLocalPlaceholders(fileURLToPath(config.root), [
-          fileURLToPath(config.outDir),
-          fileURLToPath(config.build.client),
-        ]);
+        setUpLocalPlaceholders(fileURLToPath(config.root));
 
         updateConfig({
           image: {
             service: { entrypoint: `${NAME}/service`, config: serviceConfig },
             domains,
           },
-          vite: { plugins: [local.plugin(NAME)] },
         });
       },
       'astro:config:done': ({ injectTypes }) => {

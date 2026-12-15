@@ -73,7 +73,7 @@ pnpm --filter @bunny.net/astro-optimizer exec vitest run -u
 
 Read the diff before committing it. CI never writes snapshots, so a missing one fails there too.
 
-A matrix job on an older framework version that renders images differently sets `SNAPSHOT_VARIANT`, and keeps its snapshots in `__snapshots__/<variant>/`. Astro 5 and Nuxt Image 2.0.0 have one; every other version must match the main snapshots. To update a variant, install that version as the job in `ci.yml` does and run the tests with the variable set.
+A matrix job on an older framework version that renders images differently sets `SNAPSHOT_VARIANT`, and keeps its snapshots in `__snapshots__/<variant>/`. Astro 5, Astro 6 and Nuxt Image 2.0.0 have one; every other version must match the main snapshots. To update a variant, install that version as the job in `ci.yml` does and run the tests with the variable set.
 
 ## Testing on a real Pull Zone
 

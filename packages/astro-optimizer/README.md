@@ -85,8 +85,8 @@ The placeholder is a 16px wide copy of the image, blurred again the way Next.js 
 
 Where it comes from:
 
-- Imported images aren't on your Pull Zone until you deploy, so the build makes their placeholders from the files with sharp, as Next.js does. Install `sharp` if your project doesn't have it.
-- Remote images, and imported images on pages rendered on demand, ask Bunny for theirs, about 200 bytes each. Each request gives up after 5 seconds.
+- Imported images aren't on your Pull Zone until you deploy, so the build makes their placeholders from the files with sharp, as Next.js does. Install `sharp` if your project doesn't have it. This needs Astro 7: Astro 5 and 6 don't give the image service the file, so they ask Bunny, and imported images only get a placeholder once they're deployed.
+- Remote images, and imported images on pages rendered on demand, ask Bunny for theirs, about 200 bytes each. Each request gives up after 5 seconds. A failed one is tried again after a minute.
 - When neither works, the image has no placeholder, and the build carries on.
 
 Good to know:

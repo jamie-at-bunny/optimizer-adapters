@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 import type { ExternalImageService, ImageMetadata, ImageTransform } from 'astro';
 import { baseService } from 'astro/assets';
@@ -320,21 +320,6 @@ describe('bunnyPlaceholder', () => {
       expect(fetch).not.toHaveBeenCalled();
       expect(blur).toMatch(/href='data:image\/webp;base64,[\w+/=]+'/);
       expect(color).toMatch(/href='data:image\/png;base64,[\w+/=]+'/);
-    });
-
-    test('or from the copy the build wrote, on Astro 5 and 6, after Astro moves it', async () => {
-      const { plugin } = setUpLocalPlaceholders(resolve(import.meta.dirname, '..'), [dirname(file)]);
-
-      plugin('test').writeBundle(
-        { dir: '/moved' },
-        { 'landscape.jpg': { type: 'asset' }, 'entry.mjs': { type: 'chunk' } },
-      );
-
-      const src = { ...hero, src: '/_astro/landscape.jpg' };
-      const blur = svg(await style({ src, width: 400, height: 400, bunnyPlaceholder: true }));
-
-      expect(fetch).not.toHaveBeenCalled();
-      expect(blur).toMatch(/href='data:image\/webp;base64,[\w+/=]+'/);
     });
 
     test('and fetches them from Bunny outside a build', async () => {

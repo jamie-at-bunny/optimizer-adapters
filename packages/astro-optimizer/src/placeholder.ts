@@ -17,7 +17,7 @@ export interface PlaceholderImage {
   source: URL;
   /** The image's own Bunny parameters, so the placeholder keeps its crop and filters. */
   params: BunnyParams;
-  /** The imported file, when Astro gives its path. */
+  /** The imported file, when Astro gives its path, as Astro 7 does. */
   file?: string;
   /** The size of the `<img>`. */
   width: number;
@@ -60,7 +60,8 @@ export async function getPlaceholderStyle(
 function getPlaceholderDataUrl(image: PlaceholderImage, options: PlaceholderOptions): Promise<string | undefined> {
   const url = getPlaceholderUrl(image.source, image.params, options);
   const local = getLocalPlaceholders();
-  const file = image.file ?? local?.findFile(image.source.pathname.split('/').pop() as string);
+  const { file } = image;
+
   return cached(file ? `${file}|${url}` : url, async () => {
     const rendered = file && local ? await local.render({ ...image, file }, options) : undefined;
 
