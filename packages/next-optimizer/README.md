@@ -65,7 +65,13 @@ Remote images are optimized when they're on `domain` or a Pull Zone listed in `r
 
 ## Placeholders
 
-`createBunnyPlaceholder` takes the loader's options and returns a blurred placeholder for any image, made by Bunny. Nothing is processed at build time. Export it next to your loader:
+For statically imported images, use Next.js's own `placeholder="blur"`. It works with this loader, and Next.js makes the placeholder from the file at build time.
+
+```tsx
+<Image src={hero} placeholder="blur" alt="" />
+```
+
+For remote, CMS and `public/` images already on your Pull Zone, `createBunnyPlaceholder` asks Bunny for a 16px blurred copy and inlines it as a data URL, about 250 characters. It takes the loader's options, so export it next to your loader:
 
 ```ts
 // bunny-loader.ts
@@ -77,20 +83,19 @@ export default createBunnyLoader(options);
 export const bunnyPlaceholder = createBunnyPlaceholder(options);
 ```
 
-Then pass it to the image's `style`:
+Call it in a Server Component and spread the result on the image. It sets `placeholder="blur"` and `blurDataURL`, so Next.js blurs it further and removes it once the image loads:
 
 ```tsx
 import { bunnyPlaceholder } from '../bunny-loader';
 
-<Image src={hero} alt="" style={bunnyPlaceholder(hero)} />
-<Image src="/team.jpg" width={600} height={400} alt="" style={bunnyPlaceholder('/team.jpg', { type: 'color' })} />
+export default async function Team() {
+  return <Image src="/team.jpg" width={600} height={400} {...await bunnyPlaceholder('/team.jpg')} alt="" />;
+}
 ```
 
-It sets a `background-image` of a 24px wide, blurred copy of the image, and the image paints over it once it loads. `{ type: 'color' }` uses a single pixel of the image's average colour instead. `width`, `blur` and `quality` tune the blurred one, per image or for every image with `createBunnyPlaceholder({ ...options, placeholder: { blur: 10 } })`.
+`bunnyPlaceholder(src, { type: 'color' })` uses a single pixel of the image's average colour instead, and `width`, `blur` and `quality` tune the blurred one. Set them for every image with `createBunnyPlaceholder({ ...options, placeholder: { type: 'color' } })`.
 
-It's a style rather than `placeholder="blur"` because Next.js only accepts a data URL there. `blurDataURL` is drawn inside an SVG, and an SVG used as an image can't load a remote URL. Making a data URL means fetching each placeholder at build time, and your imported images aren't on the Pull Zone until you deploy.
-
-It returns `undefined` for images Bunny can't optimize, for SVGs, and in `next dev`. A transparent image shows the placeholder through it.
+The placeholder is fetched on the server, at build time for static pages and at render time for dynamic ones. Each fetch gives up after 5 seconds (`timeout`). The image renders without a placeholder when the fetch fails, when Bunny can't optimize the image, for SVGs, and for local images in `next dev`.
 
 ## Options
 

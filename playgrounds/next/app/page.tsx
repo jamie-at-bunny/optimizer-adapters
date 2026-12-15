@@ -32,7 +32,12 @@ function Case({ id, title, code, children }: { id: string; title: string; code: 
 
 const fill = { width: '100%', height: 'auto' } as const;
 
-export default function Page() {
+export default async function Page() {
+  const [blur, color] = await Promise.all([
+    bunnyPlaceholder('/public.jpg'),
+    bunnyPlaceholder('/public.jpg', { type: 'color' }),
+  ]);
+
   return (
     <>
       <Case id="static" title="Static import" code="<Image src={landscape} alt='' />">
@@ -54,17 +59,17 @@ export default function Page() {
       <Case
         id="placeholder"
         title="Blurred placeholder from Bunny"
-        code="<Image src={landscape} style={bunnyPlaceholder(landscape)} alt='' />"
+        code="<Image src='/public.jpg' width={600} height={400} {...await bunnyPlaceholder('/public.jpg')} alt='' />"
       >
-        <Image src={landscape} alt="Landscape" style={{ ...fill, ...bunnyPlaceholder(landscape) }} />
+        <Image src="/public.jpg" width={600} height={400} {...blur} alt="Public" style={fill} />
       </Case>
 
       <Case
         id="placeholder-color"
         title="Average colour placeholder from Bunny"
-        code="<Image src={landscape} style={bunnyPlaceholder(landscape, { type: 'color' })} alt='' />"
+        code="<Image ... {...await bunnyPlaceholder('/public.jpg', { type: 'color' })} />"
       >
-        <Image src={landscape} alt="Landscape" style={{ ...fill, ...bunnyPlaceholder(landscape, { type: 'color' }) }} />
+        <Image src="/public.jpg" width={600} height={400} {...color} alt="Public" style={fill} />
       </Case>
 
       <Case id="public" title="public/ folder image" code="<Image src='/public.jpg' width={600} height={400} alt='' />">

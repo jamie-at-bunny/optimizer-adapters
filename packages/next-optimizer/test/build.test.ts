@@ -102,11 +102,13 @@ describe('static export', () => {
     expect(attr(image(html, 'svg'), 'src')).toMatch(/^\/_next\/static\/media\/logo\.[\w-]+\.svg$/);
   });
 
-  test('placeholders are a Bunny background behind the image', () => {
-    expect(attr(image(html, 'placeholder'), 'style')).toMatch(
-      /background-image:url\(&quot;https:\/\/demo\.b-cdn\.net\/_next\/static\/media\/landscape\.[\w-]+\.jpg\?width=24&blur=5&quality=50&quot;\)/,
-    );
-    expect(attr(image(html, 'placeholder-color'), 'style')).toMatch(/landscape\.[\w-]+\.jpg\?width=1&height=1&quot;/);
+  test("builds without placeholders when they can't be fetched, as from this zone that doesn't exist", () => {
+    for (const id of ['placeholder', 'placeholder-color']) {
+      const img = image(html, id);
+
+      expect(attr(img, 'src')).toBe('https://demo.b-cdn.net/public.jpg?width=1200');
+      expect(attr(img, 'style')).not.toContain('background-image');
+    }
   });
 });
 

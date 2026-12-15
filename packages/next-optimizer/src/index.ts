@@ -10,6 +10,6 @@ export { type BunnyLoader, type BunnyLoaderOptions, type BunnyLoaderProps, creat
 export {
   type BunnyPlaceholder,
   type BunnyPlaceholderOptions,
-  type BunnyPlaceholderStyle,
+  type BunnyPlaceholderProps,
   createBunnyPlaceholder,
 } from './placeholder.js';

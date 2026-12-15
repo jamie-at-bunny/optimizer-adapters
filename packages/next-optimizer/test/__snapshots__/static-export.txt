@@ -47,25 +47,23 @@ img
 
 # placeholder
 img
-  src: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=3840
-  srcset: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1920 1x
-          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=3840 2x
-  width: 1568
-  height: 822
+  src: https://demo.b-cdn.net/public.jpg?width=1200
+  srcset: https://demo.b-cdn.net/public.jpg?width=640 1x
+          https://demo.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  height: 400
   loading: lazy
   decoding: async
-  style: color:transparent;width:100%;height:auto;background-image:url("https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=24&blur=5&quality=50");background-size:cover;background-position:50% 50%;background-repeat:no-repeat
 
 # placeholder-color
 img
-  src: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=3840
-  srcset: https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1920 1x
-          https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=3840 2x
-  width: 1568
-  height: 822
+  src: https://demo.b-cdn.net/public.jpg?width=1200
+  srcset: https://demo.b-cdn.net/public.jpg?width=640 1x
+          https://demo.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  height: 400
   loading: lazy
   decoding: async
-  style: color:transparent;width:100%;height:auto;background-image:url("https://demo.b-cdn.net/_next/static/media/landscape.[hash].jpg?width=1&height=1");background-size:cover;background-position:50% 50%;background-repeat:no-repeat
 
 # public
 img

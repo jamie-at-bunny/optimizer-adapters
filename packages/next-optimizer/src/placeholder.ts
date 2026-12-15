@@ -1,50 +1,50 @@
-import { getDefaultParams, getPlaceholderUrl, isSvg, type PlaceholderOptions } from '@bunny.net/optimizer-core';
+import {
+  type FetchPlaceholderOptions,
+  fetchPlaceholderDataUrl,
+  getDefaultParams,
+  getPlaceholderUrl,
+  isSvg,
+  type PlaceholderOptions,
+} from '@bunny.net/optimizer-core';
 
 import { type BunnyLoaderOptions, createSourceResolver } from './loader.js';
 
-export interface BunnyPlaceholderOptions extends BunnyLoaderOptions {
+export interface BunnyPlaceholderOptions extends BunnyLoaderOptions, FetchPlaceholderOptions {
   /** Defaults for every placeholder, e.g. `{ type: 'color' }`. */
   placeholder?: PlaceholderOptions;
 }
 
-/** Inline styles for `next/image`'s `style` prop. The placeholder shows until the image paints over it. */
-export interface BunnyPlaceholderStyle {
-  backgroundImage: string;
-  backgroundSize: string;
-  backgroundPosition: string;
-  backgroundRepeat: string;
-}
+/** Props to spread on `next/image`. Empty when there's no placeholder, so the image renders without one. */
+export type BunnyPlaceholderProps = { placeholder: 'blur'; blurDataURL: string } | { placeholder?: never };
 
 export type BunnyPlaceholder = (
   src: string | { src: string },
   options?: PlaceholderOptions,
-) => BunnyPlaceholderStyle | undefined;
+) => Promise<BunnyPlaceholderProps>;
 
 /**
- * Placeholder styles for `next/image`, made by Bunny. Pass it the same options as `createBunnyLoader`. It returns
- * `undefined` for images Bunny can't optimize, for SVGs, and in `next dev`.
+ * Placeholders for `next/image` made by Bunny, fetched on the server and inlined as data URLs. Pass it the same
+ * options as `createBunnyLoader`. Images Bunny can't optimize, SVGs, and failed fetches get no placeholder.
  */
 export function createBunnyPlaceholder({
   params = {},
   placeholder: defaults,
+  fetch,
+  timeout,
   ...sourceOptions
 }: BunnyPlaceholderOptions = {}): BunnyPlaceholder {
   const resolveSource = createSourceResolver(sourceOptions);
 
-  return function bunnyPlaceholder(src, options) {
+  return async function bunnyPlaceholder(src, options) {
     const source = resolveSource(typeof src === 'string' ? src : src.src);
 
     if (!source || isSvg(source.pathname)) {
-      return undefined;
+      return {};
     }
 
     const url = getPlaceholderUrl(source, getDefaultParams(params, source), { ...defaults, ...options });
+    const blurDataURL = await fetchPlaceholderDataUrl(url, { fetch, timeout });
 
-    return {
-      backgroundImage: `url("${url}")`,
-      backgroundSize: 'cover',
-      backgroundPosition: '50% 50%',
-      backgroundRepeat: 'no-repeat',
-    };
+    return blurDataURL ? { placeholder: 'blur', blurDataURL } : {};
   };
 }
