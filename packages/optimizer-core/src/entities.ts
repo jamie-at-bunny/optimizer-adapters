@@ -15,3 +15,11 @@ export function decodeEntities(value: string): string {
     return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : entity;
   });
 }
+
+/**
+ * Encodes each `&` in a URL that a browser could read as an entity, for HTML writers that don't, so a decoded value
+ * isn't decoded a second time. An `&` before a parameter, like `&width=`, is safe and stays readable.
+ */
+export function encodeAmpersands(url: string): string {
+  return url.replace(/&(?!\w+=)/g, '&amp;');
+}

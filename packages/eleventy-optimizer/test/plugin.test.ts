@@ -183,6 +183,12 @@ describe('HTML templates', () => {
     expect(await page('<img src="/logo.svg" width="100">')).toBe(`<img src="${zone}/logo.svg" width="100">`);
   });
 
+  test('an entity in the decoded URL is not decoded again, which would move it to another host', async () => {
+    expect(await page('<img src="/&amp;sol;evil.com/a.jpg" width="10">', { widths: [640] })).toContain(
+      'src="/&amp;sol;evil.com/a.jpg?width=10"',
+    );
+  });
+
   test('the rest of the page is untouched', async () => {
     const html = '<p>Fish &amp; chips &lt;3</p>\n<!-- note -->\n<script>if (a < b) {}</script>';
 

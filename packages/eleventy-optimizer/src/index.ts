@@ -3,6 +3,7 @@ import {
   createHtmlImageOptimizer,
   type Dimensions,
   decodeEntities,
+  encodeAmpersands,
   getDefaultParams,
   getResizeParams,
   type HtmlImage,
@@ -165,8 +166,9 @@ function rewrite(
 
   img.attrs = {
     ...attrs,
-    src: attributes.src,
-    ...(attributes.srcset && { srcset: attributes.srcset }),
+    // posthtml writes attributes as they are.
+    src: encodeAmpersands(attributes.src),
+    ...(attributes.srcset && { srcset: encodeAmpersands(attributes.srcset) }),
     ...(attributes.sizes && { sizes: attributes.sizes }),
   };
 }

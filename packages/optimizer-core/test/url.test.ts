@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
+import { normalizeZones, resolveSourceUrl } from '../src/source.js';
 import { buildBunnyUrl, getDefaultParams, mergeParams, withoutParams } from '../src/url.js';
 
 describe('buildBunnyUrl', () => {
@@ -58,6 +59,13 @@ describe('buildBunnyUrl', () => {
       'https://demo.b-cdn.net/a.jpg?sharpen=true',
     );
   });
+});
+
+test.each(['/.//evil.com/a.jpg', '/x/..//evil.com/a.jpg'])('%s stays on the site without a domain', (src) => {
+  const url = buildBunnyUrl(resolveSourceUrl(src, normalizeZones()) as URL, { width: 10 });
+
+  expect(url).toBe('/.//evil.com/a.jpg?width=10');
+  expect(new URL(url, 'https://site.com').host).toBe('site.com');
 });
 
 describe('mergeParams', () => {

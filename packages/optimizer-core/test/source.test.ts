@@ -80,6 +80,12 @@ describe('resolveAssetUrl', () => {
     );
   });
 
+  test('a path that starts with two slashes stays on the Pull Zone', () => {
+    expect(resolveAssetUrl('/.//evil.com/a.jpg', { domain: 'demo.b-cdn.net' }).href).toBe(
+      'https://demo.b-cdn.net//evil.com/a.jpg',
+    );
+  });
+
   test('drops dev query strings', () => {
     expect(resolveAssetUrl('/_astro/hero.jpg?origWidth=1600', zones()).href).toBe(
       'https://demo.b-cdn.net/_astro/hero.jpg',
@@ -162,6 +168,15 @@ describe('resolveSourceUrl', () => {
     expect(resolveSourceUrl('https://sub.zone.b-cdn.net/a.jpg', zones(remote))).toBeUndefined();
     expect(resolveSourceUrl('https://zone.b-cdn.net.evil.com/a.jpg', zones(remote))).toBeUndefined();
   });
+
+  test.each(['/\\evil.com/a.jpg', '/\t/evil.com/a.jpg', '/\n\\evil.com/a.jpg'])(
+    'a path the browser reads as another host is not on the Pull Zone: %j',
+    (src) => {
+      expect(resolveSourceUrl(src, normalizeZones({ domain: 'demo.b-cdn.net' }))).toBeUndefined();
+      expect(resolveSourceUrl(src, normalizeZones())).toBeUndefined();
+      expect(resolveSourceUrl(src, normalizeZones({ remoteZones: ['evil.com'] }))?.href).toBe('https://evil.com/a.jpg');
+    },
+  );
 
   test('does not match a host that only contains the domain', () => {
     expect(resolveSourceUrl('https://demo.b-cdn.net.evil.com/a.jpg', zones())).toBeUndefined();

@@ -111,6 +111,12 @@ describe('createHtmlImageOptimizer', () => {
     expect(optimize(image)).toBeUndefined();
   });
 
+  test.each(['9'.repeat(400), '9'.repeat(308)])('a width too big to be real is ignored', (width) => {
+    expect(createHtmlImageOptimizer({ widths: [640] })({ src: '/a.jpg', width, height: '10' })?.src).toBe(
+      '/a.jpg?width=640',
+    );
+  });
+
   test('SVGs get no parameters', () => {
     expect(optimize({ src: '/logo.svg', width: 100 })).toEqual({ src: `${zone}/logo.svg` });
   });

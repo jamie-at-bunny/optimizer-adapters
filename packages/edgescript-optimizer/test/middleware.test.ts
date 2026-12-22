@@ -112,6 +112,18 @@ describe('images', () => {
     );
   });
 
+  test('an entity in the decoded URL is not decoded again, which would move it to another host', async () => {
+    expect(await page('<img src="/&amp;sol;evil.com/a.jpg" width="10">')).toContain(
+      '<img src="/&amp;sol;evil.com/a.jpg?width=10" width="10" srcset="/&amp;sol;evil.com/a.jpg?width=10 1x,',
+    );
+  });
+
+  test('a width too big to be real does not break the page', async () => {
+    expect(await page(`<img src="/a.jpg" width="${'9'.repeat(400)}" height="10"><p>After</p>`)).toContain(
+      '<p>After</p>',
+    );
+  });
+
   test('parameters in the src query are kept, and win over params', async () => {
     const options = { widths, params: { quality: 75, blur: 5 } };
 
