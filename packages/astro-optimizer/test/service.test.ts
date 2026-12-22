@@ -254,7 +254,7 @@ describe('bunnyPlaceholder', () => {
       /^background-image:url\("data:image\/svg\+xml;charset=utf-8,[^"]*"\);background-size:100% 100%;background-repeat:no-repeat$/,
     );
     expect(svg(css)).toBe(
-      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'><filter id='b' color-interpolation-filters='sRGB'><feGaussianBlur stdDeviation='20'/><feColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 100 -1' result='s'/><feFlood x='0' y='0' width='100%' height='100%'/><feComposite operator='out' in='s'/><feComposite in2='SourceGraphic'/><feGaussianBlur stdDeviation='20'/></filter>" +
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500' preserveAspectRatio='xMidYMid slice'><filter id='b' color-interpolation-filters='sRGB'><feGaussianBlur stdDeviation='20'/><feColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 100 -1' result='s'/><feFlood x='0' y='0' width='100%' height='100%'/><feComposite operator='out' in='s'/><feComposite in2='SourceGraphic'/><feGaussianBlur stdDeviation='20'/></filter>" +
         "<image x='0' y='0' width='800' height='500' preserveAspectRatio='none' style='filter: url(#b);' href='data:image/webp;base64,UklGRg=='/></svg>",
     );
   });
@@ -291,6 +291,13 @@ describe('bunnyPlaceholder', () => {
       'https://demo.b-cdn.net/_astro/contain.Bx1.jpg?width=24&blur=20&quality=50&format=webp',
     );
     expect(svg(css)).toContain("<image x='0' y='150' width='800' height='500'");
+  });
+
+  test('fills an image that CSS gives another shape, unless the image is contained', async () => {
+    const image = { src: imported('shape'), width: 800, height: 400, bunnyPlaceholder: 'color' };
+
+    expect(svg(await style(image))).toContain("viewBox='0 0 800 400' preserveAspectRatio='xMidYMid slice'>");
+    expect(svg(await style({ ...image, fit: 'contain' }))).toContain("viewBox='0 0 800 400'>");
   });
 
   test('adds to an existing style string or object', async () => {

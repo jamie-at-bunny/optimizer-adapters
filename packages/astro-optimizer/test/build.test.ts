@@ -135,10 +135,10 @@ describe('playground build', () => {
           .replace(/url\("([^"]*)"\)/, (_, url) => `url("${decodeURIComponent(url)}")`);
 
       expect(style('placeholder')).toMatch(
-        /^background-image:url\("data:image\/svg\+xml;charset=utf-8,<svg [^"]*viewBox='0 0 400 400'>.*<image [^"]*href='data:image\/webp;base64,[\w+/=]+'\/><\/svg>"\);background-size:100% 100%;background-repeat:no-repeat$/,
+        /^background-image:url\("data:image\/svg\+xml;charset=utf-8,<svg [^"]*viewBox='0 0 400 400' preserveAspectRatio='xMidYMid slice'>.*<image [^"]*href='data:image\/webp;base64,[\w+/=]+'\/><\/svg>"\);background-size:100% 100%;background-repeat:no-repeat$/,
       );
       expect(style('placeholder-color')).toMatch(
-        /viewBox='0 0 800 419'><image [^"]*href='data:image\/png;base64,[\w+/=]+'/,
+        /viewBox='0 0 800 419' preserveAspectRatio='xMidYMid slice'><image [^"]*href='data:image\/png;base64,[\w+/=]+'/,
       );
       expect(attr(figure(html, 'placeholder'), 'bunnyplaceholder')).toBeUndefined();
     },
