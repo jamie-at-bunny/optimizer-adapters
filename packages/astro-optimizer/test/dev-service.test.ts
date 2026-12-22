@@ -14,10 +14,12 @@ function sharpLike() {
 }
 
 describe('wrapDevService', () => {
-  test("strips the bunny prop from the service's attributes", async () => {
+  test("strips the bunny and bunnyPlaceholder props from the service's attributes", async () => {
     const wrapped = wrapDevService(sharpLike());
 
-    expect(await wrapped.getHTMLAttributes({ alt: 'Hero', bunny: { blur: 5 } })).toEqual({ alt: 'Hero' });
+    expect(await wrapped.getHTMLAttributes({ alt: 'Hero', bunny: { blur: 5 }, bunnyPlaceholder: true })).toEqual({
+      alt: 'Hero',
+    });
   });
 
   test.each([

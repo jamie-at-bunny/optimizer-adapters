@@ -39,6 +39,27 @@ getResizeParams({ width: 1200, height: 675 });
 // { aspect_ratio: '16:9', width: 1200 }
 ```
 
+## Placeholders
+
+`getPlaceholderUrl` returns a tiny, blurred WebP copy of an image for a low-quality image placeholder (LQIP). Bunny makes it, so there's no image processing in your build. Pass the image's own parameters to keep its crop and filters.
+
+```ts
+import { fetchPlaceholderDataUrl, getPlaceholderUrl } from '@bunny.net/optimizer-core';
+
+getPlaceholderUrl(source, { crop: '1000,1000', width: 800 });
+// https://my-zone.b-cdn.net/team.jpg?crop=1000,1000&width=16&blur=5&quality=50&format=webp
+
+getPlaceholderUrl(source, {}, { type: 'color' });
+// https://my-zone.b-cdn.net/team.jpg?width=1&height=1&format=png
+
+await fetchPlaceholderDataUrl(getPlaceholderUrl(source));
+// data:image/webp;base64,UklGRrAAAABXRUJQ...
+```
+
+`type: 'color'` asks for one PNG pixel, and Bunny averages the image into it. `width`, `blur` and `quality` change the blurred placeholder.
+
+Inline the placeholder as a data URL rather than linking to it. A blurred placeholder is about 200 bytes, and a linked one would load with the page's other background images, before any lazy-loaded image. `fetchPlaceholderDataUrl` gives up after 5 seconds (`timeout`), and returns `undefined` for errors, non-image responses and anything over 4 KB, which happens when the Pull Zone serves the original. Pass `fetch` to use your own.
+
 ## Rewriting `<img>` elements
 
 `createHtmlImageOptimizer` is for plugins that work on HTML or Markdown. Give it an image's attributes as written, and it returns the `src`, `srcset` and `sizes` to set. Images without a `width` get a `srcset` across `widths`, images with one get 1x and 2x, and a `height` crops them. It returns `undefined` for images to leave alone.

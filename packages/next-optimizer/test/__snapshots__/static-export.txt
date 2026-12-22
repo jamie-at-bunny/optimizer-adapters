@@ -45,6 +45,26 @@ img
   loading: lazy
   decoding: async
 
+# placeholder
+img
+  src: https://demo.b-cdn.net/public.jpg?width=1200
+  srcset: https://demo.b-cdn.net/public.jpg?width=640 1x
+          https://demo.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+
+# placeholder-color
+img
+  src: https://demo.b-cdn.net/public.jpg?width=1200
+  srcset: https://demo.b-cdn.net/public.jpg?width=640 1x
+          https://demo.b-cdn.net/public.jpg?width=1200 2x
+  width: 600
+  height: 400
+  loading: lazy
+  decoding: async
+
 # public
 img
   src: https://demo.b-cdn.net/public.jpg?width=1200

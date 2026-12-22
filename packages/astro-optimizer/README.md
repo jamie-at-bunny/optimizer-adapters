@@ -71,6 +71,33 @@ Images don't default to WebP, as they do with Astro's own image services. Withou
 
 Bunny only outputs AVIF up to 4 megapixels, about 2667×1500. Larger images with `format: 'avif'` fall back to WebP or JPEG.
 
+### Placeholders
+
+Add `bunnyPlaceholder` to an `<Image>` or `<Picture>` to show a blurred copy of the image while it loads. It's inlined in the page as a data URL, so it shows at once and adds no requests.
+
+```astro
+<Image src={hero} width={800} height={400} bunnyPlaceholder alt="" />
+<Picture src={hero} width={800} formats={['avif', 'webp']} bunnyPlaceholder="color" alt="" />
+<Image src={hero} width={800} bunnyPlaceholder={{ width: 24, blur: 20 }} alt="" />
+```
+
+The placeholder is a 16px wide copy of the image, blurred again the way Next.js blurs its own, and set as the `<img>`'s `background-image`. It follows the image's crop, and with `fit="contain"` it only covers where the image will be. `"color"` uses a single pixel of the image's average colour instead. `width`, `blur` and `quality` tune the blurred one.
+
+Where it comes from:
+
+- Imported images aren't on your Pull Zone until you deploy, so the build makes their placeholders from the files with sharp, as Next.js does. Install `sharp` if your project doesn't have it. This needs Astro 7: Astro 5 and 6 don't give the image service the file, so they ask Bunny, and imported images only get a placeholder once they're deployed.
+- Remote images, and imported images on pages rendered on demand, ask Bunny for theirs, about 200 bytes each. Each request gives up after 5 seconds. A failed one is tried again after a minute.
+- When neither works, the image has no placeholder, and the build carries on.
+
+Set `domain` for placeholders that come from Bunny, even when the site itself is served through the Pull Zone. Without it, image URLs are relative and can't be fetched, so only placeholders made from files and those for images on `remoteZones` work.
+
+Good to know:
+
+- The image paints over the placeholder once it loads. Without JavaScript the background stays, so a transparent image shows it through. Leave `bunnyPlaceholder` off transparent images.
+- It's an inline `style`, so a strict Content Security Policy needs to allow inline styles.
+- In `astro dev` there's no placeholder.
+- Placeholders made from files keep the image's size and crop position, but not other parameters in the `bunny` prop, such as filters.
+
 ### Remote images
 
 Remote images are optimized when they're on `domain` or a Pull Zone listed in `remoteZones`. Any other URL is left as it is.

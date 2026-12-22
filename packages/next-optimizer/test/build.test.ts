@@ -101,6 +101,15 @@ describe('static export', () => {
   test('unoptimized SVGs keep their own URL', () => {
     expect(attr(image(html, 'svg'), 'src')).toMatch(/^\/_next\/static\/media\/logo\.[\w-]+\.svg$/);
   });
+
+  test("builds without placeholders when they can't be fetched, as from this zone that doesn't exist", () => {
+    for (const id of ['placeholder', 'placeholder-color']) {
+      const img = image(html, id);
+
+      expect(attr(img, 'src')).toBe('https://demo.b-cdn.net/public.jpg?width=1200');
+      expect(attr(img, 'style')).not.toContain('background-image');
+    }
+  });
 });
 
 describe('next dev', () => {

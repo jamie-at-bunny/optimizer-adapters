@@ -71,6 +71,14 @@ const background = await getImage({ src: landscape, width: 1200, height: 300, po
     <Image src={landscape} width={600} bunny={{ blur: 20, sharpen: true }} alt="Landscape" />
   </Case>
 
+  <Case id="placeholder" title="Blurred placeholder from Bunny" code={`<Image ... width={400} height={400} bunnyPlaceholder />`}>
+    <Image src={landscape} width={400} height={400} bunnyPlaceholder alt="Landscape" />
+  </Case>
+
+  <Case id="placeholder-color" title="Average colour placeholder on a Picture" code={`<Picture ... width={800} formats={['avif', 'webp']} bunnyPlaceholder="color" />`}>
+    <Picture src={landscape} width={800} formats={['avif', 'webp']} bunnyPlaceholder="color" alt="Landscape" />
+  </Case>
+
   <Case id="svg" title="SVG (served as is)" code={`<Image src={logo} alt="" />`}>
     <Image src={logo} alt="bunny.net" />
   </Case>
