@@ -3,6 +3,7 @@ import {
   type HtmlImageOptions,
   type HtmlImageSize,
   IMAGE_IMPORT_QUERY,
+  isRelativePath,
   toImageImport,
 } from '@bunny.net/optimizer-core';
 
@@ -12,6 +13,11 @@ export interface MarkdownItBunnyOptimizerOptions extends HtmlImageOptions {
    * `@bunny.net/markdown-it-optimizer/vitepress`, which serves them through Bunny. Set by `bunnyOptimizer()` there.
    */
   relativeImports?: boolean;
+  /**
+   * Whether the bundler inlines a relative image as a data URL, which is the same at every width, so it's left alone.
+   * `env` is markdown-it's. Set by `bunnyOptimizer()` in `@bunny.net/markdown-it-optimizer/vitepress`.
+   */
+  isInlined?: (src: string, env: unknown) => boolean;
 }
 
 /** Marks the image imports the Vite plugin serves through Bunny. */
@@ -51,11 +57,16 @@ export default function markdownItBunnyOptimizer(md: MarkdownIt, options: Markdo
 
   md.renderer.rules.image = (tokens, index, renderOptions, env, self) => {
     const token: ImageToken = tokens[index];
-    const sizes = attr(token, 'sizes');
+    const src = attr(token, 'src');
+
+    if (src !== undefined && isRelativePath(src) && options.isInlined?.(src, env)) {
+      return renderImage(tokens, index, renderOptions, env, self);
+    }
+
     const attributes = optimize({
-      src: attr(token, 'src'),
+      src,
       srcset: attr(token, 'srcset'),
-      sizes,
+      sizes: attr(token, 'sizes'),
       width: attr(token, 'width'),
       height: attr(token, 'height'),
     });

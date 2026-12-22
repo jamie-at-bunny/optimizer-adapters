@@ -1,3 +1,4 @@
+export { decodeEntities } from './entities.js';
 export {
   createHtmlImageOptimizer,
   DEFAULT_HTML_WIDTHS,

@@ -174,7 +174,7 @@ describe('resolveSourceUrl', () => {
     },
   );
 
-  test.each(['https://[bad/a.jpg', '//[bad/a.jpg', 'https://demo.b-cdn.net:99999/a.jpg'])(
+  test.each(['/\\', 'https://[bad/a.jpg', '//[bad/a.jpg', 'https://demo.b-cdn.net:99999/a.jpg'])(
     'passes through the malformed URL %p instead of throwing',
     (src) => {
       expect(resolveSourceUrl(src, zones())).toBeUndefined();
