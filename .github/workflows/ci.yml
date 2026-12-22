@@ -11,7 +11,7 @@ permissions:
 env:
   # deploy-site runs `npx @bunny.net/cli@<cli_version>`, which uses the copy installed from the lockfile only when this
   # matches the root devDependency exactly. Otherwise npx downloads it, unlocked.
-  BUNNY_CLI_VERSION: "0.24.0"
+  BUNNY_CLI_VERSION: "0.25.0"
 
 jobs:
   check:
