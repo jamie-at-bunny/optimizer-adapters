@@ -9,6 +9,7 @@ import {
   normalizeZones,
   resolveAssetUrl,
   resolveSourceUrl,
+  trimUrl,
   withBasePath,
 } from '../src/source.js';
 import { buildBunnyUrl } from '../src/url.js';
@@ -270,3 +271,34 @@ test('getZoneHosts lists the domain first, without duplicates', () => {
   ]);
   expect(getZoneHosts({ domain: undefined, remoteZones: [] })).toEqual([]);
 });
+
+describe('whitespace and control characters browsers ignore', () => {
+  test.each([
+    [' /a.jpg ', '/a.jpg'],
+    ['\n\t/a\n.jpg\r', '/a.jpg'],
+    ['\u0000\u001f/a.jpg\u0001', '/a.jpg'],
+    ['/my photo.jpg', '/my photo.jpg'],
+    [' \n ', ''],
+  ])('trimUrl(%j)', (src, trimmed) => {
+    expect(trimUrl(src)).toBe(trimmed);
+  });
+
+  test('resolveSourceUrl ignores them', () => {
+    expect(resolveSourceUrl(' https://demo.b-cdn.net/a.jpg\n', zones())?.href).toBe('https://demo.b-cdn.net/a.jpg');
+  });
+
+  test.each([' https://[x', 'ht\ttps://[x', ' //[x', '\u0001data:image/png;base64,AAAA', ' '])(
+    '%j is not a relative path',
+    (src) => {
+      expect(isRelativePath(src)).toBe(false);
+      expect(resolveSourceUrl(src, zones())).toBeUndefined();
+    },
+  );
+});
+
+test.each(['http://demo.b-cdn.net:80/a.jpg', 'http://demo.b-cdn.net/a.jpg'])(
+  '%s moves to HTTPS on its own port',
+  (src) => {
+    expect(resolveSourceUrl(src, zones())?.href).toBe('https://demo.b-cdn.net/a.jpg');
+  },
+);

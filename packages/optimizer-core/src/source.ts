@@ -1,5 +1,8 @@
 export const SAME_ORIGIN_HOST = 'same-origin.invalid';
 
+/** The character code of a space. Every one below it is a control character. */
+const SPACE = 0x20;
+
 export interface BunnyZoneOptions {
   /** Your Pull Zone's hostname, e.g. `my-zone.b-cdn.net`. Leave it out when the site is served through the zone. */
   domain?: string;
@@ -44,7 +47,9 @@ export function normalizeDomain(domain?: string, option = 'domain'): string | un
   return host;
 }
 
-export function resolveSourceUrl(src: string, zones: BunnyZones): URL | undefined {
+export function resolveSourceUrl(input: string, zones: BunnyZones): URL | undefined {
+  const src = trimUrl(input);
+
   if (src.startsWith('//')) {
     return resolveSourceUrl(`https:${src}`, zones);
   }
@@ -70,10 +75,26 @@ export function resolveSourceUrl(src: string, zones: BunnyZones): URL | undefine
   // Pull Zones serve HTTPS, and an `http://` image would be blocked as mixed content on an HTTPS page. The URL is
   // parsed again rather than setting `protocol`, which React Native's `URL` can't do.
   if (url.protocol === 'http:' && !url.port) {
-    return new URL(`https://${src.slice('http://'.length)}`);
+    return new URL(`https://${src.slice('http://'.length).replace(/^([^/?#]*):80(?=[/?#]|$)/, '$1')}`);
   }
 
   return url;
+}
+
+/** A `src` without what browsers ignore: spaces and control characters around it, and tabs and newlines anywhere. */
+export function trimUrl(src: string): string {
+  let start = 0;
+  let end = src.length;
+
+  while (start < end && src.charCodeAt(start) <= SPACE) {
+    start++;
+  }
+
+  while (end > start && src.charCodeAt(end - 1) <= SPACE) {
+    end--;
+  }
+
+  return src.slice(start, end).replace(/[\t\n\r]/g, '');
 }
 
 /** A path from the site root, like `/hero.jpg`, which Bunny can't reach on a dev server. */
@@ -85,7 +106,9 @@ export function isRootRelative(src: string): boolean {
  * A path relative to the page, like `team.jpg` or `../team.jpg`: not root-relative, a fragment or a URL with a scheme.
  * Browsers read a leading backslash as a slash, so those aren't relative either.
  */
-export function isRelativePath(src: string): boolean {
+export function isRelativePath(input: string): boolean {
+  const src = trimUrl(input);
+
   return src !== '' && !/^[/\\#]/.test(src) && !/^[a-z][a-z\d+.-]*:/i.test(src);
 }
 

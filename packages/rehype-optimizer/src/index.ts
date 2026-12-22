@@ -16,8 +16,8 @@ export default function rehypeBunnyOptimizer(options: RehypeBunnyOptimizerOption
   const { publicDir = 'public', ...imageOptions } = options;
   const optimize = createHtmlImageOptimizer(imageOptions);
 
-  function getOriginalSize(src: unknown) {
-    const file = typeof src === 'string' && isRootRelative(src) ? resolveImageFile(publicDir, src) : undefined;
+  function getOriginalSize(src: string) {
+    const file = isRootRelative(src) ? resolveImageFile(publicDir, src) : undefined;
 
     return file ? readImageSize(file, imageSize) : undefined;
   }
@@ -31,7 +31,7 @@ export default function rehypeBunnyOptimizer(options: RehypeBunnyOptimizerOption
         sizes,
         width,
         height,
-        original: () => getOriginalSize(src),
+        original: getOriginalSize,
       });
 
       if (attributes) {

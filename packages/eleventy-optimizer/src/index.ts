@@ -16,6 +16,7 @@ import {
   normalizeZones,
   parseSize,
   resolveSourceUrl,
+  trimUrl,
   withBasePath,
 } from '@bunny.net/optimizer-core';
 import { readImageSize, resolveImageFile } from '@bunny.net/optimizer-core/image-file';
@@ -145,7 +146,7 @@ function rewrite(
     return;
   }
 
-  const src = typeof attrs.src === 'string' ? fromPage(decodeEntities(attrs.src), pageUrl) : undefined;
+  const src = typeof attrs.src === 'string' ? fromPage(trimUrl(decodeEntities(attrs.src)), pageUrl) : undefined;
 
   if (dev && src !== undefined && isRootRelative(src)) {
     return;
@@ -157,7 +158,7 @@ function rewrite(
     sizes: attrs.sizes,
     width: attrs.width,
     height: attrs.height,
-    original: () => (src === undefined ? undefined : getOriginalSize(src)),
+    original: getOriginalSize,
   });
 
   if (!attributes) {

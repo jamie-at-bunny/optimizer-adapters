@@ -162,6 +162,13 @@ describe('HTML templates', () => {
     );
   });
 
+  test('whitespace around a src is ignored', async () => {
+    expect(await page('<img src="\n /a.jpg " width="400">')).toContain(`src="${zone}/a.jpg?width=400"`);
+    expect(await page('<img src=" https://elsewhere.example.com/a.jpg">')).toBe(
+      '<img src=" https://elsewhere.example.com/a.jpg">',
+    );
+  });
+
   test('bunny:ignore leaves an image alone and is removed', async () => {
     expect(await page('<img src="/a.jpg" bunny:ignore alt="">')).toBe('<img src="/a.jpg" alt="">');
   });

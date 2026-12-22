@@ -155,6 +155,8 @@ describe('images left alone', () => {
     ['with a data URL', '<img src="data:image/png;base64,AAAA">'],
     ['with a malformed path', '<img src="/\\">'],
     ['with only backslashes', '<img src="\\\\">'],
+    ['on another host, after a space', '<img src=" https://elsewhere.example.com/a.jpg">'],
+    ['with a data URL after a newline', '<img src="\ndata:image/png;base64,AAAA">'],
     ['without a src', '<img alt="">'],
   ])('%s', async (_name, html) => {
     expect(await page(html)).toBe(html);

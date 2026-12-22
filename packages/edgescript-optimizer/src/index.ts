@@ -13,6 +13,7 @@ import {
   isRelativePath,
   isRootRelative,
   mergeParams,
+  trimUrl,
 } from '@bunny.net/optimizer-core';
 
 export type EdgeScriptBunnyOptimizerOptions = HtmlImageOptions;
@@ -90,12 +91,8 @@ function relativeUrl(src: string, size: HtmlImageSize, params: BunnyParams = {})
   const source = new URL(src, RELATIVE_BASE);
   const url = buildBunnyUrl(source, mergeParams(getDefaultParams(params, source), getResizeParams(size)));
 
-  // A space would end the URL in a `srcset`. Browsers ignore the whitespace around a `src`, and tabs and newlines in it.
-  const path = src
-    .split(/[?#]/, 1)[0]
-    .trim()
-    .replace(/[\t\n\r]/g, '')
-    .replaceAll(' ', '%20');
+  // A space would end the URL in a `srcset`.
+  const path = src.split(/[?#]/, 1)[0].replaceAll(' ', '%20');
 
   return `${path}${url.slice(source.origin.length + source.pathname.length)}`;
 }
@@ -173,7 +170,7 @@ function toSource(src: string | null, base: URL | undefined, host: string): stri
     return undefined;
   }
 
-  const decoded = decodeEntities(src);
+  const decoded = trimUrl(decodeEntities(src));
 
   if (base && base.host !== host && (isRelativePath(decoded) || isRootRelative(decoded))) {
     return resolve(decoded, base)?.href ?? decoded;

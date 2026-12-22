@@ -40,6 +40,7 @@ export {
   resolveAssetUrl,
   resolveSourceUrl,
   SAME_ORIGIN_HOST,
+  trimUrl,
   withBasePath,
 } from './source.js';
 export {
