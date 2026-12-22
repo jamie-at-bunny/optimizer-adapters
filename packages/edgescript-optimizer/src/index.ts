@@ -5,6 +5,7 @@ import {
   decodeEntities,
   getDefaultParams,
   getResizeParams,
+  getZoneHosts,
   type HtmlImage,
   type HtmlImageAttributes,
   type HtmlImageOptions,
@@ -12,9 +13,18 @@ import {
   isRelativePath,
   isRootRelative,
   mergeParams,
+  normalizeZones,
 } from '@bunny.net/optimizer-core';
 
-export type EdgeScriptBunnyOptimizerOptions = HtmlImageOptions;
+import { createMeasurer, MEASURE_HEADER } from './measure.js';
+
+export interface EdgeScriptBunnyOptimizerOptions extends HtmlImageOptions {
+  /**
+   * Reads the original size of images without a `width` from the start of each file, so they get a `srcset`. It makes
+   * a request for each one when the page isn't cached. Defaults to `false`.
+   */
+  measure?: boolean;
+}
 
 /** Add this attribute to an `<img>` to leave it as it is. It's removed from the output. */
 export const IGNORE_ATTRIBUTE = 'bunny:ignore';
@@ -35,7 +45,7 @@ interface RewriterElement {
 }
 
 interface Rewriter {
-  on(selector: string, handlers: { element(element: RewriterElement): void }): Rewriter;
+  on(selector: string, handlers: { element(element: RewriterElement): void | Promise<void> }): Rewriter;
   transform(response: Response): Response;
 }
 
@@ -49,9 +59,10 @@ const RELATIVE_BASE = 'https://relative.invalid/';
  * The script runs on the Pull Zone that serves the site, so root paths, relative paths and URLs on the hostname
  * visitors use are optimized without setting `domain`.
  */
-export function bunnyOptimizer(
-  options: EdgeScriptBunnyOptimizerOptions = {},
-): (context: OriginResponseContext) => Promise<Response> {
+export function bunnyOptimizer({
+  measure = false,
+  ...options
+}: EdgeScriptBunnyOptimizerOptions = {}): (context: OriginResponseContext) => Promise<Response> {
   const optimizers = new Map<string, Optimize>();
   // Without a `domain`, relative paths are on this Pull Zone, so they keep their path and gain Bunny parameters.
   const hooks = options.domain
@@ -72,7 +83,21 @@ export function bunnyOptimizer(
       optimizers.set(host, optimize);
     }
 
-    return rewriteImages(createRewriter(), host, optimize).transform(response);
+    if (!measure) {
+      return rewriteImages(createRewriter(), host, optimize).transform(response);
+    }
+
+    if (request.headers.has(MEASURE_HEADER)) {
+      // The page lists itself as an image. Measuring again would never end, and this copy shouldn't be cached.
+      const rewritten = rewriteImages(createRewriter(), host, optimize).transform(response);
+
+      rewritten.headers.set('cache-control', 'no-store');
+      return rewritten;
+    }
+
+    const hosts = [host, ...getZoneHosts(normalizeZones(options))];
+
+    return rewriteImages(createRewriter(), host, optimize, createMeasurer(hosts)).transform(response);
   };
 }
 
@@ -103,7 +128,12 @@ function relativeUrl(src: string, size: HtmlImageSize, params: BunnyParams = {})
   return `${path}${url.slice(source.origin.length + source.pathname.length)}`;
 }
 
-function rewriteImages(rewriter: Rewriter, host: string, optimize: Optimize): Rewriter {
+function rewriteImages(
+  rewriter: Rewriter,
+  host: string,
+  optimize: Optimize,
+  measure?: ReturnType<typeof createMeasurer>,
+): Rewriter {
   let base: URL | undefined;
   let pictures = 0;
 
@@ -139,32 +169,52 @@ function rewriteImages(rewriter: Rewriter, host: string, optimize: Optimize): Re
         }
 
         const src = element.getAttribute('src');
-        const attributes = optimize({
+        let unsized = false;
+        const image: HtmlImage = {
           src: toSource(src, base, host),
           srcset: element.getAttribute('srcset') ?? undefined,
           sizes: element.getAttribute('sizes') ?? undefined,
           width: element.getAttribute('width') ?? undefined,
           height: element.getAttribute('height') ?? undefined,
-        });
+          // Only called for images that need it. The size can't be read in time, so they're optimized again with it.
+          original: () => {
+            unsized = true;
+            return undefined;
+          },
+        };
+        const attributes = optimize(image);
 
         if (!attributes) {
           return;
         }
 
-        // Setting an attribute rewrites the whole tag, so an image that keeps its URL, like an SVG, isn't touched.
-        if (attributes.src !== src) {
-          element.setAttribute('src', attributes.src);
+        const url = unsized && measure ? toImageUrl(attributes.src, base, host) : undefined;
+
+        if (!measure || !url) {
+          setAttributes(element, src, attributes);
+          return;
         }
 
-        if (attributes.srcset) {
-          element.setAttribute('srcset', attributes.srcset);
-        }
-
-        if (attributes.sizes) {
-          element.setAttribute('sizes', attributes.sizes);
-        }
+        return measure(url).then((size) => {
+          setAttributes(element, src, (size && optimize({ ...image, original: () => size })) || attributes);
+        });
       },
     });
+}
+
+function setAttributes(element: RewriterElement, src: string | null, attributes: HtmlImageAttributes): void {
+  // Setting an attribute rewrites the whole tag, so an image that keeps its URL, like an SVG, isn't touched.
+  if (attributes.src !== src) {
+    element.setAttribute('src', attributes.src);
+  }
+
+  if (attributes.srcset) {
+    element.setAttribute('srcset', attributes.srcset);
+  }
+
+  if (attributes.sizes) {
+    element.setAttribute('sizes', attributes.sizes);
+  }
 }
 
 /**
@@ -183,6 +233,18 @@ function toSource(src: string | null, base: URL | undefined, host: string): stri
   }
 
   return decoded;
+}
+
+/**
+ * Where to read an image from, without its parameters. A relative path needs a `<base href>`, since only the browser
+ * knows the page's path.
+ */
+function toImageUrl(src: string, base: URL | undefined, host: string): string | undefined {
+  if (isRelativePath(src) && !base) {
+    return undefined;
+  }
+
+  return resolve(src.split(/[?#]/, 1)[0], base ?? new URL(`https://${host}/`))?.href;
 }
 
 function resolve(href: string, base: URL): URL | undefined {

@@ -42,9 +42,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@bunny.net/optimizer-core": "workspace:^"
+    "@bunny.net/optimizer-core": "workspace:^",
+    "image-size": "^2.4.0"
   },
   "devDependencies": {
+    "html-rewriter-wasm": "0.4.1",
     "htmlrewriter": "0.0.13",
     "typescript": "5.9.3",
     "vitest": "5.1.2"

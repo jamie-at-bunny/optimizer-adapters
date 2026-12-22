@@ -42,7 +42,21 @@ The script runs on the Pull Zone that serves the site, so there's no `domain` to
 
 ## Usage
 
-Images without a `width` get one `src`, resized to the largest of `widths`. The middleware can't see the original's size, and browsers would show a small image at the wrong size if its `srcset` listed widths it doesn't have. Give images a `width` so phones get smaller files.
+Images without a `width` get one `src`, resized to the largest of `widths`. The middleware can't see the original's size, and browsers would show a small image at the wrong size if its `srcset` listed widths it doesn't have. Give images a `width` so phones get smaller files, or turn on `measure`.
+
+### Measuring images
+
+With `measure`, the middleware reads the size of images without a `width` from the start of each file, and gives them a `srcset` across `widths`, up to their original width:
+
+```ts
+bunnyOptimizer({ measure: true });
+```
+
+It makes one request through your Pull Zone for each image, and holds the page back while it does. That only happens when the page isn't cached. It stops after 25 images or about two seconds, and the rest get one `src`. Edge Scripting allows 50 requests for each page, so leave it off if your own middleware makes more than 25.
+
+Relative paths like `photo.jpg` are only measured when the page has a `<base href>`, since the middleware doesn't know the page's path.
+
+### Percentage widths
 
 A percentage `width`, like `width="100%"`, sets the image's size on the page, so those get a `srcset` across `widths`, and `sizes` unless they set their own. Set `sizes` to your content column so browsers don't fetch more than they need:
 
@@ -110,6 +124,7 @@ bunnyOptimizer({ remoteZones: ['uploads.b-cdn.net'] });
 | `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.                                                             |
 | `widths`      | `srcset` widths for images with a percentage `width`. Images without one get the largest. Defaults to `[640, 960, 1280, 1920]`. |
 | `sizes`       | `sizes` for images with a percentage `width` and no `sizes`. Defaults to `100vw`.                                               |
+| `measure`     | Reads the size of images without a `width`, to give them a `srcset`. Defaults to `false`.                                       |
 | `domain`      | Another Pull Zone to serve root paths from, when images aren't served by this one.                                              |
 
 ## Good to know
