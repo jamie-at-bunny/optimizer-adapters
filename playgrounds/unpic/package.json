@@ -11,11 +11,11 @@
   "dependencies": {
     "@bunny.net/unpic-optimizer": "workspace:*",
     "@unpic/solid": "1.0.0",
-    "solid-js": "2.0.4"
+    "solid-js": "2.0.5"
   },
   "devDependencies": {
     "typescript": "5.9.3",
-    "vite": "8.4.1",
+    "vite": "8.4.4",
     "vite-plugin-solid": "2.11.17"
   }
 }
