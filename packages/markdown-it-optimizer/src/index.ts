@@ -84,7 +84,7 @@ export default function markdownItBunnyOptimizer(md: MarkdownIt, options: Markdo
       sizes: attr(token, 'sizes'),
       width: attr(token, 'width'),
       height: attr(token, 'height'),
-      original: () => (src === undefined ? undefined : getOriginalSize(src, env)),
+      original: (url) => getOriginalSize(url, env),
     });
 
     if (attributes) {

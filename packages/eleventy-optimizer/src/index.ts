@@ -3,6 +3,7 @@ import {
   createHtmlImageOptimizer,
   type Dimensions,
   decodeEntities,
+  encodeAmpersands,
   getDefaultParams,
   getResizeParams,
   type HtmlImage,
@@ -15,6 +16,7 @@ import {
   normalizeZones,
   parseSize,
   resolveSourceUrl,
+  trimUrl,
   withBasePath,
 } from '@bunny.net/optimizer-core';
 import { readImageSize, resolveImageFile } from '@bunny.net/optimizer-core/image-file';
@@ -144,7 +146,7 @@ function rewrite(
     return;
   }
 
-  const src = typeof attrs.src === 'string' ? fromPage(decodeEntities(attrs.src), pageUrl) : undefined;
+  const src = typeof attrs.src === 'string' ? fromPage(trimUrl(decodeEntities(attrs.src)), pageUrl) : undefined;
 
   if (dev && src !== undefined && isRootRelative(src)) {
     return;
@@ -156,7 +158,7 @@ function rewrite(
     sizes: attrs.sizes,
     width: attrs.width,
     height: attrs.height,
-    original: () => (src === undefined ? undefined : getOriginalSize(src)),
+    original: getOriginalSize,
   });
 
   if (!attributes) {
@@ -165,8 +167,9 @@ function rewrite(
 
   img.attrs = {
     ...attrs,
-    src: attributes.src,
-    ...(attributes.srcset && { srcset: attributes.srcset }),
+    // posthtml writes attributes as they are.
+    src: encodeAmpersands(attributes.src),
+    ...(attributes.srcset && { srcset: encodeAmpersands(attributes.srcset) }),
     ...(attributes.sizes && { sizes: attributes.sizes }),
   };
 }

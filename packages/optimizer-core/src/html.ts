@@ -1,4 +1,4 @@
-import { type BunnyZoneOptions, isRelativePath, isSvg, normalizeZones, resolveSourceUrl } from './source.js';
+import { type BunnyZoneOptions, isRelativePath, isSvg, normalizeZones, resolveSourceUrl, trimUrl } from './source.js';
 import {
   type Dimensions,
   getCoverCrop,
@@ -42,10 +42,10 @@ export interface HtmlImage {
   width?: unknown;
   height?: unknown;
   /**
-   * Finds the original image's size, or `undefined` when it can't. It's only called when the size is needed. Without
-   * it, an image that nothing else sizes gets no `srcset`.
+   * Finds the original image's size from its `src`, or `undefined` when it can't. It's only called when the size is
+   * needed. Without it, an image that nothing else sizes gets no `srcset`.
    */
-  original?: () => Dimensions | undefined;
+  original?: (src: string) => Dimensions | undefined;
 }
 
 /** The attributes to set on an `<img>`. Attributes that are left out stay as they are. */
@@ -79,11 +79,11 @@ export function createHtmlImageOptimizer(
   const candidates = normalizeWidths(widths);
 
   return (image) => {
-    const { src } = image;
-
-    if (typeof src !== 'string' || image.srcset !== undefined) {
+    if (typeof image.src !== 'string' || image.srcset !== undefined) {
       return undefined;
     }
+
+    const src = trimUrl(image.src);
 
     if (relativeUrl && isRelativePath(src)) {
       return isSvg(src) ? undefined : getAttributes(image, (size) => relativeUrl(src, size));
@@ -117,7 +117,7 @@ export function createHtmlImageOptimizer(
       };
     }
 
-    const original = getServedSize(String(image.src), params, image.original);
+    const original = getServedSize(trimUrl(String(image.src)), params, image.original);
 
     // Browsers work out an unsized image's natural size from its `srcset` label, so labelling a 600px original `1280w`
     // would shrink it on the page. Bunny doesn't enlarge images, so the label is only right when the original is known.
@@ -151,7 +151,7 @@ export function createHtmlImageOptimizer(
 export function getServedSize(
   src: string,
   params: BunnyParams,
-  original?: () => Dimensions | undefined,
+  original?: (src: string) => Dimensions | undefined,
 ): Dimensions | undefined {
   const own = new URLSearchParams(src.split('#', 1)[0].split('?', 2)[1]);
 
@@ -159,7 +159,7 @@ export function getServedSize(
     return undefined;
   }
 
-  const size = original?.();
+  const size = original?.(src);
   const ratio = own.get('aspect_ratio');
 
   if (!size || ratio === null) {
@@ -168,7 +168,14 @@ export function getServedSize(
 
   const [width, height] = ratio.split(':').map(Number);
 
-  return width > 0 && height > 0 ? (getCoverCrop(size, width, height) ?? size) : undefined;
+  if (!(width > 0 && height > 0)) {
+    return undefined;
+  }
+
+  const crop = getCoverCrop(size, width, height) ?? size;
+
+  // An extreme ratio can round a side down to nothing.
+  return crop.width > 0 && crop.height > 0 ? crop : undefined;
 }
 
 /** `widths` up to the original's, with the original's in place of any that are larger. */

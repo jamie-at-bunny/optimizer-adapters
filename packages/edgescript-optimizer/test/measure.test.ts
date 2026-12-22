@@ -155,12 +155,14 @@ describe('measure', () => {
     expect(pulled).toBeLessThan(8);
   });
 
-  test('a path that resolves to another host is never requested', async () => {
+  test('a path that looks like another host is only requested from this one', async () => {
     const fetch = serve();
 
     await page('<img src="/.//elsewhere.example.com/a.png"><img src="/x/..//169.254.169.254/a.png">', { options });
 
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch.mock.calls.map(([url]) => new URL(String(url)).host)).toEqual(
+      [site, site].map((url) => new URL(url).host),
+    );
   });
 
   test("a page that lists itself as an image isn't measured again, and that copy isn't cached", async () => {

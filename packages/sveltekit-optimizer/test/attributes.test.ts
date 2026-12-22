@@ -138,6 +138,14 @@ describe('relative paths from paths.relative', () => {
   });
 });
 
+test.each(['.//evil.com/a.jpg', '..//evil.com/a.jpg', './\\evil.com/a.jpg', './\t/evil.com/a.jpg'])(
+  'a relative path stays on the site: %j',
+  (src) => {
+    expect(getImageAttributes({ src, height: 10 }, config()).src).toBe(`${zone}/evil.com/a.jpg?height=10`);
+    expect(getImageAttributes({ src, height: 10 }, config({ dev: true })).src).toBe('/evil.com/a.jpg');
+  },
+);
+
 describe('imported sources', () => {
   test('the original size fills in width and height', () => {
     expect(getImageAttributes({ src: hero }, config())).toEqual({
@@ -191,4 +199,16 @@ describe('imported sources', () => {
       vi.unstubAllGlobals();
     }
   });
+});
+
+test('a page origin URL whose path starts with two slashes stays on the page origin', () => {
+  vi.stubGlobal('location', { origin: 'https://site.com' });
+
+  try {
+    expect(getImageAttributes({ src: 'https://site.com//evil.com/a.jpg' }, config()).src).toBe(
+      'https://site.com//evil.com/a.jpg',
+    );
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

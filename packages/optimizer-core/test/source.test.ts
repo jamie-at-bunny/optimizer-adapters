@@ -9,6 +9,7 @@ import {
   normalizeZones,
   resolveAssetUrl,
   resolveSourceUrl,
+  trimUrl,
   withBasePath,
 } from '../src/source.js';
 import { buildBunnyUrl } from '../src/url.js';
@@ -77,6 +78,12 @@ describe('resolveAssetUrl', () => {
   test('an absolute asset prefix keeps only the path', () => {
     expect(resolveAssetUrl('https://assets.example.com/_astro/hero.Bx1.jpg', zones()).href).toBe(
       'https://demo.b-cdn.net/_astro/hero.Bx1.jpg',
+    );
+  });
+
+  test('a path that starts with two slashes stays on the Pull Zone', () => {
+    expect(resolveAssetUrl('/.//evil.com/a.jpg', { domain: 'demo.b-cdn.net' }).href).toBe(
+      'https://demo.b-cdn.net//evil.com/a.jpg',
     );
   });
 
@@ -162,6 +169,15 @@ describe('resolveSourceUrl', () => {
     expect(resolveSourceUrl('https://sub.zone.b-cdn.net/a.jpg', zones(remote))).toBeUndefined();
     expect(resolveSourceUrl('https://zone.b-cdn.net.evil.com/a.jpg', zones(remote))).toBeUndefined();
   });
+
+  test.each(['/\\evil.com/a.jpg', '/\t/evil.com/a.jpg', '/\n\\evil.com/a.jpg'])(
+    'a path the browser reads as another host is not on the Pull Zone: %j',
+    (src) => {
+      expect(resolveSourceUrl(src, normalizeZones({ domain: 'demo.b-cdn.net' }))).toBeUndefined();
+      expect(resolveSourceUrl(src, normalizeZones())).toBeUndefined();
+      expect(resolveSourceUrl(src, normalizeZones({ remoteZones: ['evil.com'] }))?.href).toBe('https://evil.com/a.jpg');
+    },
+  );
 
   test('does not match a host that only contains the domain', () => {
     expect(resolveSourceUrl('https://demo.b-cdn.net.evil.com/a.jpg', zones())).toBeUndefined();
@@ -255,3 +271,34 @@ test('getZoneHosts lists the domain first, without duplicates', () => {
   ]);
   expect(getZoneHosts({ domain: undefined, remoteZones: [] })).toEqual([]);
 });
+
+describe('whitespace and control characters browsers ignore', () => {
+  test.each([
+    [' /a.jpg ', '/a.jpg'],
+    ['\n\t/a\n.jpg\r', '/a.jpg'],
+    ['\u0000\u001f/a.jpg\u0001', '/a.jpg'],
+    ['/my photo.jpg', '/my photo.jpg'],
+    [' \n ', ''],
+  ])('trimUrl(%j)', (src, trimmed) => {
+    expect(trimUrl(src)).toBe(trimmed);
+  });
+
+  test('resolveSourceUrl ignores them', () => {
+    expect(resolveSourceUrl(' https://demo.b-cdn.net/a.jpg\n', zones())?.href).toBe('https://demo.b-cdn.net/a.jpg');
+  });
+
+  test.each([' https://[x', 'ht\ttps://[x', ' //[x', '\u0001data:image/png;base64,AAAA', ' '])(
+    '%j is not a relative path',
+    (src) => {
+      expect(isRelativePath(src)).toBe(false);
+      expect(resolveSourceUrl(src, zones())).toBeUndefined();
+    },
+  );
+});
+
+test.each(['http://demo.b-cdn.net:80/a.jpg', 'http://demo.b-cdn.net/a.jpg'])(
+  '%s moves to HTTPS on its own port',
+  (src) => {
+    expect(resolveSourceUrl(src, zones())?.href).toBe('https://demo.b-cdn.net/a.jpg');
+  },
+);

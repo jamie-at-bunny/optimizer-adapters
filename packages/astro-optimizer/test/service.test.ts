@@ -1,5 +1,8 @@
+import { mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
 import type { ExternalImageService, ImageMetadata, ImageTransform } from 'astro';
 import { baseService } from 'astro/assets';
@@ -11,6 +14,9 @@ import type { BunnyServiceConfig } from '../src/types.js';
 
 type ImageConfig = Parameters<ExternalImageService<BunnyServiceConfig>['getURL']>[1];
 type Logger = Parameters<ExternalImageService<BunnyServiceConfig>['getURL']>[2];
+
+// Astro's own copy, like the build uses.
+const sharp = createRequire(createRequire(import.meta.url).resolve('astro'))('sharp');
 
 const hero: ImageMetadata = { src: '/_astro/hero.Bx1.jpg', width: 1600, height: 1000, format: 'jpg' };
 
@@ -314,6 +320,33 @@ describe('bunnyPlaceholder', () => {
 
     afterEach(() => {
       setLocalPlaceholders(undefined);
+    });
+
+    test("a colour is averaged from the image's crop", async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'bunny-colour-'));
+      const halves = join(dir, 'halves.png');
+
+      // Red on the left, blue on the right.
+      await sharp({ create: { width: 800, height: 400, channels: 3, background: '#f00' } })
+        .composite([
+          { input: { create: { width: 400, height: 400, channels: 3, background: '#00f' } }, left: 400, top: 0 },
+        ])
+        .png()
+        .toFile(halves);
+
+      try {
+        const { render } = setUpLocalPlaceholders(resolve(import.meta.dirname, '..'));
+        const image = { file: halves, width: 200, height: 200, position: 'left' };
+        const color = await render(image, { type: 'color' });
+        const [red, , blue] = await sharp(Buffer.from(color?.split(',')[1] ?? '', 'base64'))
+          .raw()
+          .toBuffer();
+
+        expect(red).toBeGreaterThan(250);
+        expect(blue).toBeLessThan(5);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
     });
 
     test('the build renders them from the file Astro 7 gives', async () => {

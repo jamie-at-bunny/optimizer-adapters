@@ -1,9 +1,10 @@
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 import { imageSnapshot, snapshotFile } from '../../optimizer-core/test/image-snapshot.js';
@@ -147,4 +148,28 @@ describe('next dev', () => {
     expect((await fetch(new URL(src, origin))).status).toBe(200);
     expect(attr(image(html, 'public'), 'src')).toBe('/public.jpg');
   });
+});
+
+// `cacheComponents` is new in Next.js 16, so the fixture has its own version, whichever one the playground uses.
+test('placeholders are prerendered with Cache Components', () => {
+  const fixture = resolve(import.meta.dirname, 'fixtures/cache-components');
+  const bin = createRequire(join(fixture, 'package.json')).resolve('next/dist/bin/next');
+  const preload = pathToFileURL(join(import.meta.dirname, 'fake-bunny.mjs')).href;
+
+  // The Data Cache outlives a build, and would hide a fetch that fails.
+  rmSync(join(fixture, '.next'), { recursive: true, force: true });
+
+  const result = spawnSync('node', [bin, 'build'], {
+    cwd: fixture,
+    encoding: 'utf8',
+    env: { ...envWithoutVitest, NODE_OPTIONS: `--import ${preload}` },
+  });
+
+  expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+
+  const html = readFileSync(join(fixture, '.next/server/app/index.html'), 'utf8');
+  const style = (alt: string) => attr(html.match(new RegExp(`<img alt="${alt}"[^>]*>`))?.[0] ?? '', 'style');
+
+  expect(style('Found')).toContain('data:image/webp;base64,UklGRg==');
+  expect(style('Missing')).not.toContain('background-image');
 });

@@ -172,6 +172,21 @@ describe('fetchPlaceholderDataUrl', () => {
     expect(await fetchPlaceholderDataUrl('https://demo.b-cdn.net/a.jpg', { fetch })).toBeUndefined();
   });
 
+  test("refuses a content type that isn't a plain image type", async () => {
+    const fetch = async () => new Response('a', { headers: { 'content-type': "image/png' onload='alert(1)" } });
+
+    expect(await fetchPlaceholderDataUrl('https://demo.b-cdn.net/a.jpg', { fetch })).toBeUndefined();
+  });
+
+  test('stops downloading a response that is too big', async () => {
+    const cancel = vi.fn();
+    const body = new ReadableStream({ pull: (stream) => stream.enqueue(new Uint8Array(1024)), cancel });
+    const fetch = async () => new Response(body, { headers: { 'content-type': 'image/jpeg' } });
+
+    expect(await fetchPlaceholderDataUrl('https://demo.b-cdn.net/a.jpg', { fetch })).toBeUndefined();
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
   test('gives up after the timeout', async () => {
     const hang: typeof fetch = (_, init) =>
       new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason)));

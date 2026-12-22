@@ -35,6 +35,10 @@ describe('getResizeParams', () => {
     expect(getResizeParams({ width: 499.5, height: 333 }, { width: 1000, height: 666 })).toEqual({ width: 500 });
   });
 
+  test('infinite sizes are ignored', () => {
+    expect(getResizeParams({ width: Infinity, height: 10 })).toEqual({ height: 10 });
+  });
+
   test('matching aspect ratio only sends width', () => {
     expect(getResizeParams({ width: 800, height: 500 }, landscape)).toEqual({ width: 800 });
   });

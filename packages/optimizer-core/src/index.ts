@@ -1,4 +1,4 @@
-export { decodeEntities } from './entities.js';
+export { decodeEntities, encodeAmpersands } from './entities.js';
 export {
   createHtmlImageOptimizer,
   DEFAULT_HTML_WIDTHS,
@@ -40,6 +40,7 @@ export {
   resolveAssetUrl,
   resolveSourceUrl,
   SAME_ORIGIN_HOST,
+  trimUrl,
   withBasePath,
 } from './source.js';
 export {

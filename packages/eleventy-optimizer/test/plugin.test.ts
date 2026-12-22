@@ -162,6 +162,13 @@ describe('HTML templates', () => {
     );
   });
 
+  test('whitespace around a src is ignored', async () => {
+    expect(await page('<img src="\n /a.jpg " width="400">')).toContain(`src="${zone}/a.jpg?width=400"`);
+    expect(await page('<img src=" https://elsewhere.example.com/a.jpg">')).toBe(
+      '<img src=" https://elsewhere.example.com/a.jpg">',
+    );
+  });
+
   test('bunny:ignore leaves an image alone and is removed', async () => {
     expect(await page('<img src="/a.jpg" bunny:ignore alt="">')).toBe('<img src="/a.jpg" alt="">');
   });
@@ -181,6 +188,12 @@ describe('HTML templates', () => {
       'src="https://other-zone.b-cdn.net/a.jpg?width=400"',
     );
     expect(await page('<img src="/logo.svg" width="100">')).toBe(`<img src="${zone}/logo.svg" width="100">`);
+  });
+
+  test('an entity in the decoded URL is not decoded again, which would move it to another host', async () => {
+    expect(await page('<img src="/&amp;sol;evil.com/a.jpg" width="10">', { widths: [640] })).toContain(
+      'src="/&amp;sol;evil.com/a.jpg?width=10"',
+    );
   });
 
   test('the rest of the page is untouched', async () => {

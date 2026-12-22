@@ -16,7 +16,8 @@ const PAGE_BUDGET = 2000;
 
 /**
  * Returns a function that reads the original size of a page's images from the start of each file, or `undefined` when
- * it can't. Only images on `hosts`, the site's own Pull Zones, are requested, whatever a page links to. It stops looking after 25 images or two seconds, so call it once for each page.
+ * it can't. Only images on `hosts`, the site's own Pull Zones, are requested, whatever a page links to. It stops
+ * looking after 25 images or two seconds, so call it once for each page.
  */
 export function createMeasurer(hosts: readonly string[]): (url: string) => Promise<Dimensions | undefined> {
   const sizes = new Map<string, Promise<Dimensions | undefined>>();

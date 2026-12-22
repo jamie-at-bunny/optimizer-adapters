@@ -112,11 +112,11 @@ export function getEncodeParams(format: string | undefined, quality: number | st
   };
 }
 
-/** A positive size from a number or an attribute like `"400"`, or `undefined`. */
+/** A positive size from a number or an attribute like `"400"`, or `undefined`, also for a size too big to be real. */
 export function parseSize(value: unknown): number | undefined {
   const size = typeof value === 'string' && /^\d+(\.\d+)?$/.test(value.trim()) ? Number(value) : value;
 
-  return typeof size === 'number' && size > 0 ? size : undefined;
+  return typeof size === 'number' && size > 0 && size <= Number.MAX_SAFE_INTEGER ? size : undefined;
 }
 
 /** `srcset` widths rounded, without duplicates, and sorted. Throws when none is positive. */
@@ -182,7 +182,7 @@ function getGravityParams(position: string | undefined): BunnyParams {
 }
 
 function roundSize(size: number | undefined): number | undefined {
-  return size ? Math.round(size) : undefined;
+  return size && Number.isFinite(size) ? Math.round(size) : undefined;
 }
 
 function toRatio(width: number, height: number): `${number}:${number}` {

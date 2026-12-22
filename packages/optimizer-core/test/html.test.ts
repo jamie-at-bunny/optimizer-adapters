@@ -49,12 +49,17 @@ describe('createHtmlImageOptimizer', () => {
     });
   });
 
-  test.each(['crop=100,100', 'height=100', 'class=thumb', 'rotate=90', 'face_crop=true', 'aspect_ratio=x'])(
-    '%s changes the output size in ways the srcset cannot know, so there is none',
-    (query) => {
-      expect(optimize({ src: `/a.jpg?${query}`, original: size(1600, 800) })).not.toHaveProperty('srcset');
-    },
-  );
+  test.each([
+    'crop=100,100',
+    'height=100',
+    'class=thumb',
+    'rotate=90',
+    'face_crop=true',
+    'aspect_ratio=x',
+    'aspect_ratio=1:99999999',
+  ])('%s changes the output size in ways the srcset cannot know, so there is none', (query) => {
+    expect(optimize({ src: `/a.jpg?${query}`, original: size(1600, 800) })).not.toHaveProperty('srcset');
+  });
 
   test('a global class or rotate drops the srcset, but global size params are ignored', () => {
     const srcset = (params: BunnyParams) =>
@@ -86,6 +91,9 @@ describe('createHtmlImageOptimizer', () => {
     optimize({ src: 'https://example.com/a.jpg', original });
 
     expect(original).not.toHaveBeenCalled();
+
+    optimize({ src: ' /a.jpg\n', original });
+    expect(original).toHaveBeenCalledExactlyOnceWith('/a.jpg');
   });
 
   test('a numeric or string width gives 1x and 2x', () => {
@@ -109,6 +117,12 @@ describe('createHtmlImageOptimizer', () => {
     [{ src: 'https://example.com/a.jpg' }],
   ])('%o is left alone', (image) => {
     expect(optimize(image)).toBeUndefined();
+  });
+
+  test.each(['9'.repeat(400), '9'.repeat(308)])('a width too big to be real is ignored', (width) => {
+    expect(createHtmlImageOptimizer({ widths: [640] })({ src: '/a.jpg', width, height: '10' })?.src).toBe(
+      '/a.jpg?width=640',
+    );
   });
 
   test('SVGs get no parameters', () => {
@@ -153,4 +167,13 @@ describe('limitSizes', () => {
   ])('%s', (sizes, limited) => {
     expect(limitSizes(sizes, 800)).toBe(limited);
   });
+});
+
+test('whitespace browsers ignore around or inside a src is ignored', () => {
+  const optimize = createHtmlImageOptimizer({ domain: 'demo.b-cdn.net', widths: [640] }, { relativeUrl: (src) => src });
+
+  expect(optimize({ src: ' \n/a\n.jpg\t ' })?.src).toBe('https://demo.b-cdn.net/a.jpg?width=640');
+  expect(optimize({ src: ' a.jpg ' })?.src).toBe('a.jpg');
+  expect(optimize({ src: '\n https://elsewhere.example.com/a.jpg' })).toBeUndefined();
+  expect(optimize({ src: ' data:image/png;base64,AAAA' })).toBeUndefined();
 });
