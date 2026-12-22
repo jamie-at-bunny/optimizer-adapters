@@ -89,6 +89,8 @@ Where it comes from:
 - Remote images, and imported images on pages rendered on demand, ask Bunny for theirs, about 200 bytes each. Each request gives up after 5 seconds. A failed one is tried again after a minute.
 - When neither works, the image has no placeholder, and the build carries on.
 
+Set `domain` for placeholders that come from Bunny, even when the site itself is served through the Pull Zone. Without it, image URLs are relative and can't be fetched, so only placeholders made from files and those for images on `remoteZones` work.
+
 Good to know:
 
 - The image paints over the placeholder once it loads. Without JavaScript the background stays, so a transparent image shows it through. Leave `bunnyPlaceholder` off transparent images.

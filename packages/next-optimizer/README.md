@@ -91,6 +91,8 @@ import { options } from './bunny-loader';
 export const bunnyPlaceholder = createBunnyPlaceholder(options);
 ```
 
+Set `domain` here even when the site itself is served through the Pull Zone. Without it, image URLs are relative and can't be fetched on the server, so `public/` images get no placeholder.
+
 Call it in a Server Component and spread the result on the image. It sets `placeholder="blur"` and `blurDataURL`, so Next.js blurs it further and removes it once the image loads:
 
 ```tsx
