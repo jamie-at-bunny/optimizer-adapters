@@ -71,3 +71,12 @@ describe('createHtmlImageOptimizer', () => {
     expect(withRelative({ src: '/a.jpg', width: 400 })?.src).toBe(`${zone}/a.jpg?width=400`);
   });
 });
+
+test('whitespace browsers ignore around or inside a src is ignored', () => {
+  const optimize = createHtmlImageOptimizer({ domain: 'demo.b-cdn.net', widths: [640] }, { relativeUrl: (src) => src });
+
+  expect(optimize({ src: ' \n/a\n.jpg\t ' })?.src).toBe('https://demo.b-cdn.net/a.jpg?width=640');
+  expect(optimize({ src: ' a.jpg ' })?.src).toBe('a.jpg');
+  expect(optimize({ src: '\n https://elsewhere.example.com/a.jpg' })).toBeUndefined();
+  expect(optimize({ src: ' data:image/png;base64,AAAA' })).toBeUndefined();
+});

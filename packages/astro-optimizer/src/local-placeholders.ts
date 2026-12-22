@@ -21,7 +21,10 @@ type Pipeline = {
   toBuffer(): Promise<Uint8Array>;
 };
 
-type Sharp = (input: string) => Pipeline;
+/** Wide enough to average, and small enough to be quick. */
+const COLOR_SAMPLE_WIDTH = 64;
+
+type Sharp = (input: string | Uint8Array) => Pipeline;
 
 /**
  * Imported images aren't on the Pull Zone until the site is deployed, so the build makes their placeholders from the
@@ -50,13 +53,9 @@ export function setUpLocalPlaceholders(root: string): LocalPlaceholders {
 async function render(sharp: Sharp, image: LocalImage, options: PlaceholderOptions): Promise<string | undefined> {
   try {
     const params = getPlaceholderParams(options);
+    const color = options.type === 'color';
     const pipeline = sharp(image.file).rotate();
-
-    if (options.type === 'color') {
-      return toDataUrl('image/png', await pipeline.resize(1, 1, { fit: 'fill' }).png().toBuffer());
-    }
-
-    const width = params.width as number;
+    const width = color ? COLOR_SAMPLE_WIDTH : (params.width as number);
     const contain = image.fit !== undefined && image.fit !== 'cover' && isSupportedFit(image.fit);
     const anchor = image.position ? parsePosition(image.position) : undefined;
     const resized = contain
@@ -65,6 +64,13 @@ async function render(sharp: Sharp, image: LocalImage, options: PlaceholderOptio
           fit: 'cover',
           position: anchor ? toSharpPosition(anchor) : 'centre',
         });
+
+    if (color) {
+      // sharp keeps only the last resize of a pipeline, so the crop is averaged in one of its own.
+      const cropped = await resized.png().toBuffer();
+
+      return toDataUrl('image/png', await sharp(cropped).resize(1, 1, { fit: 'fill' }).png().toBuffer());
+    }
 
     return toDataUrl('image/webp', await resized.webp({ quality: params.quality as number }).toBuffer());
   } catch {

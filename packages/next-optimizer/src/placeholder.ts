@@ -54,8 +54,14 @@ export function createBunnyPlaceholder({
     }
 
     const url = getPlaceholderUrl(source, getDefaultParams(params, source), { ...defaults, ...options });
-    const blurDataURL = await cached(url, () => fetchPlaceholderDataUrl(url, { fetch, timeout }));
+    const blurDataURL = await cached(url, () => fetchPlaceholderDataUrl(url, { fetch: fetch ?? fetchCached, timeout }));
 
     return blurDataURL ? { placeholder: 'blur', blurDataURL } : {};
   };
 }
+
+/**
+ * Next.js's `fetch`, kept in its Data Cache. With Cache Components, a prerender can't wait for a `fetch` that isn't
+ * cached. Reads the global on each call, since Next.js replaces it.
+ */
+const fetchCached: typeof fetch = (input, init) => globalThis.fetch(input, { ...init, cache: 'force-cache' });

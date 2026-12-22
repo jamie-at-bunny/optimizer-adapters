@@ -107,7 +107,7 @@ Pass it a statically imported image and it returns the placeholder Next.js alrea
 
 `bunnyPlaceholder(src, { type: 'color' })` uses a single pixel of the image's average colour instead, and `width`, `blur` and `quality` tune the blurred one. Set them for every image with `createBunnyPlaceholder({ ...options, placeholder: { type: 'color' } })`.
 
-The placeholder is fetched on the server, at build time for static pages and at render time for dynamic ones. Each placeholder is fetched once per server process and remembered. A fetch gives up after 5 seconds (`timeout`), and a failed one is tried again after a minute. The image renders without a placeholder when the fetch fails, when Bunny can't optimize the image, for SVGs, and for local images in `next dev`.
+The placeholder is fetched on the server, at build time for static pages and at render time for dynamic ones. Each placeholder is fetched once and kept in Next.js's Data Cache, including between builds that keep `.next/cache`, so give a changed image a new URL. A fetch gives up after 5 seconds (`timeout`), and a failed one is tried again after a minute. The image renders without a placeholder when the fetch fails, when Bunny can't optimize the image, for SVGs, and for local images in `next dev`. It works with Cache Components. If you pass your own `fetch`, it decides how placeholders are cached.
 
 ## Options
 

@@ -14,6 +14,7 @@ import {
   normalizeZones,
   parseSize,
   resolveSourceUrl,
+  trimUrl,
   withBasePath,
 } from '@bunny.net/optimizer-core';
 import posthtml, { type Node } from 'posthtml';
@@ -126,7 +127,7 @@ function rewrite(
     return;
   }
 
-  const src = typeof attrs.src === 'string' ? fromPage(decodeEntities(attrs.src), pageUrl) : undefined;
+  const src = typeof attrs.src === 'string' ? fromPage(trimUrl(decodeEntities(attrs.src)), pageUrl) : undefined;
 
   if (dev && src !== undefined && isRootRelative(src)) {
     return;

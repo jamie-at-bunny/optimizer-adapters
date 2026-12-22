@@ -33,7 +33,11 @@ describe('createBunnyPlaceholder', () => {
     vi.stubGlobal('fetch', fetch);
 
     expect(await createBunnyPlaceholder({ domain: 'demo.b-cdn.net' })('/a.jpg')).toHaveProperty('blurDataURL');
-    expect(fetch).toHaveBeenCalledOnce();
+    // Next.js can only prerender a cached fetch with Cache Components.
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      expect.any(String),
+      expect.objectContaining({ cache: 'force-cache', signal: expect.any(AbortSignal) }),
+    );
   });
 
   test('a single colour, set per image or for every image', async () => {

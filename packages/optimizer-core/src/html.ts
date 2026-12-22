@@ -1,4 +1,4 @@
-import { type BunnyZoneOptions, isRelativePath, isSvg, normalizeZones, resolveSourceUrl } from './source.js';
+import { type BunnyZoneOptions, isRelativePath, isSvg, normalizeZones, resolveSourceUrl, trimUrl } from './source.js';
 import { getResizeParams, normalizeWidths, parseSize } from './transform.js';
 import type { BunnyParams } from './types.js';
 import { buildBunnyUrl, getDefaultParams, mergeParams } from './url.js';
@@ -61,11 +61,11 @@ export function createHtmlImageOptimizer(
   const candidates = normalizeWidths(widths);
 
   return (image) => {
-    const { src } = image;
-
-    if (typeof src !== 'string' || image.srcset !== undefined) {
+    if (typeof image.src !== 'string' || image.srcset !== undefined) {
       return undefined;
     }
+
+    const src = trimUrl(image.src);
 
     if (relativeUrl && isRelativePath(src)) {
       return isSvg(src) ? undefined : getAttributes(image, (size) => relativeUrl(src, size));

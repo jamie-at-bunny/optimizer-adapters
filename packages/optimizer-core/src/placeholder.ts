@@ -95,6 +95,7 @@ export type PlaceholderCache = (key: string, load: () => Promise<string | undefi
  * Remembers placeholders by key, so an image used on several pages, or rendered again by a long-running server, is
  * only made once. A failure is remembered for `retryAfter` milliseconds, so a slow Pull Zone costs one timeout per
  * image rather than one per page, and a server still tries again later. Past `max` entries, the oldest is dropped.
+ * It times with `performance.now()`, since Next.js fails a prerender with Cache Components that reads `Date.now()`.
  */
 export function createPlaceholderCache({ max = 500, retryAfter = 60_000 } = {}): PlaceholderCache {
   const cache = new Map<string, { value: Promise<string | undefined>; expires?: number }>();
@@ -102,7 +103,7 @@ export function createPlaceholderCache({ max = 500, retryAfter = 60_000 } = {}):
   return (key, load) => {
     const cached = cache.get(key);
 
-    if (cached && (cached.expires === undefined || cached.expires > Date.now())) {
+    if (cached && (cached.expires === undefined || cached.expires > performance.now())) {
       return cached.value;
     }
 
@@ -116,7 +117,7 @@ export function createPlaceholderCache({ max = 500, retryAfter = 60_000 } = {}):
 
     entry.value.then((value) => {
       if (value === undefined) {
-        entry.expires = Date.now() + retryAfter;
+        entry.expires = performance.now() + retryAfter;
       }
     });
     cache.set(key, entry);
