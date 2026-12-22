@@ -1,11 +1,34 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import MarkdownIt from 'markdown-it';
 import MarkdownIt14 from 'markdown-it-14';
 import markdownItAttrs from 'markdown-it-attrs';
-import { describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test } from 'vitest';
 
 import markdownItBunnyOptimizer, { type MarkdownItBunnyOptimizerOptions } from '../src/index.js';
 
-const zones = { domain: 'demo.b-cdn.net', remoteZones: ['other-zone.b-cdn.net'], widths: [640, 1280] };
+const publicDir = mkdtempSync(join(tmpdir(), 'bunny-public-'));
+
+/** A PNG header, which is enough for image-size. */
+function png(width: number, height: number): Buffer {
+  const header = Buffer.alloc(33);
+
+  header.write('\x89PNG\r\n\x1a\n', 0, 'latin1');
+  header.writeUInt32BE(13, 8);
+  header.write('IHDR', 12, 'latin1');
+  header.writeUInt32BE(width, 16);
+  header.writeUInt32BE(height, 20);
+
+  return header;
+}
+
+afterAll(() => rmSync(publicDir, { recursive: true, force: true }));
+
+writeFileSync(join(publicDir, 'team.jpg'), png(4000, 3000));
+writeFileSync(join(publicDir, 'icon.png'), png(64, 64));
+
+const zones = { domain: 'demo.b-cdn.net', remoteZones: ['other-zone.b-cdn.net'], widths: [640, 1280], publicDir };
 const zone = 'https://demo.b-cdn.net';
 
 function render(markdown: string, options: MarkdownItBunnyOptimizerOptions = zones, md = new MarkdownIt()): string {
@@ -15,8 +38,18 @@ function render(markdown: string, options: MarkdownItBunnyOptimizerOptions = zon
 describe('Markdown images', () => {
   test('get a srcset and sizes', () => {
     expect(render('![Team](/team.jpg)')).toBe(
-      `<img src="${zone}/team.jpg?width=1280" alt="Team" srcset="${zone}/team.jpg?width=640 640w, ${zone}/team.jpg?width=1280 1280w" sizes="100vw">`,
+      `<img src="${zone}/team.jpg?width=1280" alt="Team" srcset="${zone}/team.jpg?width=640 640w, ${zone}/team.jpg?width=1280 1280w" sizes="min(100vw, 4000px)">`,
     );
+  });
+
+  test('the srcset stops at the original width, so small images keep their size', () => {
+    expect(render('![](/icon.png)')).toBe(
+      `<img src="${zone}/icon.png?width=64" alt="" srcset="${zone}/icon.png?width=64 64w" sizes="min(100vw, 64px)">`,
+    );
+  });
+
+  test("an image whose size can't be read gets one resized src", () => {
+    expect(render('![](/missing.jpg)')).toBe(`<img src="${zone}/missing.jpg?width=1280" alt="">`);
   });
 
   test('width from markdown-it-attrs gives 1x and 2x', () => {
@@ -30,8 +63,7 @@ describe('Markdown images', () => {
   });
 
   test('a sizes attribute is kept', () => {
-    expect(render('![](/a.jpg){sizes=50vw}')).toContain('sizes="50vw"');
-    expect(render('![](/a.jpg){sizes=50vw}')).not.toContain('100vw');
+    expect(render('![](/team.jpg){sizes=50vw}')).toContain('sizes="min(50vw, 4000px)"');
   });
 
   test('query params are kept, and win over params', () => {

@@ -32,9 +32,13 @@ async function page(html: string, { options = { widths }, path = '/', status, ty
 }
 
 describe('images', () => {
-  test('an image without a width gets a srcset and sizes on the same Pull Zone', async () => {
-    expect(await page('<img src="/a.jpg" alt="A">')).toBe(
-      '<img src="/a.jpg?width=1280" alt="A" srcset="/a.jpg?width=640 640w, /a.jpg?width=1280 1280w" sizes="100vw">',
+  test('an image without a width gets one resized src on the same Pull Zone', async () => {
+    expect(await page('<img src="/a.jpg" alt="A">')).toBe('<img src="/a.jpg?width=1280" alt="A">');
+  });
+
+  test('a percentage width gets a srcset and sizes', async () => {
+    expect(await page('<img src="/a.jpg" width="100%">')).toBe(
+      '<img src="/a.jpg?width=1280" width="100%" srcset="/a.jpg?width=640 640w, /a.jpg?width=1280 1280w" sizes="100vw">',
     );
   });
 
@@ -49,7 +53,7 @@ describe('images', () => {
       `<img src="${site}/a.jpg"><img src="https://elsewhere.example.com/b.jpg"><img src="${origin}/c.jpg">`,
     );
 
-    expect(html).toContain(`<img src="${site}/a.jpg?width=1280" srcset="${site}/a.jpg?width=640 640w,`);
+    expect(html).toContain(`<img src="${site}/a.jpg?width=1280">`);
     expect(html).toContain('<img src="https://elsewhere.example.com/b.jpg">');
     expect(html).toContain(`<img src="${origin}/c.jpg">`);
   });
@@ -78,9 +82,7 @@ describe('images', () => {
   });
 
   test('a relative path under a <base href> on the same site stays relative too', async () => {
-    expect(await page('<base href="/assets/"><img src="photo.jpg">')).toContain(
-      '<img src="photo.jpg?width=1280" srcset="photo.jpg?width=640 640w, photo.jpg?width=1280 1280w"',
-    );
+    expect(await page('<base href="/assets/"><img src="photo.jpg">')).toContain('<img src="photo.jpg?width=1280">');
   });
 
   test('a <base href> on another host moves paths there, optimized when it is in remoteZones', async () => {

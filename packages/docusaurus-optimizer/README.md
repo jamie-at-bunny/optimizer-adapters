@@ -73,6 +73,8 @@ const bunny = bunnyOptimizer({ domain: 'my-zone.b-cdn.net', sizes: '(min-width: 
 
 Relative paths and paths in `static/`, like `![Team](/img/team.jpg)`, both work, since Docusaurus bundles both. The bundled URL includes your `baseUrl`.
 
+Remote images on your Pull Zones, and root paths in an MDX `<img>`, have no size to read. Browsers would show a small image at the wrong size if its `srcset` listed widths it doesn't have, so these get one `src` resized to the largest of `widths` instead.
+
 In MDX, an `<img>` with a `width` gets a 1x and 2x `srcset` instead. With a `height` too, it's cropped to cover the box. When Docusaurus bundles the image, the loader reads its size, so the crop is exact:
 
 ```mdx

@@ -43,9 +43,9 @@ describe('playground build', () => {
   test('Markdown images get a responsive srcset', () => {
     const img = image(html, 'markdown');
 
-    expect(attr(img, 'src')).toBe('https://my-zone.b-cdn.net/landscape.jpg?width=1920');
+    expect(attr(img, 'src')).toBe('https://my-zone.b-cdn.net/landscape.jpg?width=1568');
     expect(attr(img, 'srcset')).toContain('https://my-zone.b-cdn.net/landscape.jpg?width=640 640w');
-    expect(attr(img, 'sizes')).toBe('(min-width: 400px) 400px, 100vw');
+    expect(attr(img, 'sizes')).toBe('(min-width: 400px) min(400px, 1568px), min(100vw, 1568px)');
   });
 
   test('HTML images with a width get 1x and 2x', () => {
@@ -60,7 +60,7 @@ describe('playground build', () => {
 
   test('query params are kept', () => {
     expect(attr(image(html, 'query-params'), 'src')).toBe(
-      'https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1920',
+      'https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1200',
     );
   });
 

@@ -1,11 +1,11 @@
 # markdown
 img
-  src: https://my-zone.b-cdn.net/landscape.jpg?width=1920
+  src: https://my-zone.b-cdn.net/landscape.jpg?width=1568
   srcset: https://my-zone.b-cdn.net/landscape.jpg?width=640 640w
           https://my-zone.b-cdn.net/landscape.jpg?width=960 960w
           https://my-zone.b-cdn.net/landscape.jpg?width=1280 1280w
-          https://my-zone.b-cdn.net/landscape.jpg?width=1920 1920w
-  sizes: (min-width: 400px) 400px, 100vw
+          https://my-zone.b-cdn.net/landscape.jpg?width=1568 1568w
+  sizes: (min-width: 400px) min(400px, 1568px), min(100vw, 1568px)
 
 # width
 img
@@ -24,12 +24,12 @@ img
 
 # relative
 img
-  src: https://my-zone.b-cdn.net/assets/photo.[hash].jpg?width=1920
+  src: https://my-zone.b-cdn.net/assets/photo.[hash].jpg?width=1568
   srcset: https://my-zone.b-cdn.net/assets/photo.[hash].jpg?width=640 640w
           https://my-zone.b-cdn.net/assets/photo.[hash].jpg?width=960 960w
           https://my-zone.b-cdn.net/assets/photo.[hash].jpg?width=1280 1280w
-          https://my-zone.b-cdn.net/assets/photo.[hash].jpg?width=1920 1920w
-  sizes: (min-width: 400px) 400px, 100vw
+          https://my-zone.b-cdn.net/assets/photo.[hash].jpg?width=1568 1568w
+  sizes: (min-width: 400px) min(400px, 1568px), min(100vw, 1568px)
 
 # relative-bare
 img
@@ -55,30 +55,19 @@ img
 
 # query-params
 img
-  src: https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1920
+  src: https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1200
   srcset: https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=640 640w
           https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=960 960w
-          https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1280 1280w
-          https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1920 1920w
-  sizes: (min-width: 400px) 400px, 100vw
+          https://my-zone.b-cdn.net/public.jpg?saturation=-100&width=1200 1200w
+  sizes: (min-width: 400px) min(400px, 1200px), min(100vw, 1200px)
 
 # remote-zone
 img
   src: https://my-zone.b-cdn.net/public.jpg?width=1920
-  srcset: https://my-zone.b-cdn.net/public.jpg?width=640 640w
-          https://my-zone.b-cdn.net/public.jpg?width=960 960w
-          https://my-zone.b-cdn.net/public.jpg?width=1280 1280w
-          https://my-zone.b-cdn.net/public.jpg?width=1920 1920w
-  sizes: (min-width: 400px) 400px, 100vw
 
 # remote-other-zone
 img
   src: https://uploads.b-cdn.net/public.jpg?width=1920
-  srcset: https://uploads.b-cdn.net/public.jpg?width=640 640w
-          https://uploads.b-cdn.net/public.jpg?width=960 960w
-          https://uploads.b-cdn.net/public.jpg?width=1280 1280w
-          https://uploads.b-cdn.net/public.jpg?width=1920 1920w
-  sizes: (min-width: 400px) 400px, 100vw
 
 # remote-passthrough
 img

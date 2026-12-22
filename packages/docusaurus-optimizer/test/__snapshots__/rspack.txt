@@ -54,22 +54,12 @@ img
 # remote-zone
 img
   src: https://my-zone.b-cdn.net/img/public.jpg?width=1920
-  srcset: https://my-zone.b-cdn.net/img/public.jpg?width=640 640w
-          https://my-zone.b-cdn.net/img/public.jpg?width=960 960w
-          https://my-zone.b-cdn.net/img/public.jpg?width=1280 1280w
-          https://my-zone.b-cdn.net/img/public.jpg?width=1920 1920w
-  sizes: (min-width: 400px) 400px, 100vw
   loading: lazy
   decoding: async
 
 # remote-other-zone
 img
   src: https://uploads.b-cdn.net/public.jpg?width=1920
-  srcset: https://uploads.b-cdn.net/public.jpg?width=640 640w
-          https://uploads.b-cdn.net/public.jpg?width=960 960w
-          https://uploads.b-cdn.net/public.jpg?width=1280 1280w
-          https://uploads.b-cdn.net/public.jpg?width=1920 1920w
-  sizes: (min-width: 400px) 400px, 100vw
   loading: lazy
   decoding: async
 

@@ -141,6 +141,9 @@ importers:
       '@bunny.net/optimizer-core':
         specifier: workspace:^
         version: link:../optimizer-core
+      image-size:
+        specifier: ^2.4.0
+        version: 2.4.0
       posthtml:
         specifier: ^0.17.0
         version: 0.17.0
@@ -299,6 +302,9 @@ importers:
       '@types/hast':
         specifier: ^3.0.0
         version: 3.0.5
+      image-size:
+        specifier: ^2.4.0
+        version: 2.4.0
     devDependencies:
       '@mdx-js/mdx':
         specifier: 3.1.1

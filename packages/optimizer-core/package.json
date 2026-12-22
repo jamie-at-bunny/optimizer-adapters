@@ -22,6 +22,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./image-file": {
+      "types": "./dist/image-file.d.ts",
+      "default": "./dist/image-file.js"
+    },
     "./zone-check": {
       "types": "./dist/zone-check.d.ts",
       "default": "./dist/zone-check.js"

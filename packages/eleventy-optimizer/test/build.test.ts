@@ -45,8 +45,8 @@ describe('eleventy build', () => {
   });
 
   test('Markdown images get a responsive srcset', () => {
-    expect(attr(html, 'markdown', 'src')).toBe(`${zone}/landscape.jpg?width=1920`);
-    expect(attr(html, 'markdown', 'sizes')).toBe('(min-width: 400px) 400px, 100vw');
+    expect(attr(html, 'markdown', 'src')).toBe(`${zone}/landscape.jpg?width=1568`);
+    expect(attr(html, 'markdown', 'sizes')).toBe('(min-width: 400px) min(400px, 1568px), min(100vw, 1568px)');
   });
 
   test('HTML images', () => {
@@ -62,7 +62,7 @@ describe('eleventy build', () => {
   });
 
   test('query params and remote images', () => {
-    expect(attr(html, 'query-params', 'src')).toBe(`${zone}/public.jpg?saturation=-100&width=1920`);
+    expect(attr(html, 'query-params', 'src')).toBe(`${zone}/public.jpg?saturation=-100&width=1200`);
     expect(attr(html, 'remote-zone', 'src')).toBe(`${zone}/public.jpg?width=1920`);
     expect(attr(html, 'remote-other-zone', 'src')).toBe('https://uploads.b-cdn.net/public.jpg?width=1920');
     expect(attr(html, 'remote-passthrough', 'src')).toBe('https://picsum.photos/id/1015/600/400');

@@ -5,15 +5,20 @@ import { dirname, resolve } from 'node:path';
 import {
   type Dimensions,
   getImageImportQuery,
-  getOrientedSize,
   isImageImport,
+  isRelativePath,
+  isRootRelative,
   normalizeZones,
 } from '@bunny.net/optimizer-core';
+import { getImageSize, readImageSize } from '@bunny.net/optimizer-core/image-file';
 import { imageSize } from 'image-size';
 
-import markdownItBunnyOptimizer, { type MarkdownItBunnyOptimizerOptions } from './index.js';
+import markdownItBunnyOptimizer, { type MarkdownItBunnyOptimizerOptions, readPublicImageSize } from './index.js';
 
-export type VitePressBunnyOptimizerOptions = Omit<MarkdownItBunnyOptimizerOptions, 'relativeImports' | 'isInlined'>;
+export type VitePressBunnyOptimizerOptions = Omit<
+  MarkdownItBunnyOptimizerOptions,
+  'relativeImports' | 'isInlined' | 'getOriginalSize'
+>;
 
 /** Vite's `build.assetsInlineLimit`: a size in bytes, or a function that decides for each file. */
 type InlineLimit = number | ((file: string, content: Buffer) => boolean | undefined);
@@ -24,7 +29,12 @@ const DEFAULT_INLINE_LIMIT = 4096;
 export interface BunnyVitePlugin {
   name: string;
   enforce: 'pre';
-  configResolved(config: { command: string; build?: { assetsInlineLimit?: InlineLimit } }): void;
+  configResolved(config: {
+    command: string;
+    base?: string;
+    publicDir?: string;
+    build?: { assetsInlineLimit?: InlineLimit };
+  }): void;
   load(this: { addWatchFile(id: string): void }, id: string): Promise<string | undefined>;
 }
 
@@ -35,6 +45,19 @@ export interface BunnyVitePlugin {
 export function bunnyOptimizer(options: VitePressBunnyOptimizerOptions = {}) {
   const vite = bunnyOptimizerVite(options);
   let limit: InlineLimit | undefined;
+  let base = '/';
+  let publicDir = options.publicDir ?? 'public';
+
+  function getOriginalSize(src: string, env: unknown): Dimensions | undefined {
+    if (isRootRelative(src)) {
+      // Image paths include the site's base path, which isn't a folder in `publicDir`.
+      return readPublicImageSize(publicDir, src.startsWith(base) ? `/${src.slice(base.length)}` : src);
+    }
+
+    const file = isRelativePath(src) ? getSourceFile(src, env) : undefined;
+
+    return file ? readImageSize(file, imageSize) : undefined;
+  }
 
   return {
     markdownIt: (md: Parameters<typeof markdownItBunnyOptimizer>[0]) =>
@@ -42,11 +65,14 @@ export function bunnyOptimizer(options: VitePressBunnyOptimizerOptions = {}) {
         ...options,
         relativeImports: true,
         isInlined: (src, env) => isInlined(src, env, limit),
+        getOriginalSize,
       }),
     vite: {
       ...vite,
       configResolved(config) {
         limit = config.build?.assetsInlineLimit;
+        base = config.base?.startsWith('/') ? config.base : '/';
+        publicDir = options.publicDir ?? (config.publicDir || publicDir);
         vite.configResolved(config);
       },
     } satisfies BunnyVitePlugin,
@@ -61,6 +87,7 @@ export function bunnyOptimizerVite({
   params = {},
   widths: _widths,
   sizes: _sizes,
+  publicDir: _publicDir,
   ...zoneOptions
 }: VitePressBunnyOptimizerOptions = {}): BunnyVitePlugin {
   const { domain } = normalizeZones(zoneOptions);
@@ -90,7 +117,7 @@ export function bunnyOptimizerVite({
 
       this.addWatchFile(file);
 
-      const bunnyQuery = getImageImportQuery(query, params, getOriginalSize(await readFile(file)));
+      const bunnyQuery = getImageImportQuery(query, params, getImageSize(await readFile(file), imageSize));
 
       // Small images can be inlined as data URLs, which stay as they are.
       return `import url from ${asset};\nexport default url.startsWith('/') ? ${JSON.stringify(origin)} + url + ${JSON.stringify(bunnyQuery)} : url;`;
@@ -98,17 +125,27 @@ export function bunnyOptimizerVite({
   };
 }
 
-/** Whether Vite inlines the image as a data URL. VitePress puts the Markdown file's path in markdown-it's `env`. */
-function isInlined(src: string, env: unknown, limit: InlineLimit = DEFAULT_INLINE_LIMIT): boolean {
+/** The file a relative path points at. VitePress puts the Markdown file's path in markdown-it's `env`. */
+function getSourceFile(src: string, env: unknown): string | undefined {
   // With `rewrites`, `path` is where the page ends up, and `realPath` the file its images are relative to.
   const { path, realPath = path } = (env ?? {}) as { path?: string; realPath?: string };
 
-  if (!realPath) {
+  try {
+    return realPath && resolve(dirname(realPath), decodeURIComponent(src.split(/[?#]/, 1)[0]));
+  } catch {
+    return undefined;
+  }
+}
+
+/** Whether Vite inlines the image as a data URL. */
+function isInlined(src: string, env: unknown, limit: InlineLimit = DEFAULT_INLINE_LIMIT): boolean {
+  const file = getSourceFile(src, env);
+
+  if (!file) {
     return false;
   }
 
   try {
-    const file = resolve(dirname(realPath), decodeURIComponent(src.split(/[?#]/, 1)[0]));
     const content = readFileSync(file);
 
     if (typeof limit === 'function') {
@@ -118,16 +155,5 @@ function isInlined(src: string, env: unknown, limit: InlineLimit = DEFAULT_INLIN
     return content.length < limit;
   } catch {
     return false;
-  }
-}
-
-/** The image's size, or `undefined` when it can't be read, so an unusual file is still served rather than failing the build. */
-function getOriginalSize(buffer: Uint8Array): Dimensions | undefined {
-  try {
-    const { width, height, orientation } = imageSize(buffer);
-
-    return width && height ? getOrientedSize(width, height, orientation) : undefined;
-  } catch {
-    return undefined;
   }
 }

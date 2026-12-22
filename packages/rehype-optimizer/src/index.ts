@@ -1,20 +1,45 @@
-import { createHtmlImageOptimizer, type HtmlImageOptions } from '@bunny.net/optimizer-core';
+import { createHtmlImageOptimizer, type HtmlImageOptions, isRootRelative } from '@bunny.net/optimizer-core';
+import { readImageSize, resolveImageFile } from '@bunny.net/optimizer-core/image-file';
 import type { Element, Parents, Root } from 'hast';
+import { imageSize } from 'image-size';
 
-export type RehypeBunnyOptimizerOptions = HtmlImageOptions;
+export interface RehypeBunnyOptimizerOptions extends HtmlImageOptions {
+  /**
+   * The folder your site serves from its root, relative to the working directory. The plugin reads the size of root
+   * paths like `/team.jpg` from it, to give them a `srcset`. Defaults to `public`.
+   */
+  publicDir?: string;
+}
 
 /** Serves `<img>` elements through Bunny Optimizer, with a `srcset` for each. */
 export default function rehypeBunnyOptimizer(options: RehypeBunnyOptimizerOptions = {}) {
-  const optimize = createHtmlImageOptimizer(options);
+  const { publicDir = 'public', ...imageOptions } = options;
+  const optimize = createHtmlImageOptimizer(imageOptions);
+
+  function getOriginalSize(src: unknown) {
+    const file = typeof src === 'string' && isRootRelative(src) ? resolveImageFile(publicDir, src) : undefined;
+
+    return file ? readImageSize(file, imageSize) : undefined;
+  }
 
   return (tree: Root) => {
     walk(tree, (img) => {
       const { src, srcSet, sizes, width, height } = img.properties;
-      const attributes = optimize({ src, srcset: srcSet, sizes, width, height });
+      const attributes = optimize({
+        src,
+        srcset: srcSet,
+        sizes,
+        width,
+        height,
+        original: () => getOriginalSize(src),
+      });
 
       if (attributes) {
         img.properties.src = attributes.src;
-        img.properties.srcSet = attributes.srcset;
+
+        if (attributes.srcset) {
+          img.properties.srcSet = attributes.srcset;
+        }
 
         if (attributes.sizes) {
           img.properties.sizes = attributes.sizes;

@@ -62,7 +62,7 @@ Inline the placeholder as a data URL rather than linking to it. A blurred placeh
 
 ## Rewriting `<img>` elements
 
-`createHtmlImageOptimizer` is for plugins that work on HTML or Markdown. Give it an image's attributes as written, and it returns the `src`, `srcset` and `sizes` to set. Images without a `width` get a `srcset` across `widths`, images with one get 1x and 2x, and a `height` crops them. It returns `undefined` for images to leave alone.
+`createHtmlImageOptimizer` is for plugins that work on HTML or Markdown. Give it an image's attributes as written, and it returns the `src`, `srcset` and `sizes` to set. Images with a `width` get 1x and 2x, and a `height` crops them. Images without one get a `srcset` across `widths` when you pass `original`, a function that returns the original's size, and one resized `src` when you don't. It returns `undefined` for images to leave alone.
 
 ```ts
 import { createHtmlImageOptimizer } from '@bunny.net/optimizer-core';
@@ -71,6 +71,18 @@ const optimize = createHtmlImageOptimizer({ domain: 'my-zone.b-cdn.net', widths:
 
 optimize({ src: '/team.jpg', width: '400' });
 // { src: 'https://my-zone.b-cdn.net/team.jpg?width=400', srcset: '... 1x, ... 2x' }
+```
+
+To read `original` from a file, `@bunny.net/optimizer-core/image-file` works with the [`image-size`](https://www.npmjs.com/package/image-size) package. It returns `undefined` when the file is missing or there's no file system.
+
+```ts
+import { readImageSize, resolveImageFile } from '@bunny.net/optimizer-core/image-file';
+import { imageSize } from 'image-size';
+
+const file = resolveImageFile('public', '/team.jpg');
+
+optimize({ src: '/team.jpg', original: () => file && readImageSize(file, imageSize) });
+// { src: '...?width=1280', srcset: '...?width=640 640w, ...?width=1280 1280w', sizes: 'min(100vw, 1600px)' }
 ```
 
 ## Checking Pull Zones

@@ -4,16 +4,22 @@ import { dirname, resolve } from 'node:path';
 import {
   createHtmlImageOptimizer,
   DEFAULT_HTML_WIDTHS,
+  fitWidths,
+  getServedSize,
   type HtmlImageOptions,
   type HtmlImageSize,
+  isPercentage,
   isRootRelative,
   isSvg,
+  limitSizes,
   normalizeWidths,
   parseSize,
   toImageImport,
 } from '@bunny.net/optimizer-core';
+import { readImageSize } from '@bunny.net/optimizer-core/image-file';
 import { parse } from 'acorn';
 import type { Element, Nodes, Root } from 'hast';
+import { imageSize } from 'image-size';
 import type {
   MdxJsxAttribute,
   MdxJsxAttributeValueExpression,
@@ -48,6 +54,7 @@ export function createRehypePlugin(options: HtmlImageOptions = {}): RehypeBunnyO
   const optimize = createHtmlImageOptimizer(options);
   const widths = normalizeWidths(options.widths ?? DEFAULT_HTML_WIDTHS);
   const sizes = options.sizes ?? DEFAULT_SIZES;
+  const params = options.params ?? {};
 
   return () => (tree, file) => {
     const dev = process.env.NODE_ENV === 'development';
@@ -66,7 +73,10 @@ export function createRehypePlugin(options: HtmlImageOptions = {}): RehypeBunnyO
 
     if (attributes) {
       img.properties.src = attributes.src;
-      img.properties.srcSet = attributes.srcset;
+
+      if (attributes.srcset) {
+        img.properties.srcSet = attributes.srcset;
+      }
 
       if (attributes.sizes) {
         img.properties.sizes = attributes.sizes;
@@ -125,6 +135,7 @@ export function createRehypePlugin(options: HtmlImageOptions = {}): RehypeBunnyO
     const url = (size: HtmlImageSize) => `require(${quote}${loaders}${toImageImport(file, size)}${quote}).default`;
     const width = parseSize(getLiteral(img, 'width'));
     const height = parseSize(getLiteral(img, 'height'));
+    const percentage = isPercentage(getLiteral(img, 'width'));
     // Docusaurus's own requires start with its inline loaders, and their `width` and `height` are the image's size.
     const markdownImage = loaders.startsWith('!');
     let candidates: [string, string][];
@@ -135,12 +146,28 @@ export function createRehypePlugin(options: HtmlImageOptions = {}): RehypeBunnyO
         `${density}x`,
       ]);
     } else {
-      const fitting = markdownImage && width ? [...widths.filter((candidate) => candidate < width), width] : widths;
+      // An image nothing else sizes is shown at the size its `srcset` labels claim, so they can't be larger than it is.
+      const original =
+        width ?? getServedSize(file, params, () => readImageSize(getSourceFile(file, path) ?? '', imageSize))?.width;
+
+      if (!percentage && !original) {
+        setAttribute(img, 'src', expression(`${url({ width: widths[widths.length - 1] })}${hash}`));
+        return;
+      }
+
+      let fitting = original ? fitWidths(widths, original) : widths;
+
+      if (markdownImage && width) {
+        fitting = [...widths.filter((candidate) => candidate < width), width];
+      }
 
       candidates = fitting.map((candidate) => [url({ width: candidate }), `${candidate}w`]);
 
-      if (!getAttribute(img, 'sizes')) {
-        setAttribute(img, 'sizes', sizes);
+      const own = getAttribute(img, 'sizes') ? getLiteral(img, 'sizes') : sizes;
+
+      // Docusaurus writes `width` and `height` on its own images, which already keep them at their size.
+      if (own !== undefined) {
+        setAttribute(img, 'sizes', original && !markdownImage ? limitSizes(own, original) : own);
       }
     }
 
@@ -216,14 +243,21 @@ function expression(code: string): MdxJsxAttributeValueExpression {
   };
 }
 
+/** The file a relative import points at, or `undefined` for one Docusaurus resolves itself, like `@site/…`. */
+function getSourceFile(file: string, path: string | undefined): string | undefined {
+  return path && resolve(dirname(path), file.split('?', 1)[0]);
+}
+
 /** Whether url-loader inlines the image as a data URL, which is the same at every width. */
 function isInlined(file: string, path: string | undefined): boolean {
-  if (!path) {
+  const source = getSourceFile(file, path);
+
+  if (!source) {
     return false;
   }
 
   try {
-    return statSync(resolve(dirname(path), file.split('?', 1)[0])).size <= URL_LOADER_LIMIT;
+    return statSync(source).size <= URL_LOADER_LIMIT;
   } catch {
     return false;
   }

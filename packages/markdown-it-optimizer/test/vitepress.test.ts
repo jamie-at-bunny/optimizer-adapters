@@ -26,8 +26,31 @@ describe('the markdown-it side', () => {
   const render = (markdown: string) => md.renderInline(markdown).replaceAll('&amp;', '&');
 
   test('relative paths become imports for the Vite plugin, with every width', () => {
-    expect(render('![](./photo.jpg)')).toBe(
-      '<img src="./photo.jpg?bunny-optimizer&width=1280" alt="" srcset="./photo.jpg?bunny-optimizer&width=640 640w, ./photo.jpg?bunny-optimizer&width=1280 1280w" sizes="100vw">',
+    const { markdownIt: plugin, vite } = bunnyOptimizer({ domain: 'demo.b-cdn.net', widths: [640, 1280] });
+
+    vite.configResolved({ command: 'build', build: { assetsInlineLimit: 0 } });
+
+    expect(
+      new MarkdownIt()
+        .use(plugin)
+        .renderInline('![](./photo.png)', { path: join(dir, 'page.md') })
+        .replaceAll('&amp;', '&'),
+    ).toBe(
+      '<img src="./photo.png?bunny-optimizer&width=1280" alt="" srcset="./photo.png?bunny-optimizer&width=640 640w, ./photo.png?bunny-optimizer&width=1280 1280w" sizes="min(100vw, 1600px)">',
+    );
+  });
+
+  test("a relative image whose file isn't found gets one resized src", () => {
+    expect(render('![](./missing.jpg)')).toBe('<img src="./missing.jpg?bunny-optimizer&width=1280" alt="">');
+  });
+
+  test("root paths are read from Vite's publicDir, without the base path", () => {
+    const { markdownIt: plugin, vite } = bunnyOptimizer({ domain: 'demo.b-cdn.net', widths: [640, 1920] });
+
+    vite.configResolved({ command: 'build', base: '/docs/', publicDir: dir });
+
+    expect(new MarkdownIt().use(plugin).renderInline('![](/docs/photo.png)')).toContain(
+      'src="https://demo.b-cdn.net/docs/photo.png?width=1600"',
     );
   });
 
@@ -58,15 +81,15 @@ describe('images Vite inlines as data URLs', () => {
   });
 
   test("follow Vite's assetsInlineLimit", () => {
-    expect(render('./photo.png', 0)).toContain('srcset=');
-    expect(render('./photo.png', () => false)).toContain('srcset=');
+    expect(render('./photo.png', 0)).toContain('bunny-optimizer');
+    expect(render('./photo.png', () => false)).toContain('bunny-optimizer');
   });
 
   test('with rewrites, images are found next to the source file', () => {
     const { markdownIt } = bunnyOptimizer({ domain: 'demo.b-cdn.net' });
     const env = { path: '/elsewhere/page.md', realPath: join(dir, 'page.md') };
 
-    expect(new MarkdownIt().use(markdownIt).renderInline('![](./photo.png)', env)).not.toContain('srcset=');
+    expect(new MarkdownIt().use(markdownIt).renderInline('![](./photo.png)', env)).not.toContain('bunny-optimizer');
   });
 });
 

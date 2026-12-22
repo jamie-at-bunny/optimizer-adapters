@@ -32,10 +32,10 @@ Build and deploy. Your images now load from the Pull Zone:
 
 ```html
 <img
-  src="https://my-zone.b-cdn.net/photos/team.jpg?width=1920"
+  src="https://my-zone.b-cdn.net/photos/team.jpg?width=1600"
   alt="Team"
-  srcset="https://my-zone.b-cdn.net/photos/team.jpg?width=640 640w, ..., https://my-zone.b-cdn.net/photos/team.jpg?width=1920 1920w"
-  sizes="100vw"
+  srcset="https://my-zone.b-cdn.net/photos/team.jpg?width=640 640w, ..., https://my-zone.b-cdn.net/photos/team.jpg?width=1600 1600w"
+  sizes="min(100vw, 1600px)"
 />
 ```
 
@@ -67,11 +67,13 @@ export default defineConfig({
 ![Team](/team.jpg)
 ```
 
-The Vite plugin reads the size of each bundled image, so a `width` and `height` crop exactly. Images in `public/`, linked from the root, work as well. `vitepress dev` serves your original images, since Bunny can't reach your machine.
+The Vite plugin reads the size of each bundled image, so a `width` and `height` crop exactly. Sizes of images in `public/` come from Vite's `publicDir`. Images in `public/`, linked from the root, work as well. `vitepress dev` serves your original images, since Bunny can't reach your machine.
 
 ## Usage
 
-Images get a `srcset` across `widths`, and `sizes` unless they set their own. Set `sizes` to your content column so browsers don't fetch more than they need.
+Images get a `srcset` across `widths`, up to their original width, and `sizes` unless they set their own. Set `sizes` to your content column so browsers don't fetch more than they need, and no narrower, since images without their own CSS size are shown at that width.
+
+The plugin reads the original's size from `public`, or the folder you set as `publicDir`, and stops `srcset` and `sizes` there, so small images aren't stretched. It can't read remote images, or files it doesn't find there. Browsers would show a small image at the wrong size if its `srcset` listed widths it doesn't have, so these get one `src` resized to the largest of `widths` instead.
 
 With [markdown-it-attrs](https://github.com/arve0/markdown-it-attrs), an image with a `width` gets a 1x and 2x `srcset` instead. With a `height` too, it's cropped to cover the box:
 
@@ -109,20 +111,21 @@ md.use(markdownItBunnyOptimizer, { domain: 'my-zone.b-cdn.net', remoteZones: ['u
 
 ## Options
 
-| Option        | Description                                                                         |
-| ------------- | ----------------------------------------------------------------------------------- |
-| `domain`      | Your Pull Zone's hostname. Leave it out when the site is served through the zone.   |
-| `remoteZones` | Other Pull Zones whose remote images should be optimized.                           |
-| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.                 |
-| `widths`      | `srcset` widths for images without a `width`. Defaults to `[640, 960, 1280, 1920]`. |
-| `sizes`       | `sizes` for images without a `width` or `sizes`. Defaults to `100vw`.               |
+| Option        | Description                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `domain`      | Your Pull Zone's hostname. Leave it out when the site is served through the zone.            |
+| `remoteZones` | Other Pull Zones whose remote images should be optimized.                                    |
+| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.                          |
+| `widths`      | `srcset` widths for images without a `width`. Defaults to `[640, 960, 1280, 1920]`.          |
+| `publicDir`   | The folder your site serves from its root, where image sizes are read. Defaults to `public`. |
+| `sizes`       | `sizes` for images without a `width` or `sizes`. Defaults to `100vw`.                        |
 
 ## Good to know
 
 - Only root-relative paths (`/team.jpg`) and URLs on your Pull Zones are rewritten. Relative paths are left alone. The VitePress entry point hands them to Vite to bundle and optimize.
 - If your site has a base path, include it in image paths, like `/docs/team.jpg`. The plugin doesn't know your site's base path.
 - Raw HTML `<img>` tags in Markdown are left alone, because markdown-it doesn't parse them. On Eleventy, use [`@bunny.net/eleventy-optimizer`](https://www.npmjs.com/package/@bunny.net/eleventy-optimizer) to rewrite every image in the built HTML.
-- The plugin can't see the original image size, so crops are centered and widths larger than the original are served at the original size.
+- Crops are centered. Widths larger than the original are served at the original size.
 - SVGs are moved to the Pull Zone without parameters.
 - On VitePress, small images that Vite inlines as data URLs are left as they are.
 - Works with markdown-it 14 and 15, and runs alongside image rules from other plugins, such as VitePress's.

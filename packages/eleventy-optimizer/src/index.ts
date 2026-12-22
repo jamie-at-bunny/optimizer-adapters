@@ -1,6 +1,7 @@
 import {
   buildBunnyUrl,
   createHtmlImageOptimizer,
+  type Dimensions,
   decodeEntities,
   getDefaultParams,
   getResizeParams,
@@ -16,6 +17,8 @@ import {
   resolveSourceUrl,
   withBasePath,
 } from '@bunny.net/optimizer-core';
+import { readImageSize, resolveImageFile } from '@bunny.net/optimizer-core/image-file';
+import { imageSize } from 'image-size';
 import posthtml, { type Node } from 'posthtml';
 
 export type EleventyBunnyOptimizerOptions = HtmlImageOptions;
@@ -32,6 +35,8 @@ interface TransformContext {
 /** The parts of Eleventy's config the plugin uses. */
 interface EleventyConfig {
   pathPrefix?: string;
+  directories?: { input?: string; output?: string };
+  passthroughCopies?: Record<string, { outputPath?: string | boolean }>;
   addTransform(name: string, transform: (this: TransformContext, content: string) => unknown): void;
   addFilter(name: string, filter: (src: string, width?: unknown, height?: unknown) => string): void;
 }
@@ -47,6 +52,18 @@ export default function eleventyBunnyOptimizer(
   const zones = normalizeZones(options);
   const params = options.params ?? {};
 
+  function getOriginalSize(src: string): Dimensions | undefined {
+    for (const file of getSourceFiles(src, eleventyConfig)) {
+      const size = readImageSize(file, imageSize);
+
+      if (size) {
+        return size;
+      }
+    }
+
+    return undefined;
+  }
+
   // A transform rather than an `htmlTransformer` plugin: those run before the HTML <base> plugin's URL rewrites, so
   // images would be resolved without `pathPrefix`. Transforms added here run after it.
   eleventyConfig.addTransform(TRANSFORM_NAME, async function (content) {
@@ -60,7 +77,7 @@ export default function eleventyBunnyOptimizer(
     const dev = isDev();
     const result = await posthtml([
       (tree) => {
-        walk(tree, false, (img) => rewrite(img, pageUrl, dev, optimize));
+        walk(tree, false, (img) => rewrite(img, pageUrl, dev, optimize, getOriginalSize));
         return tree;
       },
     ]).process(content);
@@ -118,6 +135,7 @@ function rewrite(
   pageUrl: string,
   dev: boolean,
   optimize: (image: HtmlImage) => HtmlImageAttributes | undefined,
+  getOriginalSize: (src: string) => Dimensions | undefined,
 ): void {
   const attrs = img.attrs ?? {};
 
@@ -138,6 +156,7 @@ function rewrite(
     sizes: attrs.sizes,
     width: attrs.width,
     height: attrs.height,
+    original: () => (src === undefined ? undefined : getOriginalSize(src)),
   });
 
   if (!attributes) {
@@ -150,6 +169,42 @@ function rewrite(
     ...(attributes.srcset && { srcset: attributes.srcset }),
     ...(attributes.sizes && { sizes: attributes.sizes }),
   };
+}
+
+/**
+ * The files a root path like `/img/team.jpg` could have been copied from, most likely first. Eleventy copies files
+ * while it renders pages, so an image may not be in the output yet.
+ */
+function getSourceFiles(src: string, { pathPrefix, directories, passthroughCopies }: EleventyConfig): string[] {
+  if (!isRootRelative(src)) {
+    return [];
+  }
+
+  const prefix = joinPathPrefix(pathPrefix, '/');
+  const path = src.startsWith(prefix) ? `/${src.slice(prefix.length)}` : src;
+  const files: (string | undefined)[] = [];
+
+  // `addPassthroughCopy({ 'src/public': '/' })` copies a file or folder somewhere else in the output.
+  for (const [input, { outputPath }] of Object.entries(passthroughCopies ?? {})) {
+    if (typeof outputPath !== 'string') {
+      continue;
+    }
+
+    const target = `/${outputPath.replace(/^\.?\/+|^\.$|\/+$/g, '')}`;
+
+    if (path.split(/[?#]/, 1)[0] === target) {
+      files.push(input);
+    } else if (path.startsWith(target === '/' ? target : `${target}/`)) {
+      files.push(resolveImageFile(input, target === '/' ? path : path.slice(target.length)));
+    }
+  }
+
+  // `addPassthroughCopy('src/img')` keeps the path, from the input folder or the project's.
+  for (const directory of [directories?.input ?? '.', '.', directories?.output ?? '_site']) {
+    files.push(resolveImageFile(directory, path));
+  }
+
+  return files.filter((file) => file !== undefined);
 }
 
 /** Resolves a relative image path against the page's URL, so it can be served from the Pull Zone. */

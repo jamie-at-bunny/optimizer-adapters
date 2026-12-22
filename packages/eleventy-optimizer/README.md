@@ -34,10 +34,10 @@ Build and deploy. Your images now load from the Pull Zone:
 
 ```html
 <img
-  src="https://my-zone.b-cdn.net/photos/team.jpg?width=1920"
+  src="https://my-zone.b-cdn.net/photos/team.jpg?width=1600"
   alt="Team"
-  srcset="https://my-zone.b-cdn.net/photos/team.jpg?width=640 640w, ..., https://my-zone.b-cdn.net/photos/team.jpg?width=1920 1920w"
-  sizes="100vw"
+  srcset="https://my-zone.b-cdn.net/photos/team.jpg?width=640 640w, ..., https://my-zone.b-cdn.net/photos/team.jpg?width=1600 1600w"
+  sizes="min(100vw, 1600px)"
 />
 ```
 
@@ -45,7 +45,7 @@ If the site itself is served through the Pull Zone, leave out `domain`.
 
 ## Usage
 
-Images without a `width` get a `srcset` across `widths`, and `sizes` unless they set their own. Set `sizes` to your content column so browsers don't fetch more than they need:
+Images without a `width` get a `srcset` across `widths`, up to their original width, and `sizes` unless they set their own. Set `sizes` to your content column so browsers don't fetch more than they need, and no narrower, since images without their own CSS size are shown at that width:
 
 ```js
 eleventyConfig.addPlugin(eleventyBunnyOptimizer, {
@@ -53,6 +53,8 @@ eleventyConfig.addPlugin(eleventyBunnyOptimizer, {
   sizes: '(min-width: 48rem) 48rem, 100vw',
 });
 ```
+
+The plugin reads the original's size from the files Eleventy copies to your output and stops `srcset` and `sizes` there, so small images aren't stretched. It can't read remote images, or files copied with a glob to a different folder. Browsers would show a small image at the wrong size if its `srcset` listed widths it doesn't have, so these get one `src` resized to the largest of `widths` instead.
 
 Images with a `width` get a 1x and 2x `srcset`. With a `height` too, they're cropped to cover the box:
 
@@ -115,7 +117,7 @@ eleventyConfig.addPlugin(eleventyBunnyOptimizer, { domain: 'my-zone.b-cdn.net', 
 
 - The plugin runs as a transform after Eleventy's own HTML transforms, so it sees the final URLs, including the `pathPrefix` added by the HTML `<base>` plugin. Only `.html` output is changed.
 - `eleventy --serve` and `--watch` serve your original local images, since Bunny can't reach your machine. Remote images on your Pull Zones still go through Bunny.
-- The plugin can't see the original image size, so crops are centered and widths larger than the original are served at the original size.
+- Crops are centered. Widths larger than the original are served at the original size.
 - SVGs are moved to the Pull Zone without parameters.
 - If you also use Eleventy Image's HTML transform, this plugin leaves the `<picture>` elements it outputs alone.
 - Requires Eleventy 3.
