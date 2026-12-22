@@ -62,4 +62,12 @@ describe('imageSnapshot', () => {
       ].join('\n'),
     );
   });
+
+  test('keeps only the type of raster data URLs, and SVG data URLs whole', () => {
+    const html = `<img src="data:image/svg+xml;base64,PHN2Zz4=" style="background-image:url(&quot;data:image/webp;base64,UklGR+/=&quot;)">`;
+
+    expect(imageSnapshot(html)).toBe(
+      'img\n  src: data:image/svg+xml;base64,PHN2Zz4=\n  style: background-image:url("data:image/webp;base64,[data]")\n',
+    );
+  });
 });

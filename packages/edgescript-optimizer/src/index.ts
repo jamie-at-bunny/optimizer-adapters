@@ -2,6 +2,7 @@ import {
   type BunnyParams,
   buildBunnyUrl,
   createHtmlImageOptimizer,
+  decodeEntities,
   getDefaultParams,
   getResizeParams,
   type HtmlImage,
@@ -92,7 +93,14 @@ function relativeUrl(src: string, size: HtmlImageSize, params: BunnyParams = {})
   const source = new URL(src, RELATIVE_BASE);
   const url = buildBunnyUrl(source, mergeParams(getDefaultParams(params, source), getResizeParams(size)));
 
-  return `${src.split(/[?#]/, 1)[0]}${url.slice(source.origin.length + source.pathname.length)}`;
+  // A space would end the URL in a `srcset`. Browsers ignore the whitespace around a `src`, and tabs and newlines in it.
+  const path = src
+    .split(/[?#]/, 1)[0]
+    .trim()
+    .replace(/[\t\n\r]/g, '')
+    .replaceAll(' ', '%20');
+
+  return `${path}${url.slice(source.origin.length + source.pathname.length)}`;
 }
 
 function rewriteImages(rewriter: Rewriter, host: string, optimize: Optimize): Rewriter {
@@ -175,24 +183,6 @@ function toSource(src: string | null, base: URL | undefined, host: string): stri
   }
 
   return decoded;
-}
-
-const NAMED_ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
-
-/**
- * HTMLRewriter returns attribute values as written, with their entities. WordPress writes `&` in URLs as `&#038;`,
- * so numeric entities are decoded as well as the named ones a URL can hold.
- */
-function decodeEntities(value: string): string {
-  return value.replace(/&(?:#(\d+)|#x([\da-f]+)|(amp|quot|apos|lt|gt));/gi, (entity, decimal, hex, name) => {
-    if (name) {
-      return NAMED_ENTITIES[name.toLowerCase()] ?? entity;
-    }
-
-    const codePoint = decimal ? Number(decimal) : Number.parseInt(hex, 16);
-
-    return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : entity;
-  });
 }
 
 function resolve(href: string, base: URL): URL | undefined {

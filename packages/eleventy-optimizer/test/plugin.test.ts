@@ -107,6 +107,12 @@ describe('HTML templates', () => {
     );
   });
 
+  test('query strings written with numeric entities are read correctly', async () => {
+    expect(await page('<img src="/a.jpg?blur=5&#38;sharpen=true" width="400">')).toContain(
+      `src="${zone}/a.jpg?blur=5&sharpen=true&width=400"`,
+    );
+  });
+
   test('bunny:ignore leaves an image alone and is removed', async () => {
     expect(await page('<img src="/a.jpg" bunny:ignore alt="">')).toBe('<img src="/a.jpg" alt="">');
   });

@@ -1,15 +1,7 @@
 export type BunnyParamValue = string | number | boolean;
 
 export type BunnyGravity =
-  | 'center'
-  | 'north'
-  | 'south'
-  | 'east'
-  | 'west'
-  | 'northeast'
-  | 'northwest'
-  | 'southeast'
-  | 'southwest';
+  'center' | 'north' | 'south' | 'east' | 'west' | 'northeast' | 'northwest' | 'southeast' | 'southwest';
 
 export type BunnyFormat = 'webp' | 'avif' | 'jpeg' | 'png' | 'gif';
 

@@ -124,4 +124,5 @@ md.use(markdownItBunnyOptimizer, { domain: 'my-zone.b-cdn.net', remoteZones: ['u
 - Raw HTML `<img>` tags in Markdown are left alone, because markdown-it doesn't parse them. On Eleventy, use [`@bunny.net/eleventy-optimizer`](https://www.npmjs.com/package/@bunny.net/eleventy-optimizer) to rewrite every image in the built HTML.
 - The plugin can't see the original image size, so crops are centered and widths larger than the original are served at the original size.
 - SVGs are moved to the Pull Zone without parameters.
+- On VitePress, small images that Vite inlines as data URLs are left as they are.
 - Works with markdown-it 14 and 15, and runs alongside image rules from other plugins, such as VitePress's.

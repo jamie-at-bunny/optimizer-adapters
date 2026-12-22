@@ -162,4 +162,12 @@ describe('MDX', () => {
     expect(code).toContain('srcSet: "https://demo.b-cdn.net/team.jpg?width=640 640w"');
     expect(code).toContain('sizes: "100vw"');
   });
+
+  test('Markdown images inside components are optimized, except in a <picture>', async () => {
+    const mdx = '<Callout>\n\n![Team](/team.jpg)\n\n</Callout>\n\n<picture>\n\n![Hero](/hero.jpg)\n\n</picture>';
+    const code = String(await compile(mdx, { rehypePlugins: [[rehypeBunnyOptimizer, { ...zones, widths: [640] }]] }));
+
+    expect(code).toContain('src: "https://demo.b-cdn.net/team.jpg?width=640"');
+    expect(code).toContain('src: "/hero.jpg"');
+  });
 });

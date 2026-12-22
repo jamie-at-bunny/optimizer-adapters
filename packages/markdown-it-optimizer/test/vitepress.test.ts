@@ -43,6 +43,33 @@ describe('the markdown-it side', () => {
   });
 });
 
+describe('images Vite inlines as data URLs', () => {
+  function render(src: string, assetsInlineLimit?: number | (() => boolean | undefined)) {
+    const { markdownIt, vite } = bunnyOptimizer({ domain: 'demo.b-cdn.net', widths: [640] });
+
+    vite.configResolved({ command: 'build', build: { assetsInlineLimit } });
+
+    return new MarkdownIt().use(markdownIt).renderInline(`![](${src})`, { path: join(dir, 'page.md') });
+  }
+
+  test('are left alone, since every width would repeat them', () => {
+    expect(render('./photo.png')).toBe('<img src="./photo.png" alt="">');
+    expect(render('./photo.png', () => undefined)).toBe('<img src="./photo.png" alt="">');
+  });
+
+  test("follow Vite's assetsInlineLimit", () => {
+    expect(render('./photo.png', 0)).toContain('srcset=');
+    expect(render('./photo.png', () => false)).toContain('srcset=');
+  });
+
+  test('with rewrites, images are found next to the source file', () => {
+    const { markdownIt } = bunnyOptimizer({ domain: 'demo.b-cdn.net' });
+    const env = { path: '/elsewhere/page.md', realPath: join(dir, 'page.md') };
+
+    expect(new MarkdownIt().use(markdownIt).renderInline('![](./photo.png)', env)).not.toContain('srcset=');
+  });
+});
+
 describe('the Vite plugin', () => {
   async function load(id: string, command = 'build', options = {}) {
     const plugin = bunnyOptimizerVite({ domain: 'demo.b-cdn.net', ...options });
@@ -74,6 +101,15 @@ describe('the Vite plugin', () => {
     });
 
     expect(code).toContain('"?quality=70&width=640"');
+  });
+
+  test("an image whose size can't be read is cropped without it, instead of failing the build", async () => {
+    const unreadable = join(dir, 'unreadable.jpg');
+    writeFileSync(unreadable, 'not an image');
+
+    expect((await load(`${unreadable}?bunny-optimizer&width=400&height=400`)).code).toContain(
+      '"?aspect_ratio=1:1&width=400"',
+    );
   });
 
   test('without a domain, URLs stay on the site', async () => {

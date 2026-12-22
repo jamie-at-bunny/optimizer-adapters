@@ -1,0 +1,27 @@
+img
+  src: https://cdn.example.com/docs/_astro/landscape.[hash].jpg?width=800&sharpen=true
+  srcset: https://cdn.example.com/docs/_astro/landscape.[hash].jpg?width=640&sharpen=true 640w
+          https://cdn.example.com/docs/_astro/landscape.[hash].jpg?width=750&sharpen=true 750w
+          https://cdn.example.com/docs/_astro/landscape.[hash].jpg?width=800&sharpen=true 800w
+          https://cdn.example.com/docs/_astro/landscape.[hash].jpg?width=828&sharpen=true 828w
+          https://cdn.example.com/docs/_astro/landscape.[hash].jpg?width=960&sharpen=true 960w
+          https://cdn.example.com/docs/_astro/landscape.[hash].jpg?width=1080&sharpen=true 1080w
+          https://cdn.example.com/docs/_astro/landscape.[hash].jpg?width=1280&sharpen=true 1280w
+          https://cdn.example.com/docs/_astro/landscape.[hash].jpg?width=1600&sharpen=true 1600w
+  sizes: (min-width: 800px) 800px, 100vw
+  width: 800
+  height: 534
+  loading: lazy
+  decoding: async
+
+img
+  src: https://cdn.example.com/docs/_astro/landscape.[hash].jpg?crop=1067,1067&crop_gravity=west&width=400&sharpen=true
+  srcset: https://cdn.example.com/docs/_astro/landscape.[hash].jpg?crop=1067,1067&crop_gravity=west&width=400&sharpen=true 400w
+          https://cdn.example.com/docs/_astro/landscape.[hash].jpg?crop=1067,1067&crop_gravity=west&width=640&sharpen=true 640w
+          https://cdn.example.com/docs/_astro/landscape.[hash].jpg?crop=1067,1067&crop_gravity=west&width=750&sharpen=true 750w
+          https://cdn.example.com/docs/_astro/landscape.[hash].jpg?crop=1067,1067&crop_gravity=west&width=800&sharpen=true 800w
+  sizes: (min-width: 400px) 400px, 100vw
+  width: 400
+  height: 400
+  loading: lazy
+  decoding: async

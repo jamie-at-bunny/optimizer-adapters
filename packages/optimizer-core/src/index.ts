@@ -1,3 +1,4 @@
+export { decodeEntities } from './entities.js';
 export {
   createHtmlImageOptimizer,
   DEFAULT_HTML_WIDTHS,
@@ -8,6 +9,19 @@ export {
   type HtmlImageSize,
 } from './html.js';
 export { getImageImportQuery, IMAGE_IMPORT_QUERY, isImageImport, toImageImport } from './image-import.js';
+export {
+  createPlaceholderCache,
+  type FetchPlaceholderOptions,
+  fetchPlaceholderDataUrl,
+  getPlaceholderParams,
+  getPlaceholderUrl,
+  MAX_PLACEHOLDER_BYTES,
+  PLACEHOLDER_DEFAULTS,
+  type PlaceholderCache,
+  type PlaceholderOptions,
+  type PlaceholderType,
+  toDataUrl,
+} from './placeholder.js';
 export { type Anchor, CENTER, parsePosition } from './position.js';
 export { clampQuality, resolveQuality } from './quality.js';
 export {

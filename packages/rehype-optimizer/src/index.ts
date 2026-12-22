@@ -24,16 +24,22 @@ export default function rehypeBunnyOptimizer(options: RehypeBunnyOptimizerOption
   };
 }
 
-function walk(parent: Parents, visit: (img: Element) => void): void {
+/** Visits every `<img>` outside a `<picture>`, including those inside MDX components. */
+function walk(parent: Parents, visit: (img: Element) => void, insidePicture = false): void {
   for (const node of parent.children) {
-    if (node.type !== 'element') {
+    if (!('children' in node)) {
       continue;
     }
 
-    if (node.tagName === 'img' && !(parent.type === 'element' && parent.tagName === 'picture')) {
+    // MDX's JSX elements have a `name` rather than a `tagName`.
+    const name = node.type === 'element' ? node.tagName : (node as { name?: string | null }).name;
+
+    if (node.type === 'element' && name === 'img' && !insidePicture) {
       visit(node);
     }
 
-    walk(node.tagName === 'template' && node.content ? node.content : node, visit);
+    const children = node.type === 'element' && name === 'template' && node.content ? node.content : node;
+
+    walk(children, visit, insidePicture || name === 'picture');
   }
 }
