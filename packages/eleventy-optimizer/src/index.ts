@@ -1,6 +1,7 @@
 import {
   buildBunnyUrl,
   createHtmlImageOptimizer,
+  decodeEntities,
   getDefaultParams,
   getResizeParams,
   type HtmlImage,
@@ -125,7 +126,7 @@ function rewrite(
     return;
   }
 
-  const src = typeof attrs.src === 'string' ? fromPage(attrs.src.replaceAll('&amp;', '&'), pageUrl) : undefined;
+  const src = typeof attrs.src === 'string' ? fromPage(decodeEntities(attrs.src), pageUrl) : undefined;
 
   if (dev && src !== undefined && isRootRelative(src)) {
     return;

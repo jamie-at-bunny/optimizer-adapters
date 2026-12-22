@@ -90,7 +90,7 @@ import { compile } from '@mdx-js/mdx';
 await compile(source, { rehypePlugins: [[rehypeBunnyOptimizer, { domain: 'my-zone.b-cdn.net' }]] });
 ```
 
-Markdown images are optimized. `<img>` written as JSX is not, because it isn't an HTML element by the time rehype runs.
+Markdown images are optimized, including inside components. `<img>` written as JSX is not, because it isn't an HTML element by the time rehype runs.
 
 ## Options
 

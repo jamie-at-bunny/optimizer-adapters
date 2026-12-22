@@ -150,7 +150,7 @@ function getSize(
   return { width: original.width, height: original.height };
 }
 
-/** Widths no larger than the original, plus the original's own width. */
+/** Widths up to the original's, with its own width in place of any larger ones. */
 function getResponsiveWidths(widths: number[], original: Dimensions | undefined): number[] {
   if (!original) {
     return widths;
@@ -158,7 +158,7 @@ function getResponsiveWidths(widths: number[], original: Dimensions | undefined)
 
   const fitting = widths.filter((width) => width < original.width);
 
-  return [...fitting, original.width];
+  return fitting.length < widths.length ? [...fitting, original.width] : fitting;
 }
 
 /**

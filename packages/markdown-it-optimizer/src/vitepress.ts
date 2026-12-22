@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 
 import {
   type Dimensions,
@@ -11,13 +13,18 @@ import { imageSize } from 'image-size';
 
 import markdownItBunnyOptimizer, { type MarkdownItBunnyOptimizerOptions } from './index.js';
 
-export type VitePressBunnyOptimizerOptions = Omit<MarkdownItBunnyOptimizerOptions, 'relativeImports'>;
+export type VitePressBunnyOptimizerOptions = Omit<MarkdownItBunnyOptimizerOptions, 'relativeImports' | 'isInlined'>;
+
+/** Vite's `build.assetsInlineLimit`: a size in bytes, or a function that decides for each file. */
+type InlineLimit = number | ((file: string, content: Buffer) => boolean | undefined);
+
+const DEFAULT_INLINE_LIMIT = 4096;
 
 /** The parts of a Vite plugin this uses, so it fits VitePress's Vite version, whichever it is. */
 export interface BunnyVitePlugin {
   name: string;
   enforce: 'pre';
-  configResolved(config: { command: string }): void;
+  configResolved(config: { command: string; build?: { assetsInlineLimit?: InlineLimit } }): void;
   load(this: { addWatchFile(id: string): void }, id: string): Promise<string | undefined>;
 }
 
@@ -26,10 +33,23 @@ export interface BunnyVitePlugin {
  * VitePress bundles itself. Use `markdownIt` in `markdown.config` and `vite` in `vite.plugins`.
  */
 export function bunnyOptimizer(options: VitePressBunnyOptimizerOptions = {}) {
+  const vite = bunnyOptimizerVite(options);
+  let limit: InlineLimit | undefined;
+
   return {
     markdownIt: (md: Parameters<typeof markdownItBunnyOptimizer>[0]) =>
-      markdownItBunnyOptimizer(md, { ...options, relativeImports: true }),
-    vite: bunnyOptimizerVite(options),
+      markdownItBunnyOptimizer(md, {
+        ...options,
+        relativeImports: true,
+        isInlined: (src, env) => isInlined(src, env, limit),
+      }),
+    vite: {
+      ...vite,
+      configResolved(config) {
+        limit = config.build?.assetsInlineLimit;
+        vite.configResolved(config);
+      },
+    } satisfies BunnyVitePlugin,
   };
 }
 
@@ -78,8 +98,36 @@ export function bunnyOptimizerVite({
   };
 }
 
-function getOriginalSize(buffer: Uint8Array): Dimensions | undefined {
-  const { width, height, orientation } = imageSize(buffer);
+/** Whether Vite inlines the image as a data URL. VitePress puts the Markdown file's path in markdown-it's `env`. */
+function isInlined(src: string, env: unknown, limit: InlineLimit = DEFAULT_INLINE_LIMIT): boolean {
+  // With `rewrites`, `path` is where the page ends up, and `realPath` the file its images are relative to.
+  const { path, realPath = path } = (env ?? {}) as { path?: string; realPath?: string };
 
-  return width && height ? getOrientedSize(width, height, orientation) : undefined;
+  if (!realPath) {
+    return false;
+  }
+
+  try {
+    const file = resolve(dirname(realPath), decodeURIComponent(src.split(/[?#]/, 1)[0]));
+    const content = readFileSync(file);
+
+    if (typeof limit === 'function') {
+      return limit(file, content) ?? content.length < DEFAULT_INLINE_LIMIT;
+    }
+
+    return content.length < limit;
+  } catch {
+    return false;
+  }
+}
+
+/** The image's size, or `undefined` when it can't be read, so an unusual file is still served rather than failing the build. */
+function getOriginalSize(buffer: Uint8Array): Dimensions | undefined {
+  try {
+    const { width, height, orientation } = imageSize(buffer);
+
+    return width && height ? getOrientedSize(width, height, orientation) : undefined;
+  } catch {
+    return undefined;
+  }
 }

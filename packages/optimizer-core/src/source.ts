@@ -50,7 +50,7 @@ export function resolveSourceUrl(src: string, zones: BunnyZones): URL | undefine
   }
 
   if (src.startsWith('/')) {
-    return new URL(src, siteOrigin(zones));
+    return parseUrl(src, siteOrigin(zones));
   }
 
   if (!/^https?:\/\//i.test(src)) {
@@ -78,9 +78,12 @@ export function isRootRelative(src: string): boolean {
   return src.startsWith('/') && !src.startsWith('//');
 }
 
-/** A path relative to the page, like `team.jpg` or `../team.jpg`: not root-relative, a fragment or a URL with a scheme. */
+/**
+ * A path relative to the page, like `team.jpg` or `../team.jpg`: not root-relative, a fragment or a URL with a scheme.
+ * Browsers read a leading backslash as a slash, so those aren't relative either.
+ */
 export function isRelativePath(src: string): boolean {
-  return src !== '' && !src.startsWith('/') && !src.startsWith('#') && !/^[a-z][a-z\d+.-]*:/i.test(src);
+  return src !== '' && !/^[/\\#]/.test(src) && !/^[a-z][a-z\d+.-]*:/i.test(src);
 }
 
 /**
@@ -104,9 +107,9 @@ export function resolveAssetUrl(src: string, zones: Pick<BunnyZones, 'domain'>):
   return new URL(path, siteOrigin(zones));
 }
 
-function parseUrl(src: string): URL | undefined {
+function parseUrl(src: string, base?: string): URL | undefined {
   try {
-    return new URL(src);
+    return new URL(src, base);
   } catch {
     return undefined;
   }

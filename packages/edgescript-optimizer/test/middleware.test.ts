@@ -71,6 +71,12 @@ describe('images', () => {
     );
   });
 
+  test('spaces in a relative path are encoded, since they would end the URL in a srcset', async () => {
+    expect(await page('<img src="my photo.jpg" width="400">')).toContain(
+      '<img src="my%20photo.jpg?width=400" width="400" srcset="my%20photo.jpg?width=400 1x, my%20photo.jpg?width=800 2x"',
+    );
+  });
+
   test('a relative path under a <base href> on the same site stays relative too', async () => {
     expect(await page('<base href="/assets/"><img src="photo.jpg">')).toContain(
       '<img src="photo.jpg?width=1280" srcset="photo.jpg?width=640 640w, photo.jpg?width=1280 1280w"',
@@ -133,6 +139,8 @@ describe('images left alone', () => {
     ['with a srcset', '<img src="/a.jpg" srcset="/a.jpg 1x, /a@2x.jpg 2x">'],
     ['inside a <picture>', '<picture><source srcset="/a.avif" type="image/avif"><img src="/a.jpg"></picture>'],
     ['with a data URL', '<img src="data:image/png;base64,AAAA">'],
+    ['with a malformed path', '<img src="/\\">'],
+    ['with only backslashes', '<img src="\\\\">'],
     ['without a src', '<img alt="">'],
   ])('%s', async (_name, html) => {
     expect(await page(html)).toBe(html);

@@ -32,7 +32,8 @@ export function parsePosition(position = ''): Anchor | undefined {
 
   for (const token of tokens) {
     const keyword = KEYWORDS[token];
-    const percentage = /^-?\d+(\.\d+)?%$/.test(token) ? Number.parseFloat(token) / 100 : undefined;
+    // CSS allows `0` without a unit, so `0 0` is the top left.
+    const percentage = /^(-?\d+(\.\d+)?%|0)$/.test(token) ? Number.parseFloat(token) / 100 : undefined;
 
     if (keyword?.axis) {
       anchor[keyword.axis] = keyword.value;

@@ -166,6 +166,13 @@ describe('imported sources', () => {
     );
   });
 
+  test('widths smaller than the original are used as they are', () => {
+    const image = getImageAttributes({ src: hero, sizes: '100vw', widths: [400, 800] }, config());
+
+    expect(image.src).toBe(`${zone}${hero.src}?width=800`);
+    expect(image.srcset).toBe(`${zone}${hero.src}?width=400 400w, ${zone}${hero.src}?width=800 800w`);
+  });
+
   test('2x is dropped when it would be larger than the original', () => {
     expect(getImageAttributes({ src: hero, width: 1000 }, config()).srcset).toBe(`${zone}${hero.src}?width=1000 1x`);
   });
