@@ -11,7 +11,9 @@ export function buildBunnyUrl(source: URL, params: BunnyParams): string {
     .filter((pair) => pair && !names.has(getParamName(pair)));
   const query = [...sourcePairs, ...toPairs(definedParams)].join('&');
 
-  const origin = source.host === SAME_ORIGIN_HOST ? '' : source.origin;
+  // Without an origin, a path like `//host/x.jpg` would be a URL on another host, so it's written `/.//host/x.jpg`.
+  const sameOriginPrefix = source.pathname.startsWith('//') ? '/.' : '';
+  const origin = source.host === SAME_ORIGIN_HOST ? sameOriginPrefix : source.origin;
 
   return `${origin}${source.pathname}${query && `?${query}`}${source.hash}`;
 }

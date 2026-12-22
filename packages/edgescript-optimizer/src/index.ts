@@ -3,6 +3,7 @@ import {
   buildBunnyUrl,
   createHtmlImageOptimizer,
   decodeEntities,
+  encodeAmpersands,
   getDefaultParams,
   getResizeParams,
   type HtmlImage,
@@ -52,7 +53,6 @@ const RELATIVE_BASE = 'https://relative.invalid/';
 export function bunnyOptimizer(
   options: EdgeScriptBunnyOptimizerOptions = {},
 ): (context: OriginResponseContext) => Promise<Response> {
-  const optimizers = new Map<string, Optimize>();
   // Without a `domain`, relative paths are on this Pull Zone, so they keep their path and gain Bunny parameters.
   const hooks = options.domain
     ? {}
@@ -64,13 +64,10 @@ export function bunnyOptimizer(
     }
 
     const host = visitorHost(request);
-    let optimize = optimizers.get(host);
-
-    if (!optimize) {
-      // Themes and CMSs often write absolute URLs to the site itself, which are on this Pull Zone too.
-      optimize = createHtmlImageOptimizer({ ...options, remoteZones: [...(options.remoteZones ?? []), host] }, hooks);
-      optimizers.set(host, optimize);
-    }
+    // Themes and CMSs often write absolute URLs to the site itself, which are on this Pull Zone too. It's made for each
+    // page, since a wildcard hostname lets visitors send any number of hosts, which a cache would keep.
+    const remoteZones = [...(options.remoteZones ?? []), host];
+    const optimize = createHtmlImageOptimizer({ ...options, remoteZones }, hooks);
 
     return rewriteImages(createRewriter(), host, optimize).transform(response);
   };
@@ -153,11 +150,11 @@ function rewriteImages(rewriter: Rewriter, host: string, optimize: Optimize): Re
 
         // Setting an attribute rewrites the whole tag, so an image that keeps its URL, like an SVG, isn't touched.
         if (attributes.src !== src) {
-          element.setAttribute('src', attributes.src);
+          element.setAttribute('src', encodeAmpersands(attributes.src));
         }
 
         if (attributes.srcset) {
-          element.setAttribute('srcset', attributes.srcset);
+          element.setAttribute('srcset', encodeAmpersands(attributes.srcset));
         }
 
         if (attributes.sizes) {

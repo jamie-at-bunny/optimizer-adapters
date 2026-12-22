@@ -50,7 +50,10 @@ export function resolveSourceUrl(src: string, zones: BunnyZones): URL | undefine
   }
 
   if (src.startsWith('/')) {
-    return parseUrl(src, siteOrigin(zones));
+    const url = parseUrl(src, siteOrigin(zones));
+
+    // Browsers read a backslash as a slash and skip tabs and newlines, so `/\host/x.jpg` is on another host too.
+    return url && (url.host === new URL(siteOrigin(zones)).host || isPullZone(url.host, zones)) ? url : undefined;
   }
 
   if (!/^https?:\/\//i.test(src)) {
@@ -104,7 +107,8 @@ export function isSvg(path: string): boolean {
 export function resolveAssetUrl(src: string, zones: Pick<BunnyZones, 'domain'>): URL {
   const path = new URL(src, siteOrigin(zones)).pathname;
 
-  return new URL(path, siteOrigin(zones));
+  // Joined rather than resolved, since a path like `//host/x.jpg` would resolve to another host.
+  return new URL(`${siteOrigin(zones)}${path}`);
 }
 
 function parseUrl(src: string, base?: string): URL | undefined {

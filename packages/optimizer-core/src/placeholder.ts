@@ -41,6 +41,9 @@ const MIN_WIDTH = 8;
 const MAX_WIDTH = 64;
 const DEFAULT_TIMEOUT = 5000;
 
+/** The type ends up inside markup and CSS, so anything but a plain one is refused. */
+const IMAGE_TYPE = /^image\/[\w.+-]+$/;
+
 /** Bunny parameters for a placeholder. Size, quality, blur and format only, so it can be merged over an image's own. */
 export function getPlaceholderParams({ type = 'blur', width, blur, quality }: PlaceholderOptions = {}): BunnyParams {
   if (type === 'color') {
@@ -75,18 +78,44 @@ export async function fetchPlaceholderDataUrl(
     const response = await fetchImage(url, { signal: AbortSignal.timeout(timeout) });
     const type = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
 
-    if (!response.ok || !type?.startsWith('image/')) {
+    if (!response.ok || !type || !IMAGE_TYPE.test(type)) {
       await response.body?.cancel();
 
       return undefined;
     }
 
-    const bytes = new Uint8Array(await response.arrayBuffer());
+    const bytes = await readSmallBody(response);
 
-    return bytes.length > 0 && bytes.length <= MAX_PLACEHOLDER_BYTES ? toDataUrl(type, bytes) : undefined;
+    return bytes?.length ? toDataUrl(type, bytes) : undefined;
   } catch {
     return undefined;
   }
+}
+
+/** The body, or `undefined` past `MAX_PLACEHOLDER_BYTES`, without downloading the rest of an original. */
+async function readSmallBody(response: Response): Promise<Uint8Array | undefined> {
+  const reader = response.body?.getReader();
+  const bytes = new Uint8Array(MAX_PLACEHOLDER_BYTES);
+  let length = 0;
+
+  while (reader) {
+    const { done, value } = await reader.read();
+
+    if (done) {
+      break;
+    }
+
+    if (length + value.length > MAX_PLACEHOLDER_BYTES) {
+      await reader.cancel();
+
+      return undefined;
+    }
+
+    bytes.set(value, length);
+    length += value.length;
+  }
+
+  return bytes.subarray(0, length);
 }
 
 export type PlaceholderCache = (key: string, load: () => Promise<string | undefined>) => Promise<string | undefined>;
