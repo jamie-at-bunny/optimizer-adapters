@@ -51,7 +51,7 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "markdown-it": "15.1.0",
+    "markdown-it": "15.1.1",
     "markdown-it-14": "npm:markdown-it@14.3.3",
     "markdown-it-attrs": "5.0.1",
     "typescript": "5.9.3",

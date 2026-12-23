@@ -62,8 +62,8 @@
   "devDependencies": {
     "@astrojs/node": "11.2.1",
     "@biomejs/biome": "2.6.11",
-    "@bunny.net/api-client-zod-core": "1.6.202612030613",
-    "@bunny.net/api-client-zod-runtime": "1.2.0",
+    "@bunny.net/api-client-zod-core": "1.6.202612181230",
+    "@bunny.net/api-client-zod-runtime": "1.2.1",
     "@bunny.net/astro-adapter": "0.1.0",
     "@types/node": "26.6.12",
     "astro": "7.5.2",
