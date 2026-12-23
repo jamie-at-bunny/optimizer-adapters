@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/sveltekit-optimizer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "SvelteKit image component and Vite plugin that serve images through Bunny Optimizer",
   "license": "MIT",
   "type": "module",

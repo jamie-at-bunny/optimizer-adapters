@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/nuxt-optimizer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Nuxt module that serves Nuxt Image through Bunny Optimizer",
   "license": "MIT",
   "type": "module",
