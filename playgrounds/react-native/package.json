@@ -12,7 +12,7 @@
   "dependencies": {
     "@bunny.net/react-native-optimizer": "workspace:*",
     "@expo/metro-runtime": "58.0.19",
-    "expo": "58.1.4",
+    "expo": "59.0.2",
     "expo-constants": "58.0.16",
     "expo-image": "58.0.19",
     "react": "19.3.1",
