@@ -30,7 +30,7 @@ interface ImageOptions {
   position?: string;
   /** 1 to 100, or `low`, `mid`, `high` or `max`. Without it, Bunny uses your Pull Zone's setting. */
   quality?: number | string;
-  /** Without it, Bunny serves the best format the device accepts. */
+  /** Without it, Bunny serves WebP if the device accepts it, or the original format. */
   format?: string;
   /** Bunny parameters for this image. They win over everything else. */
   params?: BunnyParams;

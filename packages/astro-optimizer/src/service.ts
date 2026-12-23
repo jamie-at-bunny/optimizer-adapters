@@ -78,8 +78,8 @@ const service: ExternalImageService<BunnyServiceConfig> = {
   },
 };
 
-// Astro 7 makes a remote image's format, from `inferSize`, its output format. Bunny serves the best format each browser
-// accepts when the URL doesn't name one, so it's dropped. SVGs keep theirs, so they're served as they are. Astro 5's
+// Astro 7 makes a remote image's format, from `inferSize`, its output format. Bunny chooses between WebP and the
+// original format when the URL doesn't name one, so it's dropped. SVGs keep theirs, so they're served as they are. Astro 5's
 // base service has no `getRemoteSize`, and Astro 5 never calls one.
 if (baseService.getRemoteSize) {
   service.getRemoteSize = async (url, imageConfig, logger) => {
@@ -150,8 +150,8 @@ function resolveImageSource(src: ImageTransform['src'], config: BunnyServiceConf
 }
 
 /**
- * Astro gives every image without a format its default, WebP. Bunny serves the best format each browser accepts
- * when the URL doesn't name one, so the default is dropped.
+ * Astro gives every image without a format its default, WebP. Bunny chooses between WebP and the original
+ * format for each browser when the URL doesn't name one, so the default is dropped.
  */
 function withoutDefaultFormat(options: ImageTransform): ImageTransform {
   if (options.format === 'svg') {
