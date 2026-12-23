@@ -22,6 +22,18 @@ updates:
     # The SvelteKit 2 fixture pins older versions on purpose, to test against them.
     exclude-paths:
       - packages/sveltekit-optimizer/test/fixtures/**
+    ignore:
+      # The Unpic playground's @unpic/solid and vite-plugin-solid only support Solid 1.
+      - dependency-name: solid-js
+        versions: [">=2.0.0"]
+      # Angular 22 and @astrojs/check only support TypeScript 6 or older.
+      - dependency-name: typescript
+        versions: [">=7.0.0"]
+      # Expo 58 supports React Native 0.88 and react-native-web 0.21. Raise these limits along with Expo.
+      - dependency-name: react-native
+        versions: [">=0.89.0"]
+      - dependency-name: react-native-web
+        versions: [">=0.22.0"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
