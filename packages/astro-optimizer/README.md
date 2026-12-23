@@ -67,7 +67,7 @@ Set defaults for every image with `params`. An image's own options, and paramete
 bunnyOptimizer({ domain: 'my-zone.b-cdn.net', params: { quality: 75 } });
 ```
 
-Images don't default to WebP, as they do with Astro's own image services. Without a `format`, Bunny serves each browser the best format it accepts, as set in your Pull Zone's Optimizer settings. Set `format` on an image, or `params: { format: 'webp' }` for every image, to force one.
+Images don't default to WebP, as they do with Astro's own image services. Without a `format`, Bunny serves WebP to browsers that accept it, if it's on in your Pull Zone's Optimizer settings, and the original format to the rest. It doesn't pick AVIF by itself. Set `format` on an image, or `params: { format: 'webp' }` for every image, to force one.
 
 Bunny only outputs AVIF up to 4 megapixels, about 2667×1500. Larger images with `format: 'avif'` fall back to WebP or JPEG.
 

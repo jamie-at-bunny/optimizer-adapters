@@ -72,7 +72,7 @@ Remote images are optimized when they're on `domain` or a Pull Zone listed in `r
 
 ### Formats
 
-Without a format, Bunny serves the best one each browser accepts. To pick one, use a `<picture>` with Unpic's `Source`. Unpic drops `format` from `operations` in the `srcset`.
+Without a format, Bunny serves WebP to browsers that accept it, if it's on in your Pull Zone's Optimizer settings, and the original format to the rest. To pick one, such as AVIF, use a `<picture>` with Unpic's `Source`. Unpic drops `format` from `operations` in the `srcset`.
 
 ```tsx
 <picture>

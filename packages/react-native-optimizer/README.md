@@ -50,16 +50,16 @@ Every image needs its shape, as an `aspectRatio` (width / height) or the `width`
 <Image source={bunny(photo, { width: 200, height: 200, position: 'top' })} style={{ width: 200, height: 200 }} />
 ```
 
-| Option        | Description                                                                                          |
-| ------------- | ---------------------------------------------------------------------------------------------------- |
-| `aspectRatio` | The box's width / height, e.g. `16 / 9`.                                                             |
-| `width`       | With `height`, the box's size. Use these or `aspectRatio`.                                           |
-| `position`    | Anchors the crop. `top`, `left`, `bottom right` and other keywords, like CSS `object-position`.      |
-| `fit`         | `cover` (the default) crops. `contain`, `inside` and `scale-down` fit the image inside the box.      |
-| `quality`     | 1 to 100, or `low`, `mid`, `high` or `max`. Without it, Bunny uses your Pull Zone's setting.         |
-| `format`      | `webp`, `avif`, `jpeg`, `png` or `gif`. Without it, Bunny serves the best format the device accepts. |
-| `widths`      | Widths in pixels for this image.                                                                     |
-| `params`      | [Bunny parameters](https://bunny.net/docs/optimizer/dynamic-images) for this image, like `blur`.     |
+| Option        | Description                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `aspectRatio` | The box's width / height, e.g. `16 / 9`.                                                                                |
+| `width`       | With `height`, the box's size. Use these or `aspectRatio`.                                                              |
+| `position`    | Anchors the crop. `top`, `left`, `bottom right` and other keywords, like CSS `object-position`.                         |
+| `fit`         | `cover` (the default) crops. `contain`, `inside` and `scale-down` fit the image inside the box.                         |
+| `quality`     | 1 to 100, or `low`, `mid`, `high` or `max`. Without it, Bunny uses your Pull Zone's setting.                            |
+| `format`      | `webp`, `avif`, `jpeg`, `png` or `gif`. Without it, Bunny serves WebP if the device accepts it, or the original format. |
+| `widths`      | Widths in pixels for this image.                                                                                        |
+| `params`      | [Bunny parameters](https://bunny.net/docs/optimizer/dynamic-images) for this image, like `blur`.                        |
 
 Bunny parameters in the URL's query work too, e.g. `/hero.jpg?blur=20`.
 
