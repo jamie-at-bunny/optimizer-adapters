@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/astro-optimizer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Astro integration that serves astro:assets images through Bunny Optimizer",
   "license": "MIT",
   "type": "module",

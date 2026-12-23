@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/unpic-optimizer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "An Unpic transformer that serves images through Bunny Optimizer, for SolidJS, Qwik, Lit, Preact and every other Unpic framework",
   "license": "MIT",
   "type": "module",

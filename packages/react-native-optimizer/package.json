@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/react-native-optimizer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Image sources that serve React Native and expo-image images through Bunny Optimizer, at the size each screen needs",
   "license": "MIT",
   "type": "module",
