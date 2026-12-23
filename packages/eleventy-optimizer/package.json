@@ -42,6 +42,7 @@
   },
   "dependencies": {
     "@bunny.net/optimizer-core": "workspace:^",
+    "image-size": "^2.4.0",
     "posthtml": "^0.17.0"
   },
   "peerDependencies": {

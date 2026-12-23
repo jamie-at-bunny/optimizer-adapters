@@ -20,6 +20,9 @@ importers:
       '@changesets/cli':
         specifier: 3.2.0
         version: 3.2.0
+      image-size:
+        specifier: 2.4.0
+        version: 2.4.0
 
   packages/angular-optimizer:
     dependencies:
@@ -141,6 +144,9 @@ importers:
       '@bunny.net/optimizer-core':
         specifier: workspace:^
         version: link:../optimizer-core
+      image-size:
+        specifier: ^2.4.0
+        version: 2.4.0
       posthtml:
         specifier: ^0.17.0
         version: 0.17.0
@@ -205,6 +211,21 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/next-optimizer/test/fixtures/cache-components:
+    dependencies:
+      '@bunny.net/next-optimizer':
+        specifier: workspace:*
+        version: link:../../..
+      next:
+        specifier: 16.5.3
+        version: 16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+
   packages/nuxt-optimizer:
     dependencies:
       '@bunny.net/optimizer-core':
@@ -231,7 +252,7 @@ importers:
         version: 26.6.12
       nuxt:
         specifier: 4.7.1
-        version: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@8.1.8))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1)
+        version: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.20))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -299,6 +320,9 @@ importers:
       '@types/hast':
         specifier: ^3.0.0
         version: 3.0.5
+      image-size:
+        specifier: ^2.4.0
+        version: 2.4.0
     devDependencies:
       '@mdx-js/mdx':
         specifier: 3.1.1
@@ -14692,6 +14716,20 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/helper-create-class-features-plugin@7.29.20(@babel/core@7.29.20)':
+    dependencies:
+      '@babel/core': 7.29.20
+      '@babel/helper-annotate-as-pure': 7.29.17
+      '@babel/helper-member-expression-to-functions': 7.29.18
+      '@babel/helper-optimise-call-expression': 7.29.17
+      '@babel/helper-replace-supers': 7.29.17(@babel/core@7.29.20)
+      '@babel/helper-skip-transparent-expression-wrappers': 7.29.17
+      '@babel/traverse': 7.29.20
+      semver: 6.3.2
+    transitivePeerDependencies:
+      - supports-color
+    optional: true
+
   '@babel/helper-create-class-features-plugin@7.29.20(@babel/core@8.1.8)':
     dependencies:
       '@babel/core': 8.1.8
@@ -14970,6 +15008,16 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/plugin-proposal-decorators@7.29.17(@babel/core@7.29.20)':
+    dependencies:
+      '@babel/core': 7.29.20
+      '@babel/helper-create-class-features-plugin': 7.29.20(@babel/core@7.29.20)
+      '@babel/helper-plugin-utils': 7.29.17
+      '@babel/plugin-syntax-decorators': 7.29.17(@babel/core@7.29.20)
+    transitivePeerDependencies:
+      - supports-color
+    optional: true
+
   '@babel/plugin-proposal-decorators@7.29.17(@babel/core@8.1.8)':
     dependencies:
       '@babel/core': 8.1.8
@@ -14987,6 +15035,12 @@ snapshots:
   '@babel/plugin-proposal-private-property-in-object@7.21.0-placeholder-for-preset-env.2(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
+
+  '@babel/plugin-syntax-decorators@7.29.17(@babel/core@7.29.20)':
+    dependencies:
+      '@babel/core': 7.29.20
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
 
   '@babel/plugin-syntax-decorators@7.29.17(@babel/core@8.1.8)':
     dependencies:
@@ -15047,6 +15101,12 @@ snapshots:
     dependencies:
       '@babel/core': 8.1.8
       '@babel/helper-plugin-utils': 7.29.17
+
+  '@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.20)':
+    dependencies:
+      '@babel/core': 7.29.20
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
 
   '@babel/plugin-syntax-typescript@7.29.17(@babel/core@8.1.8)':
     dependencies:
@@ -17031,9 +17091,9 @@ snapshots:
 
   '@docusaurus/cssnano-preset@3.10.2':
     dependencies:
-      cssnano-preset-advanced: 6.1.2(postcss@8.5.34)
-      postcss: 8.5.34
-      postcss-sort-media-queries: 5.2.0(postcss@8.5.34)
+      cssnano-preset-advanced: 6.1.2(postcss@8.5.35)
+      postcss: 8.5.35
+      postcss-sort-media-queries: 5.2.0(postcss@8.5.35)
       tslib: 2.9.1
 
   '@docusaurus/faster@3.10.2(@docusaurus/types@3.10.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@swc/helpers@0.5.24)':
@@ -17424,7 +17484,7 @@ snapshots:
       '@types/react-router-config': 5.0.11
       combine-promises: 1.2.0
       fs-extra: 11.4.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       lodash: 4.18.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -17474,7 +17534,7 @@ snapshots:
       '@types/react-router-config': 5.0.11
       combine-promises: 1.2.0
       fs-extra: 11.4.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       lodash: 4.18.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -20538,6 +20598,103 @@ snapshots:
       - magic-string
       - unplugin
 
+  '@nuxt/nitro-server@4.7.1(666ed5edab1e3abe0b357db65d1fd82a)':
+    dependencies:
+      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))
+      '@unhead/vue': 3.5.4(@oxc-project/types@0.163.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
+      consola: 3.4.2
+      defu: 6.1.7
+      destr: 2.0.5
+      devalue: 6.0.4
+      errx: 0.2.2
+      escape-string-regexp: 5.0.0
+      exsolve: 1.2.0
+      flru: 1.0.2
+      h3: 1.15.11
+      impound: 1.2.1(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
+      js-tokens: 10.0.2
+      klona: 2.0.6
+      mocked-exports: 0.1.1
+      my-bad: 1.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+      nitropack: 2.14.0(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(acorn@8.19.2)(bare-buffer@3.7.4)(oxc-parser@0.158.0)(rolldown@1.5.1)(srvx@1.0.8)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
+      nostics: 1.4.0
+      nuxt: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.20))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1)
+      ohash: 2.0.12
+      pathe: 2.0.3
+      radix3: 1.1.2
+      rou3: 0.9.2
+      scule: 1.3.0
+      std-env: 4.3.0
+      ufo: 1.6.4
+      unctx: 3.0.1(magic-string@1.4.5)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))
+      unimport: 7.0.3(@rspack/core@1.7.12(@swc/helpers@0.5.24))(acorn@8.19.2)(esbuild@0.28.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
+      unstorage: 1.17.6(db0@0.3.4)
+      vue: 3.5.48(typescript@5.9.3)
+      vue-bundle-renderer: 2.5.0
+      vue-devtools-stub: 0.1.0
+    optionalDependencies:
+      '@babel/plugin-proposal-decorators': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.20)
+    transitivePeerDependencies:
+      - '@azure/app-configuration'
+      - '@azure/cosmos'
+      - '@azure/data-tables'
+      - '@azure/identity'
+      - '@azure/keyvault-secrets'
+      - '@azure/storage-blob'
+      - '@capacitor/preferences'
+      - '@deno/kv'
+      - '@electric-sql/pglite'
+      - '@farmfe/core'
+      - '@libsql/client'
+      - '@netlify/blobs'
+      - '@nuxt/schema'
+      - '@oxc-project/types'
+      - '@parcel/watcher'
+      - '@planetscale/database'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - '@unhead/cli'
+      - '@upstash/redis'
+      - '@vercel/blob'
+      - '@vercel/functions'
+      - '@vercel/kv'
+      - '@vitejs/devtools-kit'
+      - acorn
+      - aws4fetch
+      - bare-abort-controller
+      - bare-buffer
+      - better-sqlite3
+      - bun-types-no-globals
+      - confbox
+      - db0
+      - dotenv
+      - drizzle-orm
+      - encoding
+      - esbuild
+      - giget
+      - idb-keyval
+      - ioredis
+      - jiti
+      - lightningcss
+      - magic-string
+      - mlly
+      - mysql2
+      - oxc-parser
+      - react-native-b4a
+      - rolldown
+      - rollup
+      - sqlite3
+      - srvx
+      - supports-color
+      - typescript
+      - unloader
+      - unplugin
+      - uploadthing
+      - vite
+      - webpack
+      - xml2js
+
   '@nuxt/nitro-server@4.7.1(71ffc64343feb1c10f99a056658b52b0)':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)))
@@ -20635,104 +20792,7 @@ snapshots:
       - webpack
       - xml2js
 
-  '@nuxt/nitro-server@4.7.1(ac544ac757c334d2f9203072d84822c9)':
-    dependencies:
-      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))
-      '@unhead/vue': 3.5.4(@oxc-project/types@0.163.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
-      consola: 3.4.2
-      defu: 6.1.7
-      destr: 2.0.5
-      devalue: 6.0.4
-      errx: 0.2.2
-      escape-string-regexp: 5.0.0
-      exsolve: 1.2.0
-      flru: 1.0.2
-      h3: 1.15.11
-      impound: 1.2.1(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
-      js-tokens: 10.0.2
-      klona: 2.0.6
-      mocked-exports: 0.1.1
-      my-bad: 1.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
-      nitropack: 2.14.0(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(acorn@8.19.2)(bare-buffer@3.7.4)(oxc-parser@0.158.0)(rolldown@1.5.1)(srvx@1.0.8)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
-      nostics: 1.4.0
-      nuxt: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@8.1.8))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1)
-      ohash: 2.0.12
-      pathe: 2.0.3
-      radix3: 1.1.2
-      rou3: 0.9.2
-      scule: 1.3.0
-      std-env: 4.3.0
-      ufo: 1.6.4
-      unctx: 3.0.1(magic-string@1.4.5)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))
-      unimport: 7.0.3(@rspack/core@1.7.12(@swc/helpers@0.5.24))(acorn@8.19.2)(esbuild@0.28.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
-      unstorage: 1.17.6(db0@0.3.4)
-      vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
-      vue-devtools-stub: 0.1.0
-    optionalDependencies:
-      '@babel/plugin-proposal-decorators': 7.29.17(@babel/core@8.1.8)
-      '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@8.1.8)
-    transitivePeerDependencies:
-      - '@azure/app-configuration'
-      - '@azure/cosmos'
-      - '@azure/data-tables'
-      - '@azure/identity'
-      - '@azure/keyvault-secrets'
-      - '@azure/storage-blob'
-      - '@capacitor/preferences'
-      - '@deno/kv'
-      - '@electric-sql/pglite'
-      - '@farmfe/core'
-      - '@libsql/client'
-      - '@netlify/blobs'
-      - '@nuxt/schema'
-      - '@oxc-project/types'
-      - '@parcel/watcher'
-      - '@planetscale/database'
-      - '@rsbuild/core'
-      - '@rspack/core'
-      - '@unhead/cli'
-      - '@upstash/redis'
-      - '@vercel/blob'
-      - '@vercel/functions'
-      - '@vercel/kv'
-      - '@vitejs/devtools-kit'
-      - acorn
-      - aws4fetch
-      - bare-abort-controller
-      - bare-buffer
-      - better-sqlite3
-      - bun-types-no-globals
-      - confbox
-      - db0
-      - dotenv
-      - drizzle-orm
-      - encoding
-      - esbuild
-      - giget
-      - idb-keyval
-      - ioredis
-      - jiti
-      - lightningcss
-      - magic-string
-      - mlly
-      - mysql2
-      - oxc-parser
-      - react-native-b4a
-      - rolldown
-      - rollup
-      - sqlite3
-      - srvx
-      - supports-color
-      - typescript
-      - unloader
-      - unplugin
-      - uploadthing
-      - vite
-      - webpack
-      - xml2js
-
-  '@nuxt/nitro-v3-server@4.7.1(469d54716c4c107ed9dc16e3c7bffb98)':
+  '@nuxt/nitro-v3-server@4.7.1(3df78fc70c467aa17a5017fa73366cf8)':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.3.4)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))
@@ -20752,7 +20812,7 @@ snapshots:
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
       nostics: 1.4.0
-      nuxt: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@8.1.8))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1)
+      nuxt: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.20))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1)
       ofetch: 2.0.0-alpha.3
       ohash: 2.0.12
       pathe: 2.0.3
@@ -20769,8 +20829,8 @@ snapshots:
       vue-bundle-renderer: 2.5.0
       vue-devtools-stub: 0.1.0
     optionalDependencies:
-      '@babel/plugin-proposal-decorators': 7.29.17(@babel/core@8.1.8)
-      '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@8.1.8)
+      '@babel/plugin-proposal-decorators': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.20)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@nuxt/schema'
@@ -20883,7 +20943,7 @@ snapshots:
       rc9: 3.1.0
       std-env: 4.3.0
 
-  '@nuxt/vite-builder@4.7.1(5ca39531977ade2e85e7c2777ec5f80d)':
+  '@nuxt/vite-builder@4.7.1(75394bcaae4bf7a5d02d2a7815f43eae)':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))
       '@vitejs/plugin-vue': 6.0.11(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.46(typescript@5.9.3))
@@ -20901,7 +20961,7 @@ snapshots:
       knitwork: 1.3.0
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
-      nuxt: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@8.1.8))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1)
+      nuxt: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.20))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1)
       pathe: 2.0.3
       pkg-types: 2.4.0
       postcss: 8.5.35
@@ -20917,8 +20977,8 @@ snapshots:
       vue: 3.5.46(typescript@5.9.3)
       vue-bundle-renderer: 2.5.0
     optionalDependencies:
-      '@babel/plugin-proposal-decorators': 7.29.17(@babel/core@8.1.8)
-      '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@8.1.8)
+      '@babel/plugin-proposal-decorators': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@7.29.20)
       rolldown: 1.5.1
       rollup-plugin-visualizer: 7.3.0(rolldown@1.5.1)(rollup@4.69.1)
     transitivePeerDependencies:
@@ -21027,14 +21087,14 @@ snapshots:
       - vue-tsc
       - yaml
 
-  '@nuxt/vite-server@4.7.1(48b3fe5a7395ead00d987f6919e8ac08)':
+  '@nuxt/vite-server@4.7.1(60867337fb73b525df7cade356cc9197)':
     dependencies:
-      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))
+      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)))
       defu: 6.1.7
       exsolve: 1.2.0
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
-      nuxt: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@8.1.8))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1)
+      nuxt: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@8.1.8))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0))(yaml@2.9.1)
       pathe: 2.0.3
       rou3: 0.9.2
       srvx: 1.0.8
@@ -21053,14 +21113,14 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@nuxt/vite-server@4.7.1(60867337fb73b525df7cade356cc9197)':
+  '@nuxt/vite-server@4.7.1(74f18e018b32706a080dd92cc862520d)':
     dependencies:
-      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)))
+      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))
       defu: 6.1.7
       exsolve: 1.2.0
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
-      nuxt: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@8.1.8))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0))(yaml@2.9.1)
+      nuxt: 4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.20))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1)
       pathe: 2.0.3
       rou3: 0.9.2
       srvx: 1.0.8
@@ -24611,16 +24671,16 @@ snapshots:
 
   cssdb@8.12.1: {}
 
-  cssnano-preset-advanced@6.1.2(postcss@8.5.34):
+  cssnano-preset-advanced@6.1.2(postcss@8.5.35):
     dependencies:
-      autoprefixer: 10.7.1(postcss@8.5.34)
+      autoprefixer: 10.7.1(postcss@8.5.35)
       browserslist: 4.29.6
-      cssnano-preset-default: 6.1.2(postcss@8.5.34)
-      postcss: 8.5.34
-      postcss-discard-unused: 6.0.5(postcss@8.5.34)
-      postcss-merge-idents: 6.0.3(postcss@8.5.34)
-      postcss-reduce-idents: 6.0.3(postcss@8.5.34)
-      postcss-zindex: 6.0.2(postcss@8.5.34)
+      cssnano-preset-default: 6.1.2(postcss@8.5.35)
+      postcss: 8.5.35
+      postcss-discard-unused: 6.0.5(postcss@8.5.35)
+      postcss-merge-idents: 6.0.3(postcss@8.5.35)
+      postcss-reduce-idents: 6.0.3(postcss@8.5.35)
+      postcss-zindex: 6.0.2(postcss@8.5.35)
 
   cssnano-preset-default@6.1.2(postcss@8.5.34):
     dependencies:
@@ -28173,7 +28233,7 @@ snapshots:
     optionalDependencies:
       chokidar: 3.6.0
 
-  nuxt@4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@8.1.8))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@8.1.8))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1):
+  nuxt@4.7.1(@babel/plugin-proposal-decorators@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.20))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.20))(@biomejs/biome@2.6.11)(@oxc-project/types@0.163.0)(@parcel/watcher@2.6.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(@types/node@26.6.12)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.69.1))(rollup@4.69.1)(sass-embedded@1.108.2)(sass@1.108.2)(srvx@1.0.8)(svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@5.9.3))(terser@5.51.4)(typescript@5.9.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.3(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))(yaml@2.9.1):
     dependencies:
       '@dxup/nuxt': 0.5.11(@nuxt/schema@4.7.1)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
       '@jridgewell/trace-mapping': 0.3.31
@@ -28181,12 +28241,12 @@ snapshots:
       '@nuxt/devalue': 2.0.2
       '@nuxt/devtools-onboard': 4.2.2(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))))
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))
-      '@nuxt/nitro-server': 4.7.1(ac544ac757c334d2f9203072d84822c9)
-      '@nuxt/nitro-v3-server': 4.7.1(469d54716c4c107ed9dc16e3c7bffb98)
+      '@nuxt/nitro-server': 4.7.1(666ed5edab1e3abe0b357db65d1fd82a)
+      '@nuxt/nitro-v3-server': 4.7.1(3df78fc70c467aa17a5017fa73366cf8)
       '@nuxt/schema': 4.7.1
       '@nuxt/telemetry': 2.9.2(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.158.0)(rolldown@1.5.1)(unplugin@3.7.0(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))))
-      '@nuxt/vite-builder': 4.7.1(5ca39531977ade2e85e7c2777ec5f80d)
-      '@nuxt/vite-server': 4.7.1(48b3fe5a7395ead00d987f6919e8ac08)
+      '@nuxt/vite-builder': 4.7.1(75394bcaae4bf7a5d02d2a7815f43eae)
+      '@nuxt/vite-server': 4.7.1(74f18e018b32706a080dd92cc862520d)
       '@unhead/vue': 3.5.4(@oxc-project/types@0.163.0)(@rspack/core@1.7.12(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.158.0)(rolldown@1.5.1)(rollup@4.69.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.46(typescript@5.9.3))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
       '@vue/shared': 3.5.46
       chokidar: 6.0.0
@@ -28979,9 +29039,9 @@ snapshots:
     dependencies:
       postcss: 8.5.35
 
-  postcss-discard-unused@6.0.5(postcss@8.5.34):
+  postcss-discard-unused@6.0.5(postcss@8.5.35):
     dependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
       postcss-selector-parser: 6.1.6
 
   postcss-double-position-gradients@6.0.4(postcss@8.5.34):
@@ -29051,10 +29111,10 @@ snapshots:
 
   postcss-media-query-parser@0.2.3: {}
 
-  postcss-merge-idents@6.0.3(postcss@8.5.34):
+  postcss-merge-idents@6.0.3(postcss@8.5.35):
     dependencies:
-      cssnano-utils: 4.0.2(postcss@8.5.34)
-      postcss: 8.5.34
+      cssnano-utils: 4.0.2(postcss@8.5.35)
+      postcss: 8.5.35
       postcss-value-parser: 4.2.0
 
   postcss-merge-longhand@6.0.5(postcss@8.5.34):
@@ -29361,9 +29421,9 @@ snapshots:
       postcss: 8.5.34
       postcss-selector-parser: 7.2.1
 
-  postcss-reduce-idents@6.0.3(postcss@8.5.34):
+  postcss-reduce-idents@6.0.3(postcss@8.5.35):
     dependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
       postcss-value-parser: 4.2.0
 
   postcss-reduce-initial@6.1.0(postcss@8.5.34):
@@ -29409,9 +29469,9 @@ snapshots:
     dependencies:
       util-deprecate: 1.0.2
 
-  postcss-sort-media-queries@5.2.0(postcss@8.5.34):
+  postcss-sort-media-queries@5.2.0(postcss@8.5.35):
     dependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
       sort-css-media-queries: 2.2.0
 
   postcss-svgo@6.0.3(postcss@8.5.34):
@@ -29438,9 +29498,9 @@ snapshots:
 
   postcss-value-parser@4.2.0: {}
 
-  postcss-zindex@6.0.2(postcss@8.5.34):
+  postcss-zindex@6.0.2(postcss@8.5.35):
     dependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
 
   postcss@8.5.23:
     dependencies:

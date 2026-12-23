@@ -166,7 +166,9 @@ function getResponsiveWidths(widths: number[], original: Dimensions | undefined)
  * `../../hero.jpg`, which always lead back to `paths.base`. Bunny needs the path from the site root.
  */
 function fromBase(src: string, base: string): string {
-  const relative = src.match(/^(?:\.\.?\/)+/);
+  // Any slashes after the dots go too, so `.//host/x.jpg` doesn't become `//host/x.jpg`, on another host. Browsers
+  // read a backslash as a slash, and skip tabs and newlines.
+  const relative = src.match(/^(?:\.\.?\/)+[/\\\t\n\r]*/);
 
   return relative ? `${base}/${src.slice(relative[0].length)}` : src;
 }
@@ -175,5 +177,8 @@ function fromBase(src: string, base: string): string {
 function fromPageOrigin(src: string): string {
   const origin = globalThis.location?.origin;
 
-  return origin && src.startsWith(`${origin}/`) ? src.slice(origin.length) : src;
+  const path = origin && src.startsWith(`${origin}/`) ? src.slice(origin.length) : undefined;
+
+  // A path like `//host/x.jpg` would be on another host without the origin.
+  return path && !/^\/[/\\\t\n\r]/.test(path) ? path : src;
 }

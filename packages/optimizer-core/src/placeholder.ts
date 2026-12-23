@@ -41,6 +41,9 @@ const MIN_WIDTH = 8;
 const MAX_WIDTH = 64;
 const DEFAULT_TIMEOUT = 5000;
 
+/** The type ends up inside markup and CSS, so anything but a plain one is refused. */
+const IMAGE_TYPE = /^image\/[\w.+-]+$/;
+
 /** Bunny parameters for a placeholder. Size, quality, blur and format only, so it can be merged over an image's own. */
 export function getPlaceholderParams({ type = 'blur', width, blur, quality }: PlaceholderOptions = {}): BunnyParams {
   if (type === 'color') {
@@ -75,18 +78,44 @@ export async function fetchPlaceholderDataUrl(
     const response = await fetchImage(url, { signal: AbortSignal.timeout(timeout) });
     const type = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
 
-    if (!response.ok || !type?.startsWith('image/')) {
+    if (!response.ok || !type || !IMAGE_TYPE.test(type)) {
       await response.body?.cancel();
 
       return undefined;
     }
 
-    const bytes = new Uint8Array(await response.arrayBuffer());
+    const bytes = await readSmallBody(response);
 
-    return bytes.length > 0 && bytes.length <= MAX_PLACEHOLDER_BYTES ? toDataUrl(type, bytes) : undefined;
+    return bytes?.length ? toDataUrl(type, bytes) : undefined;
   } catch {
     return undefined;
   }
+}
+
+/** The body, or `undefined` past `MAX_PLACEHOLDER_BYTES`, without downloading the rest of an original. */
+async function readSmallBody(response: Response): Promise<Uint8Array | undefined> {
+  const reader = response.body?.getReader();
+  const bytes = new Uint8Array(MAX_PLACEHOLDER_BYTES);
+  let length = 0;
+
+  while (reader) {
+    const { done, value } = await reader.read();
+
+    if (done) {
+      break;
+    }
+
+    if (length + value.length > MAX_PLACEHOLDER_BYTES) {
+      await reader.cancel();
+
+      return undefined;
+    }
+
+    bytes.set(value, length);
+    length += value.length;
+  }
+
+  return bytes.subarray(0, length);
 }
 
 export type PlaceholderCache = (key: string, load: () => Promise<string | undefined>) => Promise<string | undefined>;
@@ -95,6 +124,7 @@ export type PlaceholderCache = (key: string, load: () => Promise<string | undefi
  * Remembers placeholders by key, so an image used on several pages, or rendered again by a long-running server, is
  * only made once. A failure is remembered for `retryAfter` milliseconds, so a slow Pull Zone costs one timeout per
  * image rather than one per page, and a server still tries again later. Past `max` entries, the oldest is dropped.
+ * It times with `performance.now()`, since Next.js fails a prerender with Cache Components that reads `Date.now()`.
  */
 export function createPlaceholderCache({ max = 500, retryAfter = 60_000 } = {}): PlaceholderCache {
   const cache = new Map<string, { value: Promise<string | undefined>; expires?: number }>();
@@ -102,7 +132,7 @@ export function createPlaceholderCache({ max = 500, retryAfter = 60_000 } = {}):
   return (key, load) => {
     const cached = cache.get(key);
 
-    if (cached && (cached.expires === undefined || cached.expires > Date.now())) {
+    if (cached && (cached.expires === undefined || cached.expires > performance.now())) {
       return cached.value;
     }
 
@@ -116,7 +146,7 @@ export function createPlaceholderCache({ max = 500, retryAfter = 60_000 } = {}):
 
     entry.value.then((value) => {
       if (value === undefined) {
-        entry.expires = Date.now() + retryAfter;
+        entry.expires = performance.now() + retryAfter;
       }
     });
     cache.set(key, entry);

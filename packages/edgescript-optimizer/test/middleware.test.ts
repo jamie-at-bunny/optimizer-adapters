@@ -32,9 +32,13 @@ async function page(html: string, { options = { widths }, path = '/', status, ty
 }
 
 describe('images', () => {
-  test('an image without a width gets a srcset and sizes on the same Pull Zone', async () => {
-    expect(await page('<img src="/a.jpg" alt="A">')).toBe(
-      '<img src="/a.jpg?width=1280" alt="A" srcset="/a.jpg?width=640 640w, /a.jpg?width=1280 1280w" sizes="100vw">',
+  test('an image without a width gets one resized src on the same Pull Zone', async () => {
+    expect(await page('<img src="/a.jpg" alt="A">')).toBe('<img src="/a.jpg?width=1280" alt="A">');
+  });
+
+  test('a percentage width gets a srcset and sizes', async () => {
+    expect(await page('<img src="/a.jpg" width="100%">')).toBe(
+      '<img src="/a.jpg?width=1280" width="100%" srcset="/a.jpg?width=640 640w, /a.jpg?width=1280 1280w" sizes="100vw">',
     );
   });
 
@@ -49,7 +53,7 @@ describe('images', () => {
       `<img src="${site}/a.jpg"><img src="https://elsewhere.example.com/b.jpg"><img src="${origin}/c.jpg">`,
     );
 
-    expect(html).toContain(`<img src="${site}/a.jpg?width=1280" srcset="${site}/a.jpg?width=640 640w,`);
+    expect(html).toContain(`<img src="${site}/a.jpg?width=1280">`);
     expect(html).toContain('<img src="https://elsewhere.example.com/b.jpg">');
     expect(html).toContain(`<img src="${origin}/c.jpg">`);
   });
@@ -78,9 +82,7 @@ describe('images', () => {
   });
 
   test('a relative path under a <base href> on the same site stays relative too', async () => {
-    expect(await page('<base href="/assets/"><img src="photo.jpg">')).toContain(
-      '<img src="photo.jpg?width=1280" srcset="photo.jpg?width=640 640w, photo.jpg?width=1280 1280w"',
-    );
+    expect(await page('<base href="/assets/"><img src="photo.jpg">')).toContain('<img src="photo.jpg?width=1280">');
   });
 
   test('a <base href> on another host moves paths there, optimized when it is in remoteZones', async () => {
@@ -107,6 +109,18 @@ describe('images', () => {
   test('numeric entities in the src query are decoded, as WordPress writes them', async () => {
     expect(await page('<img src="/a.jpg?blur=5&#038;sharpen=true&#x26;quality=75" width="400">')).toContain(
       '<img src="/a.jpg?blur=5&sharpen=true&quality=75&width=400"',
+    );
+  });
+
+  test('an entity in the decoded URL is not decoded again, which would move it to another host', async () => {
+    expect(await page('<img src="/&amp;sol;evil.com/a.jpg" width="10">')).toContain(
+      '<img src="/&amp;sol;evil.com/a.jpg?width=10" width="10" srcset="/&amp;sol;evil.com/a.jpg?width=10 1x,',
+    );
+  });
+
+  test('a width too big to be real does not break the page', async () => {
+    expect(await page(`<img src="/a.jpg" width="${'9'.repeat(400)}" height="10"><p>After</p>`)).toContain(
+      '<p>After</p>',
     );
   });
 
@@ -141,6 +155,8 @@ describe('images left alone', () => {
     ['with a data URL', '<img src="data:image/png;base64,AAAA">'],
     ['with a malformed path', '<img src="/\\">'],
     ['with only backslashes', '<img src="\\\\">'],
+    ['on another host, after a space', '<img src=" https://elsewhere.example.com/a.jpg">'],
+    ['with a data URL after a newline', '<img src="\ndata:image/png;base64,AAAA">'],
     ['without a src', '<img alt="">'],
   ])('%s', async (_name, html) => {
     expect(await page(html)).toBe(html);

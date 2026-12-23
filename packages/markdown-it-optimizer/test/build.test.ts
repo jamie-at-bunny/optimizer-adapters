@@ -53,9 +53,9 @@ describe('vitepress build', () => {
   test('Markdown images get a responsive srcset', () => {
     const img = image(html, 'markdown');
 
-    expect(attr(img, 'src')).toBe(`${zone}/landscape.jpg?width=1920`);
+    expect(attr(img, 'src')).toBe(`${zone}/landscape.jpg?width=1568`);
     expect(attr(img, 'srcset')).toContain(`${zone}/landscape.jpg?width=640 640w`);
-    expect(attr(img, 'sizes')).toBe('(min-width: 400px) 400px, 100vw');
+    expect(attr(img, 'sizes')).toBe('(min-width: 400px) min(400px, 1568px), min(100vw, 1568px)');
   });
 
   test('widths from markdown-it-attrs', () => {
@@ -89,7 +89,7 @@ describe('vitepress build', () => {
   });
 
   test('query params', () => {
-    expect(attr(image(html, 'query-params'), 'src')).toBe(`${zone}/public.jpg?saturation=-100&width=1920`);
+    expect(attr(image(html, 'query-params'), 'src')).toBe(`${zone}/public.jpg?saturation=-100&width=1200`);
   });
 
   test('remote images', () => {

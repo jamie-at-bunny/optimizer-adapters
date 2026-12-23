@@ -1,13 +1,22 @@
 import {
   createHtmlImageOptimizer,
+  type Dimensions,
   type HtmlImageOptions,
   type HtmlImageSize,
   IMAGE_IMPORT_QUERY,
   isRelativePath,
+  isRootRelative,
   toImageImport,
 } from '@bunny.net/optimizer-core';
+import { readImageSize, resolveImageFile } from '@bunny.net/optimizer-core/image-file';
+import { imageSize } from 'image-size';
 
 export interface MarkdownItBunnyOptimizerOptions extends HtmlImageOptions {
+  /**
+   * The folder your site serves from its root, relative to the working directory. The plugin reads the size of root
+   * paths like `/team.jpg` from it, to give them a `srcset`. Defaults to `public`.
+   */
+  publicDir?: string;
   /**
    * Turns relative paths like `./team.jpg` into imports for the Vite plugin from
    * `@bunny.net/markdown-it-optimizer/vitepress`, which serves them through Bunny. Set by `bunnyOptimizer()` there.
@@ -18,6 +27,11 @@ export interface MarkdownItBunnyOptimizerOptions extends HtmlImageOptions {
    * `env` is markdown-it's. Set by `bunnyOptimizer()` in `@bunny.net/markdown-it-optimizer/vitepress`.
    */
   isInlined?: (src: string, env: unknown) => boolean;
+  /**
+   * Finds an image's original size, in place of looking in `publicDir`. `env` is markdown-it's. Set by
+   * `bunnyOptimizer()` in `@bunny.net/markdown-it-optimizer/vitepress`.
+   */
+  getOriginalSize?: (src: string, env: unknown) => Dimensions | undefined;
 }
 
 /** Marks the image imports the Vite plugin serves through Bunny. */
@@ -48,6 +62,7 @@ export default function markdownItBunnyOptimizer(md: MarkdownIt, options: Markdo
   }
 
   marked[INSTALLED] = true;
+  const { publicDir = 'public', getOriginalSize = (src) => readPublicImageSize(publicDir, src) } = options;
   const optimize = createHtmlImageOptimizer(options, {
     relativeUrl: options.relativeImports ? toRelativeImport : undefined,
   });
@@ -69,6 +84,7 @@ export default function markdownItBunnyOptimizer(md: MarkdownIt, options: Markdo
       sizes: attr(token, 'sizes'),
       width: attr(token, 'width'),
       height: attr(token, 'height'),
+      original: (url) => getOriginalSize(url, env),
     });
 
     if (attributes) {
@@ -85,6 +101,13 @@ export default function markdownItBunnyOptimizer(md: MarkdownIt, options: Markdo
 
     return renderImage(tokens, index, renderOptions, env, self);
   };
+}
+
+/** The size of a root path like `/team.jpg`, read from the site's public folder. */
+export function readPublicImageSize(publicDir: string, src: string): Dimensions | undefined {
+  const file = isRootRelative(src) ? resolveImageFile(publicDir, src) : undefined;
+
+  return file ? readImageSize(file, imageSize) : undefined;
 }
 
 /**

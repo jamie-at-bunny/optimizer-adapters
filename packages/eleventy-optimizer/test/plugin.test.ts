@@ -14,7 +14,7 @@ let runs = 0;
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 interface Build {
-  files: Record<string, string>;
+  files: Record<string, string | Buffer>;
   runMode?: 'build' | 'serve' | 'watch';
   options?: EleventyBunnyOptimizerOptions;
   pathPrefix?: string;
@@ -46,15 +46,64 @@ async function build({ files, options = zones, pathPrefix, runMode, config }: Bu
   return Object.fromEntries(pages.map(({ url, content }) => [url, content.trim()]));
 }
 
+/** A PNG header, which is enough for image-size. */
+function png(width: number, height: number): Buffer {
+  const header = Buffer.alloc(33);
+
+  header.write('\x89PNG\r\n\x1a\n', 0, 'latin1');
+  header.writeUInt32BE(13, 8);
+  header.write('IHDR', 12, 'latin1');
+  header.writeUInt32BE(width, 16);
+  header.writeUInt32BE(height, 20);
+
+  return header;
+}
+
 async function page(html: string, options?: EleventyBunnyOptimizerOptions): Promise<string> {
   return (await build({ files: { 'index.html': html }, options }))['/'];
 }
 
 describe('HTML templates', () => {
-  test('an image without a width gets a srcset and sizes', async () => {
-    expect(await page('<img src="/a.jpg" alt="A">')).toBe(
-      `<img src="${zone}/a.jpg?width=1280" alt="A" srcset="${zone}/a.jpg?width=640 640w, ${zone}/a.jpg?width=1280 1280w" sizes="100vw">`,
-    );
+  test('an image without a width gets a srcset up to its original width, and sizes', async () => {
+    const pages = await build({
+      files: {
+        'index.html': '<img src="/a.jpg" alt="A">\n<img src="/icon.png">',
+        'a.jpg': png(4000, 3000),
+        'icon.png': png(64, 64),
+      },
+    });
+
+    expect(pages['/'].split('\n')).toEqual([
+      `<img src="${zone}/a.jpg?width=1280" alt="A" srcset="${zone}/a.jpg?width=640 640w, ${zone}/a.jpg?width=1280 1280w" sizes="min(100vw, 4000px)">`,
+      `<img src="${zone}/icon.png?width=64" srcset="${zone}/icon.png?width=64 64w" sizes="min(100vw, 64px)">`,
+    ]);
+  });
+
+  test("an image whose file isn't found gets one resized src", async () => {
+    expect(await page('<img src="/a.jpg" alt="A">')).toBe(`<img src="${zone}/a.jpg?width=1280" alt="A">`);
+  });
+
+  test('images are found through addPassthroughCopy, relative paths and the pathPrefix', async () => {
+    const pages = await build({
+      files: {
+        'blog/post.html': '<img src="photo.jpg">\n<img src="/docs/img/hero.jpg">\n<img src="/docs/og.jpg">',
+        'blog/post/photo.jpg': png(700, 400),
+        'public/hero.jpg': png(800, 400),
+        'cover.jpg': png(900, 400),
+      },
+      pathPrefix: '/docs/',
+      config: (eleventyConfig) => {
+        const input = eleventyConfig.directories.input;
+
+        eleventyConfig.addPassthroughCopy({ [`${input}public`]: 'img', [`${input}cover.jpg`]: 'og.jpg' });
+      },
+    });
+
+    expect([...pages['/blog/post/'].matchAll(/, (\d+)px\)"/g)].map(([, width]) => width)).toEqual([
+      '700',
+      '800',
+      '900',
+    ]);
   });
 
   test('a width gives 1x and 2x, and a height crops', async () => {
@@ -113,6 +162,13 @@ describe('HTML templates', () => {
     );
   });
 
+  test('whitespace around a src is ignored', async () => {
+    expect(await page('<img src="\n /a.jpg " width="400">')).toContain(`src="${zone}/a.jpg?width=400"`);
+    expect(await page('<img src=" https://elsewhere.example.com/a.jpg">')).toBe(
+      '<img src=" https://elsewhere.example.com/a.jpg">',
+    );
+  });
+
   test('bunny:ignore leaves an image alone and is removed', async () => {
     expect(await page('<img src="/a.jpg" bunny:ignore alt="">')).toBe('<img src="/a.jpg" alt="">');
   });
@@ -134,6 +190,12 @@ describe('HTML templates', () => {
     expect(await page('<img src="/logo.svg" width="100">')).toBe(`<img src="${zone}/logo.svg" width="100">`);
   });
 
+  test('an entity in the decoded URL is not decoded again, which would move it to another host', async () => {
+    expect(await page('<img src="/&amp;sol;evil.com/a.jpg" width="10">', { widths: [640] })).toContain(
+      'src="/&amp;sol;evil.com/a.jpg?width=10"',
+    );
+  });
+
   test('the rest of the page is untouched', async () => {
     const html = '<p>Fish &amp; chips &lt;3</p>\n<!-- note -->\n<script>if (a < b) {}</script>';
 
@@ -143,10 +205,10 @@ describe('HTML templates', () => {
 
 describe('Markdown and Nunjucks', () => {
   test('Markdown images', async () => {
-    const pages = await build({ files: { 'post.md': '![Team](/team.jpg)' } });
+    const pages = await build({ files: { 'post.md': '![Team](/team.jpg)', 'team.jpg': png(4000, 3000) } });
 
     expect(pages['/post/']).toContain(`src="${zone}/team.jpg?width=1280"`);
-    expect(pages['/post/']).toContain('sizes="100vw"');
+    expect(pages['/post/']).toContain('sizes="min(100vw, 4000px)"');
   });
 
   test('images in Nunjucks layouts', async () => {

@@ -3,6 +3,7 @@ import {
   buildBunnyUrl,
   createHtmlImageOptimizer,
   decodeEntities,
+  encodeAmpersands,
   getDefaultParams,
   getResizeParams,
   type HtmlImage,
@@ -12,6 +13,7 @@ import {
   isRelativePath,
   isRootRelative,
   mergeParams,
+  trimUrl,
 } from '@bunny.net/optimizer-core';
 
 export type EdgeScriptBunnyOptimizerOptions = HtmlImageOptions;
@@ -52,7 +54,6 @@ const RELATIVE_BASE = 'https://relative.invalid/';
 export function bunnyOptimizer(
   options: EdgeScriptBunnyOptimizerOptions = {},
 ): (context: OriginResponseContext) => Promise<Response> {
-  const optimizers = new Map<string, Optimize>();
   // Without a `domain`, relative paths are on this Pull Zone, so they keep their path and gain Bunny parameters.
   const hooks = options.domain
     ? {}
@@ -64,13 +65,10 @@ export function bunnyOptimizer(
     }
 
     const host = visitorHost(request);
-    let optimize = optimizers.get(host);
-
-    if (!optimize) {
-      // Themes and CMSs often write absolute URLs to the site itself, which are on this Pull Zone too.
-      optimize = createHtmlImageOptimizer({ ...options, remoteZones: [...(options.remoteZones ?? []), host] }, hooks);
-      optimizers.set(host, optimize);
-    }
+    // Themes and CMSs often write absolute URLs to the site itself, which are on this Pull Zone too. It's made for each
+    // page, since a wildcard hostname lets visitors send any number of hosts, which a cache would keep.
+    const remoteZones = [...(options.remoteZones ?? []), host];
+    const optimize = createHtmlImageOptimizer({ ...options, remoteZones }, hooks);
 
     return rewriteImages(createRewriter(), host, optimize).transform(response);
   };
@@ -93,12 +91,8 @@ function relativeUrl(src: string, size: HtmlImageSize, params: BunnyParams = {})
   const source = new URL(src, RELATIVE_BASE);
   const url = buildBunnyUrl(source, mergeParams(getDefaultParams(params, source), getResizeParams(size)));
 
-  // A space would end the URL in a `srcset`. Browsers ignore the whitespace around a `src`, and tabs and newlines in it.
-  const path = src
-    .split(/[?#]/, 1)[0]
-    .trim()
-    .replace(/[\t\n\r]/g, '')
-    .replaceAll(' ', '%20');
+  // A space would end the URL in a `srcset`.
+  const path = src.split(/[?#]/, 1)[0].replaceAll(' ', '%20');
 
   return `${path}${url.slice(source.origin.length + source.pathname.length)}`;
 }
@@ -153,11 +147,11 @@ function rewriteImages(rewriter: Rewriter, host: string, optimize: Optimize): Re
 
         // Setting an attribute rewrites the whole tag, so an image that keeps its URL, like an SVG, isn't touched.
         if (attributes.src !== src) {
-          element.setAttribute('src', attributes.src);
+          element.setAttribute('src', encodeAmpersands(attributes.src));
         }
 
         if (attributes.srcset) {
-          element.setAttribute('srcset', attributes.srcset);
+          element.setAttribute('srcset', encodeAmpersands(attributes.srcset));
         }
 
         if (attributes.sizes) {
@@ -176,7 +170,7 @@ function toSource(src: string | null, base: URL | undefined, host: string): stri
     return undefined;
   }
 
-  const decoded = decodeEntities(src);
+  const decoded = trimUrl(decodeEntities(src));
 
   if (base && base.host !== host && (isRelativePath(decoded) || isRootRelative(decoded))) {
     return resolve(decoded, base)?.href ?? decoded;

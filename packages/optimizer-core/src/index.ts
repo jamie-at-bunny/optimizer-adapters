@@ -1,12 +1,16 @@
-export { decodeEntities } from './entities.js';
+export { decodeEntities, encodeAmpersands } from './entities.js';
 export {
   createHtmlImageOptimizer,
   DEFAULT_HTML_WIDTHS,
+  fitWidths,
+  getServedSize,
   type HtmlImage,
   type HtmlImageAttributes,
   type HtmlImageOptimizerHooks,
   type HtmlImageOptions,
   type HtmlImageSize,
+  isPercentage,
+  limitSizes,
 } from './html.js';
 export { getImageImportQuery, IMAGE_IMPORT_QUERY, isImageImport, toImageImport } from './image-import.js';
 export {
@@ -36,6 +40,7 @@ export {
   resolveAssetUrl,
   resolveSourceUrl,
   SAME_ORIGIN_HOST,
+  trimUrl,
   withBasePath,
 } from './source.js';
 export {

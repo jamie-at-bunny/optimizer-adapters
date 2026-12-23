@@ -6,6 +6,8 @@
 //
 //   ASTRO_PLAYGROUND_HOST=sites-….b-cdn.net node scripts/check-playgrounds.mjs
 
+import { imageSize } from 'image-size';
+
 /** The pages to load on each playground. Unpic is left out: its images are rendered in the browser. */
 const PAGES = {
   ASTRO_PLAYGROUND_HOST: ['/', '/markdown/'],
@@ -77,11 +79,41 @@ async function fetchWithRetry(url) {
   }
 }
 
+/**
+ * What's wrong with an image's size for the `width`, `height`, `crop` and `aspect_ratio` in its URL, if anything. With
+ * Optimizer or the Dynamic Image API off, a Pull Zone ignores them and serves the original with a 200. Bunny doesn't
+ * enlarge images, so one can be smaller than asked for, but never larger or another shape.
+ */
+function sizeProblem(params, { width, height }) {
+  const [maxWidth, maxHeight] = ['width', 'height'].map((name) => Number(params.get(name)) || Number.POSITIVE_INFINITY);
+
+  if (width > maxWidth + 1 || height > maxHeight + 1) {
+    return `asked for ${params}, got ${width}x${height}`;
+  }
+
+  // `aspect_ratio` wins over `crop`.
+  const [ratioWidth, ratioHeight] = (
+    params.get('aspect_ratio')?.split(':') ??
+    params.get('crop')?.split(',') ??
+    []
+  ).map(Number);
+
+  // Rounding moves either side by up to a pixel.
+  if (
+    ratioWidth &&
+    ratioHeight &&
+    Math.abs(height - (width * ratioHeight) / ratioWidth) > 1 + ratioHeight / ratioWidth
+  ) {
+    return `asked for ${params}, got ${width}x${height}`;
+  }
+}
+
 async function checkImage(url) {
   const response = await fetchWithRetry(url);
   const type = response.headers.get('content-type') ?? '';
-  const size = (await response.arrayBuffer()).byteLength;
-  const format = new URL(url).searchParams.get('format');
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const params = new URL(url).searchParams;
+  const format = params.get('format');
 
   if (response.status !== 200) {
     return `${response.status} ${response.statusText}`;
@@ -91,12 +123,16 @@ async function checkImage(url) {
     return `content-type is ${type || 'missing'}`;
   }
 
-  if (size === 0) {
+  if (bytes.length === 0) {
     return 'empty body';
   }
 
   if (format && FORMATS[format] && !type.startsWith(FORMATS[format])) {
     return `asked for format=${format}, got ${type}`;
+  }
+
+  if (params.size > 0) {
+    return sizeProblem(params, imageSize(bytes));
   }
 }
 

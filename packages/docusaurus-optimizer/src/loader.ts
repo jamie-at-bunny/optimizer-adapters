@@ -1,12 +1,7 @@
 import { readFileSync } from 'node:fs';
 
-import {
-  type BunnyParams,
-  type Dimensions,
-  getImageImportQuery,
-  getOrientedSize,
-  isImageImport,
-} from '@bunny.net/optimizer-core';
+import { type BunnyParams, getImageImportQuery, isImageImport } from '@bunny.net/optimizer-core';
+import { getImageSize } from '@bunny.net/optimizer-core/image-file';
 import { imageSize } from 'image-size';
 
 export type BunnyLoaderOptions = {
@@ -40,18 +35,8 @@ export default function bunnyImageLoader(this: LoaderContext, source: string): s
   }
 
   const { origin, params } = this.getOptions();
-  const bunnyQuery = getImageImportQuery(query, params, getOriginalSize(readFileSync(this.resourcePath)));
+  const bunnyQuery = getImageImportQuery(query, params, getImageSize(readFileSync(this.resourcePath), imageSize));
   const url = `__bunnyUrl.startsWith('/') ? ${JSON.stringify(origin)} + __bunnyUrl + ${JSON.stringify(bunnyQuery)} : __bunnyUrl`;
 
   return `${source.replace(EXPORT, 'const __bunnyUrl =')}\n${match[1]} ${url};\n`;
-}
-
-function getOriginalSize(buffer: Uint8Array): Dimensions | undefined {
-  try {
-    const { width, height, orientation } = imageSize(buffer);
-
-    return width && height ? getOrientedSize(width, height, orientation) : undefined;
-  } catch {
-    return undefined;
-  }
 }

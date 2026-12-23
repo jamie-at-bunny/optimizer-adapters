@@ -35,9 +35,9 @@ Build and deploy. Your images now load from the Pull Zone:
 
 ```html
 <img
-  src="https://my-zone.b-cdn.net/photos/team.jpg?width=1920"
-  srcset="https://my-zone.b-cdn.net/photos/team.jpg?width=640 640w, ..., https://my-zone.b-cdn.net/photos/team.jpg?width=1920 1920w"
-  sizes="100vw"
+  src="https://my-zone.b-cdn.net/photos/team.jpg?width=1600"
+  srcset="https://my-zone.b-cdn.net/photos/team.jpg?width=640 640w, ..., https://my-zone.b-cdn.net/photos/team.jpg?width=1600 1600w"
+  sizes="min(100vw, 1600px)"
   alt="Team"
 />
 ```
@@ -46,11 +46,13 @@ If the site itself is served through the Pull Zone, leave out `domain`.
 
 ## Usage
 
-Images without a `width` get a `srcset` across `widths`, and `sizes` unless they set their own. Set `sizes` to your content column so browsers don't fetch more than they need:
+Images without a `width` get a `srcset` across `widths`, up to their original width, and `sizes` unless they set their own. Set `sizes` to your content column so browsers don't fetch more than they need, and no narrower, since images without their own CSS size are shown at that width:
 
 ```js
 .use(rehypeBunnyOptimizer, { domain: 'my-zone.b-cdn.net', sizes: '(min-width: 48rem) 48rem, 100vw' })
 ```
+
+The plugin reads the original's size from `public`, or the folder you set as `publicDir`, and stops `srcset` and `sizes` there, so small images aren't stretched. It can't read remote images, or files it doesn't find there. Browsers would show a small image at the wrong size if its `srcset` listed widths it doesn't have, so these get one `src` resized to the largest of `widths` instead.
 
 HTML images with a `width` get a 1x and 2x `srcset`. With a `height` too, they're cropped to cover the box:
 
@@ -94,18 +96,21 @@ Markdown images are optimized, including inside components. `<img>` written as J
 
 ## Options
 
-| Option        | Description                                                                         |
-| ------------- | ----------------------------------------------------------------------------------- |
-| `domain`      | Your Pull Zone's hostname. Leave it out when the site is served through the zone.   |
-| `remoteZones` | Other Pull Zones whose remote images should be optimized.                           |
-| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.                 |
-| `widths`      | `srcset` widths for images without a `width`. Defaults to `[640, 960, 1280, 1920]`. |
-| `sizes`       | `sizes` for images without a `width` or `sizes`. Defaults to `100vw`.               |
+| Option        | Description                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `domain`      | Your Pull Zone's hostname. Leave it out when the site is served through the zone.            |
+| `remoteZones` | Other Pull Zones whose remote images should be optimized.                                    |
+| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.                          |
+| `widths`      | `srcset` widths for images without a `width`. Defaults to `[640, 960, 1280, 1920]`.          |
+| `publicDir`   | The folder your site serves from its root, where image sizes are read. Defaults to `public`. |
+| `sizes`       | `sizes` for images without a `width` or `sizes`. Defaults to `100vw`.                        |
 
 ## Good to know
 
 - Only root-relative paths (`/team.jpg`) and URLs on your Pull Zones are rewritten. Relative paths like `./team.jpg` are left alone, because your bundler hasn't decided their final URL yet when rehype runs.
-- The plugin can't see the original image size, so crops are centered and widths larger than the original are served at the original size.
+- Crops are centered. Widths larger than the original are served at the original size.
+- With a base path like `/docs`, the plugin looks for `/docs/team.jpg` at `public/docs/team.jpg`, and doesn't find it. Give those images a `width`.
+- In a browser or an edge runtime there are no files to read, so only images with a `width` get a `srcset`.
 - SVGs are moved to the Pull Zone without parameters.
 - Bunny picks the output format from your Pull Zone settings unless you set `format` in `params` or the `src` query.
 - On Astro, use `@bunny.net/astro-optimizer` instead. It already covers Markdown images, and knows their original size.

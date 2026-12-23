@@ -13,6 +13,15 @@ const dir = mkdtempSync(join(tmpdir(), 'bunny-docusaurus-'));
 writeFileSync(join(dir, 'desk.jpg'), Buffer.alloc(20_000));
 writeFileSync(join(dir, 'icon.png'), Buffer.alloc(500));
 
+// A 1000x500 PNG header, padded past the inline limit, is enough for image-size.
+const photo = Buffer.alloc(20_000);
+photo.write('\x89PNG\r\n\x1a\n', 0, 'latin1');
+photo.writeUInt32BE(13, 8);
+photo.write('IHDR', 12, 'latin1');
+photo.writeUInt32BE(1000, 16);
+photo.writeUInt32BE(500, 20);
+writeFileSync(join(dir, 'photo.png'), photo);
+
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 afterEach(() => {
@@ -101,11 +110,26 @@ describe('required images in JSX', () => {
     expect(code).not.toContain('sizes=');
   });
 
-  test('without a width get the widths', async () => {
+  test("without a width, and with a size that can't be read, get one resized src", async () => {
     const code = await render(`<img src={require('./desk.jpg').default} alt="" />`);
 
     expect(code).toContain(`src={require('./desk.jpg?bunny-optimizer&width=1200').default}`);
-    expect(code).toContain('sizes="100vw"');
+    expect(code).not.toContain('srcSet');
+  });
+
+  test('without a width get the widths up to the original', async () => {
+    const code = await render(`<img src={require('./photo.png').default} alt="" />`);
+
+    expect(code).toContain(`src={require('./photo.png?bunny-optimizer&width=1000').default}`);
+    expect(code).toContain(`require('./photo.png?bunny-optimizer&width=1000').default + " 1000w"`);
+    expect(code).toContain('sizes="min(100vw, 1000px)"');
+  });
+
+  test('with a percentage width get the widths, and keep it', async () => {
+    const code = await render(`<img src={require('./photo.png').default} width="100%" />`);
+
+    expect(code).toContain('" 1000w"');
+    expect(code).toContain('width="100%"');
   });
 });
 
@@ -119,11 +143,11 @@ describe('images with a literal src', () => {
     );
   });
 
-  test('Markdown images on a Pull Zone get the widths', async () => {
+  test('Markdown images on a Pull Zone get one resized src', async () => {
     const code = await render('![Team](https://other-zone.b-cdn.net/team.jpg)');
 
     expect(code).toContain('src="https://other-zone.b-cdn.net/team.jpg?width=1200"');
-    expect(code).toContain('sizes="100vw"');
+    expect(code).not.toContain('srcSet');
   });
 
   test('other hosts stay as they are', async () => {

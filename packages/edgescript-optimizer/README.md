@@ -1,6 +1,6 @@
 # @bunny.net/edgescript-optimizer
 
-Serve any site's images through [Bunny Optimizer](https://bunny.net/optimizer/) with a [Bunny Edge Scripting](https://bunny.net/edge-scripting/) middleware. Every `<img>` in the HTML that passes through your Pull Zone gets a `srcset` resized at the edge, whatever the site is built with. Nothing changes on your origin.
+Serve any site's images through [Bunny Optimizer](https://bunny.net/optimizer/) with a [Bunny Edge Scripting](https://bunny.net/edge-scripting/) middleware. Every `<img>` in the HTML that passes through your Pull Zone is resized at the edge, with a `srcset` for those with a `width`, whatever the site is built with. Nothing changes on your origin.
 
 **[Live demo](https://sites-bunny-optimizer-edgescript-eji3sa.b-cdn.net/)**
 
@@ -24,17 +24,17 @@ BunnySDK.net.http.servePullZone().onOriginResponse(bunnyOptimizer());
 Your origin keeps sending the HTML it always has:
 
 ```html
-<img src="/photos/team.jpg" alt="Team" />
+<img src="/photos/team.jpg" width="800" alt="Team" />
 ```
 
 Visitors get it with a `srcset`, and Bunny resizes each width the first time it's asked for:
 
 ```html
 <img
-  src="/photos/team.jpg?width=1920"
+  src="/photos/team.jpg?width=800"
+  width="800"
   alt="Team"
-  srcset="/photos/team.jpg?width=640 640w, ..., /photos/team.jpg?width=1920 1920w"
-  sizes="100vw"
+  srcset="/photos/team.jpg?width=800 1x, /photos/team.jpg?width=1600 2x"
 />
 ```
 
@@ -42,13 +42,15 @@ The script runs on the Pull Zone that serves the site, so there's no `domain` to
 
 ## Usage
 
-Images without a `width` get a `srcset` across `widths`, and `sizes` unless they set their own. Set `sizes` to your content column so browsers don't fetch more than they need:
+Images without a `width` get one `src`, resized to the largest of `widths`. The middleware can't see the original's size, and browsers would show a small image at the wrong size if its `srcset` listed widths it doesn't have. Give images a `width` so phones get smaller files.
+
+A percentage `width`, like `width="100%"`, sets the image's size on the page, so those get a `srcset` across `widths`, and `sizes` unless they set their own. Set `sizes` to your content column so browsers don't fetch more than they need:
 
 ```ts
 bunnyOptimizer({ sizes: '(min-width: 48rem) 48rem, 100vw' });
 ```
 
-Images with a `width` get a 1x and 2x `srcset`. With a `height` too, they're cropped to cover the box:
+Images with a `width` in pixels get a 1x and 2x `srcset`. With a `height` too, they're cropped to cover the box:
 
 ```html
 <img src="/hero.jpg" width="400" height="300" alt="" />
@@ -102,13 +104,13 @@ bunnyOptimizer({ remoteZones: ['uploads.b-cdn.net'] });
 
 ## Options
 
-| Option        | Description                                                                         |
-| ------------- | ----------------------------------------------------------------------------------- |
-| `remoteZones` | Other Pull Zones whose remote images should be optimized.                           |
-| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.                 |
-| `widths`      | `srcset` widths for images without a `width`. Defaults to `[640, 960, 1280, 1920]`. |
-| `sizes`       | `sizes` for images without a `width` or `sizes`. Defaults to `100vw`.               |
-| `domain`      | Another Pull Zone to serve root paths from, when images aren't served by this one.  |
+| Option        | Description                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `remoteZones` | Other Pull Zones whose remote images should be optimized.                                                                       |
+| `params`      | Default Bunny parameters for every image, e.g. `{ sharpen: true }`.                                                             |
+| `widths`      | `srcset` widths for images with a percentage `width`. Images without one get the largest. Defaults to `[640, 960, 1280, 1920]`. |
+| `sizes`       | `sizes` for images with a percentage `width` and no `sizes`. Defaults to `100vw`.                                               |
+| `domain`      | Another Pull Zone to serve root paths from, when images aren't served by this one.                                              |
 
 ## Good to know
 

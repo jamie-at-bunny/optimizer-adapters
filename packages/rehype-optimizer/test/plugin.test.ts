@@ -1,14 +1,39 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { compile } from '@mdx-js/mdx';
 import rehypeRaw from 'rehype-raw';
 import rehypeStringify from 'rehype-stringify';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
-import { describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test } from 'vitest';
 
 import rehypeBunnyOptimizer, { type RehypeBunnyOptimizerOptions } from '../src/index.js';
 
-const zones = { domain: 'demo.b-cdn.net', remoteZones: ['other-zone.b-cdn.net'] };
+const publicDir = mkdtempSync(join(tmpdir(), 'bunny-public-'));
+
+/** A PNG header, which is enough for image-size. */
+function png(width: number, height: number): Buffer {
+  const header = Buffer.alloc(33);
+
+  header.write('\x89PNG\r\n\x1a\n', 0, 'latin1');
+  header.writeUInt32BE(13, 8);
+  header.write('IHDR', 12, 'latin1');
+  header.writeUInt32BE(width, 16);
+  header.writeUInt32BE(height, 20);
+
+  return header;
+}
+
+afterAll(() => rmSync(publicDir, { recursive: true, force: true }));
+
+mkdirSync(join(publicDir, 'photos'));
+writeFileSync(join(publicDir, 'photos/team.jpg'), png(4000, 3000));
+writeFileSync(join(publicDir, 'a.jpg'), png(4000, 3000));
+writeFileSync(join(publicDir, 'my icon.png'), png(64, 64));
+
+const zones = { domain: 'demo.b-cdn.net', remoteZones: ['other-zone.b-cdn.net'], publicDir };
 
 async function render(markdown: string, options: RehypeBunnyOptimizerOptions = zones): Promise<string> {
   const file = await unified()
@@ -37,10 +62,29 @@ describe('Markdown images', () => {
     expect(img(await render('![Team](/photos/team.jpg)'))).toEqual({
       src: 'https://demo.b-cdn.net/photos/team.jpg?width=1920',
       srcset: [640, 960, 1280, 1920].map((w) => `https://demo.b-cdn.net/photos/team.jpg?width=${w} ${w}w`).join(', '),
-      sizes: '100vw',
+      sizes: 'min(100vw, 4000px)',
       alt: 'Team',
     });
   });
+
+  test('stop at the original width, so small images keep their size', async () => {
+    expect(img(await render('![](</my icon.png>)'))).toEqual({
+      src: 'https://demo.b-cdn.net/my%20icon.png?width=64',
+      srcset: 'https://demo.b-cdn.net/my%20icon.png?width=64 64w',
+      sizes: 'min(100vw, 64px)',
+      alt: '',
+    });
+  });
+
+  test.each(['/missing.jpg', '/..%2Fpackage.json', 'https://other-zone.b-cdn.net/a.jpg'])(
+    '%s has no size to read, so it gets one resized src',
+    async (src) => {
+      const attrs = img(await render(`![](${src})`));
+
+      expect(attrs.src).toMatch(/\?width=1920$/);
+      expect(attrs).not.toHaveProperty('srcset');
+    },
+  );
 
   test('custom widths and sizes', async () => {
     const attrs = img(
@@ -50,7 +94,7 @@ describe('Markdown images', () => {
     expect(attrs.srcset).toBe(
       'https://demo.b-cdn.net/a.jpg?width=400 400w, https://demo.b-cdn.net/a.jpg?width=800 800w',
     );
-    expect(attrs.sizes).toBe('(min-width: 60rem) 60rem, 100vw');
+    expect(attrs.sizes).toBe('(min-width: 60rem) min(60rem, 4000px), min(100vw, 4000px)');
   });
 
   test('without a domain, URLs stay on the site', async () => {
@@ -118,14 +162,16 @@ describe('HTML images', () => {
     );
   });
 
-  test('a percentage width is treated as no width', async () => {
+  test('a percentage width gets the widths', async () => {
     expect(img(await render('<img src="/a.jpg" width="100%">', { ...zones, widths: [640] })).srcset).toBe(
       'https://demo.b-cdn.net/a.jpg?width=640 640w',
     );
   });
 
   test('a sizes attribute is kept', async () => {
-    expect(img(await render('<img src="/a.jpg" sizes="50vw">', { ...zones, widths: [640] })).sizes).toBe('50vw');
+    expect(img(await render('<img src="/a.jpg" sizes="50vw">', { ...zones, widths: [640] })).sizes).toBe(
+      'min(50vw, 4000px)',
+    );
   });
 
   test('an existing srcset is left as it is', async () => {
@@ -155,12 +201,12 @@ describe('options', () => {
 describe('MDX', () => {
   test('Markdown images in MDX are optimized', async () => {
     const code = String(
-      await compile('![Team](/team.jpg)', { rehypePlugins: [[rehypeBunnyOptimizer, { ...zones, widths: [640] }]] }),
+      await compile('![Team](/a.jpg)', { rehypePlugins: [[rehypeBunnyOptimizer, { ...zones, widths: [640] }]] }),
     );
 
-    expect(code).toContain('src: "https://demo.b-cdn.net/team.jpg?width=640"');
-    expect(code).toContain('srcSet: "https://demo.b-cdn.net/team.jpg?width=640 640w"');
-    expect(code).toContain('sizes: "100vw"');
+    expect(code).toContain('src: "https://demo.b-cdn.net/a.jpg?width=640"');
+    expect(code).toContain('srcSet: "https://demo.b-cdn.net/a.jpg?width=640 640w"');
+    expect(code).toContain('sizes: "min(100vw, 4000px)"');
   });
 
   test('Markdown images inside components are optimized, except in a <picture>', async () => {
